@@ -44,7 +44,6 @@
   alignment-and-contact, 42 passed / 5 skipped.
 - **Seen in passing**: production sends HSTS twice (`...; preload, max-age=31536000`), presumably nginx and the
   proxy both set it. Harmless; drop one.
-
 - **Triaged three model audits** of `62272db` (DeepSeek V4.1 Flash, GLM-5.3, Kimi K3.1 Pro; ~60 findings) in
   `docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md`. Every claim re-checked against source and installed Next 16.4.6.
   **No High/Critical survives**: 1 Medium, 9 Low, rest discarded with reasons.
@@ -67,7 +66,6 @@
 
 ### Earlier sessions
 
-
 - **#485 and #464 merged** by Doctor Hubert. Dependabot never acted on `@dependabot recreate`, but #464 still
   covered all `uses:` lines on master and merged cleanly. Release notes checked against our workflows: no
   `require('@actions/github')`/`getOctokit` redeclaration in github-script steps, no `pull_request_target` or
@@ -80,7 +78,6 @@
   ssh-action v1.2.5 have not run yet**.
 - **#487 (this PR)**: dated exception in `.github/audit-exceptions.json` (expires **2026-12-15**), approved by
   Doctor Hubert. `node scripts/audit-gate.js` passes locally (1 excepted, 0 blocking).
-
 - **#484 deployed** (run 44044235230, `654aaa5`): `/privacy` 200 with `#english` and `#dansk` (`lang="da"`);
   `/contact` links to it. Deploy on VPS 3 s; live ~3 min 21 s after the workflow started.
 - **Dependabot #464** (github-actions group, 37 `uses:` lines) is SHA-pinned already but was built on an old
@@ -88,7 +85,6 @@
   v7.1.0, upload-artifact v7.0.2, download-artifact v8.0.2, github-script v9.0.0, codecov-action v7.1.1,
   appleboy/ssh-action v1.2.5. Review the release notes (artifact v7/v8 must interoperate; ssh-action runs the
   production deploy) and watch the first production deploy after merging.
-
 - **#482 (this PR)**: `/privacy` (`src/app/privacy/page.tsx`), English then Danish (`lang="da"` section, anchors
   `#english`/`#dansk`). Doctor Hubert's decisions (2026-11-17): controller Ida Romme; contact emails kept until
   the conversation is finished; English and Danish; a `/privacy` page. No cookies: checked live, the site sends
@@ -100,7 +96,6 @@
   in Stockholm (hostname `vps-sto-1`). A Danish native speaker should read the Danish text once.
 - **#483 deployed** (run 43922686727): `/api/health` → `{"status":"healthy"}`; CSP report with `text/plain` → 415;
   no Google Analytics hints on `/` or in the CSP.
-
 - **This PR, three commits, one per finding**:
   - **SEC-06** (#479): `/api/csp-report` returns 415 unless the media type is `application/csp-report`,
     `application/reports+json` or `application/json`; logged document/blocked/source URIs lose `?query` and
@@ -118,7 +113,6 @@
 - **#478 deployed** (run 43919729313): honeypot live on `/contact`; a filled one gets the success body, no email.
   First CI run failed: the design E2E test reads the form's first input/label, and the honeypot was first; it is
   now last in the form. Local E2E needed `npx playwright install chromium` after `npm ci` moved Playwright to 1.65.1.
-
 - **Audit status on master** (docs/guides/SECURITY-AUDIT-2026-11-15.md): fixed SEC-01–04, 07–12, SEC-05 with this
   PR; **SEC-14 was already fixed** (control characters stripped from the subject, `tests/api/contact.test.ts`
   "should strip control characters"). Remaining: SEC-06 (partly done), SEC-13, SEC-15. Doctor Hubert asked to work
@@ -135,7 +129,6 @@
   with a different forged `X-Forwarded-For`/`X-Real-IP`, gave 20× 204 then 429: Nginx appends the real address.
 - **#476 deployed** (run 43913955413): `/` is `private, no-cache, no-store`; 19 nonced scripts, none missing.
   production-validation **2 min 31 s** (npm cache restored: `npm ci` 22 s; image pull 36 s; smoke tests 85 s).
-
 - **SEC-10 (this PR)**: the catch-all Cache-Control was already gone, but production served `/` with
   `public, max-age=31536000, immutable`. Cause: the icon rule `source: '/(favicon|apple-touch-icon|icon)*'` in
   `next.config.ts`; with Next's matcher `(…)*` is zero-or-more, so it matched `/` and `/favicon` and none of the
@@ -156,7 +149,6 @@
   "Initialize containers" (image pull) 21 s vs 25–69 s for the old install; smoke tests 79 s; total 3 min 13 s,
   because `npm ci` took 74 s: `npm cache is not found` (the cache path is `/root/.npm` in the container, a
   different Actions cache). That run saved the new cache; the next deploy should restore it (~2 min 15 s total).
-
 - **#473 (this PR)**: production-validation runs in `mcr.microsoft.com/playwright:v1.65.1-noble` (pinned by digest,
   `--ipc=host`, `HOME=/root` for Firefox as root); the "Install Playwright" step is gone. Reason: that step took
   25 s, 49 s, 69 s on runs 43883724418, 43888666218, 43892053247; browser downloads stayed ~10 s, apt system
@@ -264,7 +256,6 @@ The prompt text is in git history (`513a34e`).
 - Local Jest runs with many suites can time out the contact-form suites (17–34 s each); they pass alone and in CI.
 - The carousel's `sizes` in `DesktopImageCarousel.tsx` repeats the 200px and 280px from `.desktop-project-img` in
   `src/styles/desktop/project.css`; they must stay in step.
-
 - CI workflows only run on PRs that target master. For a stacked PR: merge master into its branch, retarget it to master,
   then mark it ready. A retarget of an already-ready PR without a new push skips Jest and the Lighthouse audit.
 - The session-handoff check fails a PR that does not change `SESSION_HANDOVER.md`.

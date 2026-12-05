@@ -6,6 +6,10 @@ import { config } from '@/proxy'
 
 // Next's build-time analysis expects Node globals that jsdom lacks
 Object.assign(globalThis, { TextEncoder, TextDecoder })
+// Loading the analysis module also loads next/dist/server/node-environment, which
+// patches process-wide globals (timers.setImmediate, console, Date). Those patches
+// outlive this file and break React act() in later test files on the same worker.
+jest.mock('next/dist/server/node-environment', () => ({}))
 // eslint-disable-next-line @typescript-eslint/no-require-imports
 const { getMiddlewareMatchers } = require('next/dist/build/analysis/get-page-static-info')
 
