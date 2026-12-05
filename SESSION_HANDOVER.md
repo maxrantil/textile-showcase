@@ -1,14 +1,44 @@
-# Session Handoff: triage of three model security audits; issues #488–#495
+# Session Handoff: all eight audit triage issues (#488–#495) fixed in PR #497
 
 **Date**: 2026-11-21
-**Issue**: none (audit triage); follow-ups #488–#495
-**PR**: #496 docs(security): model audit reports and triage
-**Branch**: docs/security-audit-triage
+**Issue**: #488, #489, #490, #491, #492, #493, #494, #495 (all fixed in #497)
+**PR**: #497 (this branch, one commit per issue); #496 (audit docs and triage)
+**Branch**: fix/issue-490-contact-content-type
 
 ---
 
 ## ✅ Completed This Session
 
+- **#497: eight issues, one commit each, every fix test-first** (precedent #483; one PR avoids
+  `SESSION_HANDOVER.md` conflicts between parallel PRs):
+  - **#490** `/api/contact` requires the exact media type `application/json` (as `csp-report` does);
+    `text/plain; application/json` → 415.
+  - **#491** `images.remotePatterns` pinned to `/images/<NEXT_PUBLIC_SANITY_PROJECT_ID>/<dataset>/**`; no project
+    ID → no remote images. `next start` reads the VPS `.env.local`, so the pattern holds at runtime too.
+  - **#492** sitemap URL-encodes slugs (Next writes `<loc>` unescaped); new `src/lib/slug.ts` shared by the
+    projects API and a Studio validation rule on `textileDesign.slug` (relative import: the Sanity CLI has no `@/`).
+  - **#495** proxy matcher lists skipped assets by path (`_next/static/`, `_next/image`, `favicon.ico`, `images/`,
+    `fonts/`, app icons) instead of by extension. `tests/unit/middleware/matcher.test.ts` runs it through Next's
+    `getMiddlewareMatchers`.
+  - **#489** `checkRateLimit(..., { pinned: true })` keeps a counter in `pinnedRateLimitStore`, never evicted;
+    the contact global cap uses it.
+  - **#494** `vps-release.sh` moves `node_modules` to `node_modules.previous` before `npm ci`, restores it when
+    npm ci or the PM2 start fails, deletes it after a good start (needs disk for two trees briefly). The pm2
+    stub now refuses `start idaromme-website` without `node_modules/next/dist/bin/next`.
+  - **#493** the deploy resets the VPS to `github.sha`, checks `HEAD`, and stops before writing `.env.local` if
+    fetch, commit lookup or reset fails.
+  - **#488** each client may send `CONTACT_PER_CLIENT_HOURLY_LIMIT` = 3 messages an hour (counted only for
+    messages that would be sent, before the global cap); `clientRateLimitKey` in `src/lib/clientIp.ts` groups
+    IPv6 by /64 and maps `::ffff:a.b.c.d` to the IPv4. Doctor Hubert first chose proof-of-work, then the
+    per-client cap after I showed PoW costs an attacker under a second for 30 messages. The old per-minute tests
+    now use unsent (400) requests. Multi-IP attackers can still drain the global 30/h; Turnstile is the next step
+    if that ever happens.
+- **Verified**: Jest 1543 passed / 16 skipped (110 suites); lint 0 errors; local build on :3111: `/studio/x.png`
+  now has a CSP, `text/plain; application/json` → 415, own Sanity image 200, foreign project 400, sitemap renders;
+  Playwright Desktop Chrome: production-smoke, project-browsing, optimized-image-a11y, contact-form and
+  alignment-and-contact, 42 passed / 5 skipped.
+- **Seen in passing**: production sends HSTS twice (`...; preload, max-age=31536000`), presumably nginx and the
+  proxy both set it. Harmless; drop one.
 - **Triaged three model audits** of `62272db` (DeepSeek V4.1 Flash, GLM-5.3, Kimi K3.1 Pro; ~60 findings) in
   `docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md`. Every claim re-checked against source and installed Next 16.4.6.
   **No High/Critical survives**: 1 Medium, 9 Low, rest discarded with reasons.
@@ -31,7 +61,6 @@
 
 ### Earlier sessions
 
-
 - **#485 and #464 merged** by Doctor Hubert. Dependabot never acted on `@dependabot recreate`, but #464 still
   covered all `uses:` lines on master and merged cleanly. Release notes checked against our workflows: no
   `require('@actions/github')`/`getOctokit` redeclaration in github-script steps, no `pull_request_target` or
@@ -44,7 +73,6 @@
   ssh-action v1.2.5 have not run yet**.
 - **#487 (this PR)**: dated exception in `.github/audit-exceptions.json` (expires **2026-12-15**), approved by
   Doctor Hubert. `node scripts/audit-gate.js` passes locally (1 excepted, 0 blocking).
-
 - **#484 deployed** (run 44044235230, `654aaa5`): `/privacy` 200 with `#english` and `#dansk` (`lang="da"`);
   `/contact` links to it. Deploy on VPS 3 s; live ~3 min 21 s after the workflow started.
 - **Dependabot #464** (github-actions group, 37 `uses:` lines) is SHA-pinned already but was built on an old
@@ -52,7 +80,6 @@
   v7.1.0, upload-artifact v7.0.2, download-artifact v8.0.2, github-script v9.0.0, codecov-action v7.1.1,
   appleboy/ssh-action v1.2.5. Review the release notes (artifact v7/v8 must interoperate; ssh-action runs the
   production deploy) and watch the first production deploy after merging.
-
 - **#482 (this PR)**: `/privacy` (`src/app/privacy/page.tsx`), English then Danish (`lang="da"` section, anchors
   `#english`/`#dansk`). Doctor Hubert's decisions (2026-11-17): controller Ida Romme; contact emails kept until
   the conversation is finished; English and Danish; a `/privacy` page. No cookies: checked live, the site sends
@@ -64,7 +91,6 @@
   in Stockholm (hostname `vps-sto-1`). A Danish native speaker should read the Danish text once.
 - **#483 deployed** (run 43922686727): `/api/health` → `{"status":"healthy"}`; CSP report with `text/plain` → 415;
   no Google Analytics hints on `/` or in the CSP.
-
 - **This PR, three commits, one per finding**:
   - **SEC-06** (#479): `/api/csp-report` returns 415 unless the media type is `application/csp-report`,
     `application/reports+json` or `application/json`; logged document/blocked/source URIs lose `?query` and
@@ -82,7 +108,6 @@
 - **#478 deployed** (run 43919729313): honeypot live on `/contact`; a filled one gets the success body, no email.
   First CI run failed: the design E2E test reads the form's first input/label, and the honeypot was first; it is
   now last in the form. Local E2E needed `npx playwright install chromium` after `npm ci` moved Playwright to 1.65.1.
-
 - **Audit status on master** (docs/guides/SECURITY-AUDIT-2026-11-15.md): fixed SEC-01–04, 07–12, SEC-05 with this
   PR; **SEC-14 was already fixed** (control characters stripped from the subject, `tests/api/contact.test.ts`
   "should strip control characters"). Remaining: SEC-06 (partly done), SEC-13, SEC-15. Doctor Hubert asked to work
@@ -99,7 +124,6 @@
   with a different forged `X-Forwarded-For`/`X-Real-IP`, gave 20× 204 then 429: Nginx appends the real address.
 - **#476 deployed** (run 43913955413): `/` is `private, no-cache, no-store`; 19 nonced scripts, none missing.
   production-validation **2 min 31 s** (npm cache restored: `npm ci` 22 s; image pull 36 s; smoke tests 85 s).
-
 - **SEC-10 (this PR)**: the catch-all Cache-Control was already gone, but production served `/` with
   `public, max-age=31536000, immutable`. Cause: the icon rule `source: '/(favicon|apple-touch-icon|icon)*'` in
   `next.config.ts`; with Next's matcher `(…)*` is zero-or-more, so it matched `/` and `/favicon` and none of the
@@ -120,7 +144,6 @@
   "Initialize containers" (image pull) 21 s vs 25–69 s for the old install; smoke tests 79 s; total 3 min 13 s,
   because `npm ci` took 74 s: `npm cache is not found` (the cache path is `/root/.npm` in the container, a
   different Actions cache). That run saved the new cache; the next deploy should restore it (~2 min 15 s total).
-
 - **#473 (this PR)**: production-validation runs in `mcr.microsoft.com/playwright:v1.65.1-noble` (pinned by digest,
   `--ipc=host`, `HOME=/root` for Firefox as root); the "Install Playwright" step is gone. Reason: that step took
   25 s, 49 s, 69 s on runs 43883724418, 43888666218, 43892053247; browser downloads stayed ~10 s, apt system
@@ -157,9 +180,10 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ #496 is docs only; CI was running at handoff time
-**Branch**: ✅ master clean at `62272db`; `docs/security-audit-triage` adds the four audit docs and this file
-**CI/CD**: ✅ production on `62272db`, deploy run 44143304443 green. Dependabot alert #269 (1 moderate) on master
+**Tests**: ✅ all local (Jest, lint, build, E2E subset); #497 CI running at handoff time
+**Branch**: ✅ master clean at `62272db`; #496 and #497 open. Both change this file: if #496 merges first,
+  keep #497's version on rebase (it already contains #496's handoff)
+**CI/CD**: ✅ production on `62272db`, healthy. Dependabot alert #269 (1 moderate) on master
 
 ### Agent Validation Status
 
@@ -167,28 +191,29 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **#488 + #490 together** (contact form, 2–3 h): exact media-type check (V-3) first, test-first; then a decision
-   from Doctor Hubert for V-1: Turnstile/proof-of-work vs. queue-on-global-limit. Ask before adding a third party
-   (privacy notice would need an update).
-2. **One-line fixes** (1–2 h, one PR each): #491 image remote pattern, #492 `encodeURIComponent` slug, #493
-   reset to `github.sha`, #495 matcher by prefix.
-3. **#489, #494**; then V-9 if wanted.
-4. **On the VPS (Doctor Hubert)**: `ss -lntp | grep 3001`; `nginx -T | grep -E 'client_max_body_size|limit_req|proxy_add_x_forwarded_for'`;
-   `curl -sI https://idaromme.dk/ | grep -i strict-transport`. Consider `args: 'start -H 127.0.0.1'` in
-   `ecosystem.config.js`. Confirm old Sanity/Cloudinary keys revoked, then redact the launch-prep doc.
+1. **Merge #496, then #497, and watch the deploy**: #497 is the first deploy with the `github.sha` reset (#493)
+   and the `node_modules.previous` swap (#494). No lockfile change, so npm ci is skipped this time. Then check
+   `/studio/x.png` has a CSP, project images load, `/sitemap.xml` renders.
+2. **Watch the contact form after deploy**: a real visitor's 4th message within an hour now gets 429. If Ida
+   hears of that happening, raise `CONTACT_PER_CLIENT_HOURLY_LIMIT`.
+3. **On the VPS (Doctor Hubert)**: `ss -lntp | grep 3001`; `nginx -T | grep -E 'client_max_body_size|limit_req|proxy_add_x_forwarded_for|Strict-Transport'`.
+   Consider `args: 'start -H 127.0.0.1'` in `ecosystem.config.js`. Confirm old Sanity/Cloudinary keys revoked,
+   then redact the launch-prep doc. Drop the duplicate HSTS header.
+4. Triage leftovers without issues: V-9 (no negative cache for missing slugs, uncapped `QueryCache`), V-10
+   (body read before the size check; settle with the nginx check).
 5. Carried over: picomatch exception expires **2026-12-15** (drop it or move `@sanity/cli` to devDependencies);
    Dependabot #269; close #486 if the weekly scan passes; PM2 log rotation; deploy speed-ups; Umami Realtime; LCP.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then tackle Issue #490 and #488 (contact form abuse) after confirming PR #496 (audit triage docs) is merged.
+Read CLAUDE.md to understand our workflow, then confirm PRs #496 and #497 (audit triage and its fixes) are merged and the production deploy is green.
 
-**Immediate priority**: #490 exact content-type check (test first), then #488 global-limit lockout (2–3 hours)
-**Context**: three model audits triaged to 1 Medium + 9 Low; no High/Critical; production healthy on `62272db`
-**Reference docs**: docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md, src/app/api/contact/route.ts, src/lib/rateLimit.ts
-**Ready state**: master clean at `62272db` (or later with #496); issues #488–#495 open
+**Immediate priority**: watch the first deploy with the `github.sha` checkout and `node_modules.previous` swap, spot-check `/studio/x.png`, images and `/sitemap.xml` (30 min); then V-9 negative caching (1–2 hours)
+**Context**: all eight triage issues (#488–#495) fixed in #497, one commit each; only V-9/V-10 and host checks remain
+**Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md, scripts/deploy/vps-release.sh
+**Ready state**: master at `62272db` until the merges; production healthy
 
-**Expected scope**: #490 merged; a decided and implemented approach for #488; then start on the one-line fixes (#491, #492, #493, #495)
+**Expected scope**: #496 and #497 deployed and verified; an issue and fix for V-9 (missing-slug caching, capped `QueryCache`)
 
 ## 🔍 Security review prompt
 
@@ -227,7 +252,6 @@ The prompt text is in git history (`513a34e`).
 - Local Jest runs with many suites can time out the contact-form suites (17–34 s each); they pass alone and in CI.
 - The carousel's `sizes` in `DesktopImageCarousel.tsx` repeats the 200px and 280px from `.desktop-project-img` in
   `src/styles/desktop/project.css`; they must stay in step.
-
 - CI workflows only run on PRs that target master. For a stacked PR: merge master into its branch, retarget it to master,
   then mark it ready. A retarget of an already-ready PR without a new push skips Jest and the Lighthouse audit.
 - The session-handoff check fails a PR that does not change `SESSION_HANDOVER.md`.
