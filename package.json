@@ -26,7 +26,7 @@
     "deploy:production": "./scripts/deploy-production.sh"
   },
   "dependencies": {
-    "@sanity/cli": "^8.28.0",
+    "@sanity/cli": "^8.39.1",
     "@sanity/client": "^7.3.0",
     "@sanity/icons": "^5.2.3",
     "@sanity/image-url": "^2.1.1",
@@ -92,7 +92,11 @@
       "smol-toml": "^1.9.1"
     },
     "@module-federation/dts-plugin": {
-      "undici": "^7.30.2"
+      "undici": "^7.30.2",
+      "ws": "^8.23.1"
+    },
+    "skills": {
+      "tar": "^8.1.3"
     }
   },
   "engineStrict": true
