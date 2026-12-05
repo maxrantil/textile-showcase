@@ -43,8 +43,11 @@ function validateUrl(url: string): boolean {
  */
 function isAuthorized(request: NextRequest, secret: string): boolean {
   const header = request.headers.get('authorization') || ''
-  const token = header.startsWith('Bearer ') ? header.slice(7) : ''
-  const a = Buffer.from(token)
+  const BEARER_PREFIX = 'Bearer '
+  const presented = header.startsWith(BEARER_PREFIX)
+    ? header.slice(BEARER_PREFIX.length)
+    : ''
+  const a = Buffer.from(presented)
   const b = Buffer.from(secret)
   return a.length === b.length && timingSafeEqual(a, b)
 }
