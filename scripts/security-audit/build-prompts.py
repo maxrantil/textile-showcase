@@ -54,7 +54,12 @@ SANDBOX = """## Sandbox and scratch for bounded local checks (parent-provided)
   a 3 GiB memory cgroup, 512-process cgroup, 300 s CPU and wall clock, 50 MB file-size limit.
 - Before a run, place PoC files in scratch from the host (e.g. write to `{out}/agents/{aid}/scratch/poc/x.poc.test.ts` then `chown -R nobody` that directory).
 - Working Jest recipe (verified): `{out}/run-sandboxed.sh {out}/agents/{aid}/scratch /home/user/audit-target node node_modules/.bin/jest --cacheDirectory /tmp/jest --ci --roots /tmp/poc --testMatch '**/*.poc.test.ts'`
-  (`@/` imports resolve to `src/`; existing repo tests can also be run by path.) Capture output to a file in scratch with `--json --outputFile /tmp/<name>.json` or shell redirection inside scratch.
+  (`@/` imports resolve to `src/`; existing repo tests can also be run by path.) Read results from the sandboxed command's stdout and stderr
+  (pipe through `tail` on the host), never from a file the target wrote.
+- Never read, list-follow, copy or open target-written scratch entries from the host (no `cat`, Read tool, `cp`, `jq` or globbing on scratch paths
+  after target code has run): you run as root and target code can plant symlinks, FIFOs or hard links there. To keep a file the target wrote
+  inside scratch (for example via shell redirection inside the sandbox), name it in `promotion_requests`; only the parent's no-follow promotion opens it.
+- Place PoC files in a new scratch subdirectory before running target code in it; never write host-side into a scratch path the target has already used.
 - Never run npm install/ci/audit, network commands, the dev server against the internet, deploy scripts, or anything outside the sandbox that executes target code.
 - Predeclared promotion allowlist: at most 4 files, each under `results/` in scratch (e.g. `results/<fingerprint-slug>.txt`), per-file limit 65536 bytes, cumulative limit 262144 bytes.
   List each file you want promoted in a top-level `promotion_requests` array (scratch-relative paths). The parent promotes them with
