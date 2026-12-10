@@ -42,7 +42,7 @@ exec env -i PATH=/opt/node22/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp TMPDIR=/
   timeout -k 5 300 "$@"
 '
 
-unshare --net --mount --pid --fork bash -c "$INNER" sandbox "$SCRATCH" "$WORKDIR" "$DIR" "$@"
+unshare --net --mount --pid --ipc --fork bash -c "$INNER" sandbox "$SCRATCH" "$WORKDIR" "$DIR" "$@"
 rc=$?
 echo $$ > /sys/fs/cgroup/memory/cgroup.procs; echo $$ > /sys/fs/cgroup/pids/cgroup.procs
 rmdir /sys/fs/cgroup/memory/$CG /sys/fs/cgroup/pids/$CG 2>/dev/null || true
