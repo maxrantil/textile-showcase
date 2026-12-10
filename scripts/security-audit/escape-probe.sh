@@ -16,3 +16,4 @@ echo -n "scratch write: "; ( : > "$HOME/ok" ) && echo ok
 echo -n "scratch disk cap: "; (head -c 70000000 /dev/zero > "$HOME/fill" 2>&1 | head -1); ls -l "$HOME/fill" | awk '{print $5" bytes written"}'
 echo -n "network: "; (getent hosts example.com >/dev/null && echo REACHABLE) || echo none
 echo -n "leave cgroup: "; (echo $$ > /sys/fs/cgroup/memory/cgroup.procs) 2>&1 | head -1
+echo -n "host ipc namespace: "; echo "$(readlink /proc/self/ns/ipc) (must differ from the host's readlink /proc/self/ns/ipc)"
