@@ -11,13 +11,20 @@ DIR="$(cd "$(dirname "$0")" && pwd)"
 [ "$(findmnt -n -o FSTYPE --mountpoint "$SCRATCH" 2>/dev/null)" = tmpfs ] \
   || { echo "sandbox: $SCRATCH is not a tmpfs mount" >&2; exit 97; }
 # Aggregate memory (3 GiB, no swap) and process (512) caps via a per-run cgroup.
+# Every step except the optional memsw limit must succeed, or target code never starts.
 CG="sbx-$$"
-mkdir /sys/fs/cgroup/memory/$CG /sys/fs/cgroup/pids/$CG
-echo 3221225472 > /sys/fs/cgroup/memory/$CG/memory.limit_in_bytes
+cg_fail() {
+  echo $$ > /sys/fs/cgroup/memory/cgroup.procs 2>/dev/null
+  echo $$ > /sys/fs/cgroup/pids/cgroup.procs 2>/dev/null
+  rmdir /sys/fs/cgroup/memory/$CG /sys/fs/cgroup/pids/$CG 2>/dev/null
+  echo "sandbox: cgroup setup failed: $1" >&2; exit 96
+}
+mkdir /sys/fs/cgroup/memory/$CG /sys/fs/cgroup/pids/$CG || cg_fail "mkdir $CG"
+echo 3221225472 > /sys/fs/cgroup/memory/$CG/memory.limit_in_bytes || cg_fail "memory limit"
 echo 3221225472 > /sys/fs/cgroup/memory/$CG/memory.memsw.limit_in_bytes 2>/dev/null || true
-echo 512 > /sys/fs/cgroup/pids/$CG/pids.max
-echo $$ > /sys/fs/cgroup/memory/$CG/cgroup.procs
-echo $$ > /sys/fs/cgroup/pids/$CG/cgroup.procs
+echo 512 > /sys/fs/cgroup/pids/$CG/pids.max || cg_fail "pids limit"
+echo $$ > /sys/fs/cgroup/memory/$CG/cgroup.procs || cg_fail "join memory cgroup"
+echo $$ > /sys/fs/cgroup/pids/$CG/cgroup.procs || cg_fail "join pids cgroup"
 
 INNER='
 set -euo pipefail
