@@ -1,11 +1,22 @@
-# Session Handoff: Next server bound to loopback (DS-03 defence in depth)
+# Session Handoff: audit sandbox fails closed on cgroup setup (#509/#510)
 
 **Date**: 2026-12-20
-**Issue**: none (triage DS-03 follow-up: `-H 127.0.0.1` in `ecosystem.config.js`)
-**PR**: this PR (fix/pm2-bind-loopback); #508 merged as `1ebf714` (closes #507); #510 next; vps-infra #11 open
-**Branch**: fix/pm2-bind-loopback (master `1ebf714` merged in)
+**Issue**: #509 (sandbox launches target code after required cgroup setup fails)
+**PR**: #510 (this PR); #518 (loopback bind) merged as `2f1010d`; vps-infra #11 open, not yet live
+**Branch**: fix/sandbox-cgroup-fail-closed (master `2f1010d` merged in)
 
 ---
+
+## ✅ #510: sandbox fails closed on cgroup setup (2026-12-20)
+
+- `run-sandboxed.sh` runs with `set -uo pipefail` (no `-e`), so a failed cgroup `mkdir`, limit write or
+  `cgroup.procs` join was ignored and target code ran without the 3 GiB / 512-process caps. Each required step now
+  ends in `|| cg_fail`, which leaves and removes the partial cgroup and exits 96 before `unshare`; memsw stays
+  optional. Header comment now lists the IPC namespace from #508.
+- #510 was based on #508's branch; retargeted to master before #508 merged, then master merged in. Diff: the
+  script and `tests/unit/scripts/security-audit-sandbox-cgroup.test.ts` (stubs `findmnt`, `mkdir`, `unshare`;
+  2/2 fail against the old script, pass with the fix). All 22 audit-script tests pass on the merged branch.
+- PR body: attribution footer removed, base-branch note updated.
 
 ## ✅ Next server on loopback only (2026-12-20)
 
@@ -324,7 +335,7 @@
 ## 🎯 Current Project State
 
 **Tests**: ✅ audit gate passes on master; `npm audit` 0 vulnerabilities; 0 open Dependabot alerts
-**Branch**: ✅ master clean at `1ebf714`. Open: this PR; #510 (base master); vps-infra #11
+**Branch**: ✅ master clean at `2f1010d`. Open: this PR (#510); vps-infra #11
 **CI/CD**: ✅ production on `fbb2a0b`, healthy (#517 deploy run 50666792549)
 
 ### Agent Validation Status
@@ -338,22 +349,21 @@ The named validation agents are not available in this environment and were not r
    `X-Frame-Options: DENY` and `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` once.
 2. **Optional**: `-H 127.0.0.1` in `ecosystem.config.js` args (defence in depth for port 3001).
 3. **Doctor Hubert**: confirm old Sanity/Cloudinary keys revoked, then redact the launch-prep doc.
-4. #510 (fail closed on cgroup setup): base is master now; merge master in, add IPC to the `run-sandboxed.sh`
-   header comment, clean PR body, handoff, mark ready before the last push.
+4. After #510 merges: no audit-sandbox PRs left; the next nightly audit run exercises #505, #508 and #510.
 5. Re-check headers once vps-infra #11 is really applied (see above).
 5. Watch the contact form: a 4th message within an hour from one client gets 429 (`CONTACT_PER_CLIENT_HOURLY_LIMIT`).
 6. Carried over: PM2 log rotation; deploy speed-ups; Umami Realtime; LCP.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from the loopback bind PR (`next start -H 127.0.0.1`; #505 and #508 merged).
+Read CLAUDE.md to understand our workflow, then continue from #510 (audit sandbox fails closed on cgroup setup; #505, #508, #518 merged).
 
-**Immediate priority**: if the loopback PR is not merged, merge it and check `/api/health` after its deploy; then #510 (fail closed on cgroup setup): merge master in, red/green test, clean PR body (1 hour)
+**Immediate priority**: if #510 is not merged, merge it and watch the deploy; then re-check headers once vps-infra #11 is really applied (30 min)
 **Context**: 0 Dependabot alerts; V-10 Info, DS-03/DS-19 closed; vps-infra #11 (duplicate headers) waits for Doctor Hubert's Ansible apply
 **Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md, issues #504/#507/#509
 **Ready state**: production healthy on `fbb2a0b`; never POST to /api/contact on production
 
-**Expected scope**: loopback PR and #510 merged; once vps-infra #11 is really applied, verify each security header appears once
+**Expected scope**: #510 merged; each security header appears once after vps-infra #11; check the next nightly audit run used the hardened sandbox
 
 ## 🔍 Security review prompt
 
