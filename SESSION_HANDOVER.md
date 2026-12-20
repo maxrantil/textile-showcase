@@ -1,11 +1,30 @@
-# Session Handoff: Dependabot cleared, CI moved to Node 24 (#511/#512)
+# Session Handoff: css-what, glob and minimatch Dependabot alerts fixed (overrides)
 
 **Date**: 2026-12-20
-**Issue**: #511 (CI on Node 24, fixed by #512)
-**PR**: #514, #503, #502, #515, #506 merged and deployed; #512 (this PR)
-**Branch**: chore/ci-node-24 (master merged in at `a5f36e7`)
+**Issue**: Dependabot alerts #269, #278, #291, #295, #296, #297, #298, #299
+**PR**: this PR (fix/deps-glob-minimatch-css-what); earlier today #514, #503, #502, #515, #506, #512 merged and deployed
+**Branch**: fix/deps-glob-minimatch-css-what (from master `c94a04f`)
 
 ---
+
+## ✅ Dependabot alerts: css-what, glob, minimatch (2026-12-20)
+
+- **In-range updates**: `glob` devDependency 14.0.6 → 14.0.9 and its minimatch 11.0.8 → 11.0.19 (#296);
+  typescript-eslint 8.72.2 → 8.76.0, whose typescript-estree moved to minimatch 11.
+- **Overrides in `package.json`** (no patched release exists on the lines these packages pin):
+  `jest-config`, `jest-runtime`, `@jest/reporters` → glob ^14.0.9 (was 13.0.7; Jest 30.5.2 latest still wants
+  ^13); `test-exclude` → glob ^14.0.9 and minimatch ^11.0.19 (was glob 10.5.0, minimatch 9.0.9/10.2.6);
+  `@oclif/core` (Sanity CLI) → minimatch ^11.0.19 (oclif 4 latest still wants ^10); `css-select` →
+  css-what ^8.1.0 (was 6.2.2, via deprecated `critters`, which Next 16.4.6 still loads for `optimizeCss`).
+  npm kept the old nested copies until their lockfile entries were removed; a clean `npm ci` reproduces the tree.
+- **css-what 8 is ESM-only** and css-select 5 `require()`s it: fine on Node 24 (`require(esm)`; production, CI
+  and the build all run 24). Jest's loader needs it transformed, so `css-what` joined `ESM_PACKAGES` in
+  `jest.config.ts`. `tests/unit/critters-css-pruning.test.ts` checks critters keeps exactly the matching rules
+  across 13 selector kinds; its output was byte-identical under css-what 6.2.2 (master) and 8.1.0.
+  **If the deploy Node ever drops below 20.19/22.12, this override breaks `next build`.**
+- **Verified**: `npm audit` 0 vulnerabilities (was 20 moderate in prod deps); Jest 1571 passed / 16 skipped;
+  lint 0 errors; `next build` OK, 404/500 pages have inlined CSS; `npx sanity --version`/`help` work.
+- **Remove the overrides** when Jest moves to glob 14+, oclif 4 to minimatch 11, or Next drops critters.
 
 ## ✅ #506 deployed, #512 unblocked (2026-12-20)
 
@@ -244,9 +263,9 @@
 ## 🎯 Current Project State
 
 **Tests**: ✅ audit gate passes on master; CI green on #514, #503, #502
-**Branch**: ✅ master clean at `a5f36e7`. Open: #512 (this PR) `chore/ci-node-24` (draft, CI on Node 24), #510, #508,
+**Branch**: ✅ master clean at `c94a04f`. Open: this PR `chore/ci-node-24` (draft, CI on Node 24), #510, #508,
   #505 (audit sandbox, draft), Dependabot #506, #503, #502
-**CI/CD**: ✅ production on `a5f36e7`, healthy. #486 and #498 closed
+**CI/CD**: ✅ production on `c94a04f`, healthy (#512 deploy run 50618915233). #486 and #498 closed
 
 ### Agent Validation Status
 
@@ -254,8 +273,8 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **After #512 merges**: confirm its deploy is green and close #511 if it did not auto-close. Confirm the
-   cross-spawn Dependabot alerts (#290, #293, #294) closed after #503.
+1. **After this PR merges**: confirm its deploy is green and that Dependabot closes alerts #269, #278, #291,
+   #295–#299 (cross-spawn alerts #290, #293, #294 already closed after #503).
 3. **On the VPS / vps-infra (Doctor Hubert)**: `nginx -T | grep -E 'client_max_body_size|limit_req|location|X-Frame|Strict-Transport'`;
    `ss -lntp | grep 3001`. Drop nginx's duplicate HSTS and X-Frame-Options. Confirm old Sanity/Cloudinary keys
    revoked, then redact the launch-prep doc.
@@ -265,14 +284,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from the Dependabot and Node 24 CI work (#514, #503, #502, #506 deployed; #512 CI on Node 24).
+Read CLAUDE.md to understand our workflow, then continue from the Dependabot alert fixes (css-what, glob, minimatch via overrides).
 
-**Immediate priority**: if #512 is not merged yet, merge it and watch the deploy; then the nginx duplicate-header and V-10 (`client_max_body_size`) checks with Doctor Hubert (1–2 hours)
-**Context**: audit gate green with no exceptions; no open Dependabot PRs; all CI workflows on Node 24 once #512 lands
+**Immediate priority**: confirm that PR's deploy is green and the eight alerts closed; then the nginx duplicate-header and V-10 (`client_max_body_size`) checks with Doctor Hubert (1–2 hours)
+**Context**: `npm audit` 0 vulnerabilities; audit gate green with no exceptions; all CI on Node 24; css-what 8 override relies on Node 24 `require(esm)`
 **Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md
-**Ready state**: production healthy on `a5f36e7` (or #512's merge commit); never POST to /api/contact on production
+**Ready state**: production healthy on `c94a04f` (or the PR's merge commit); never POST to /api/contact on production
 
-**Expected scope**: #512 deployed and #511 closed; nginx output reviewed, duplicate HSTS/X-Frame-Options dropped in vps-infra, V-10 decided
+**Expected scope**: alerts closed; nginx output reviewed, duplicate HSTS/X-Frame-Options dropped in vps-infra, V-10 decided
 
 ## 🔍 Security review prompt
 
