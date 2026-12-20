@@ -1,13 +1,151 @@
-# Session Handoff: audit fixes #488–#495 (PR #497) and V-9 query cache (#498, PR stacked on #497)
+# Session Handoff: Next server bound to loopback (DS-03 defence in depth)
 
-**Date**: 2026-11-21
-**Issue**: #488–#495 (fixed in #497); #498 (V-9)
-**PR**: #497 (one commit per issue); #496 (audit docs and triage); V-9 PR based on #497's branch
-**Branch**: fix/v9-sanity-query-cache (based on fix/issue-490-contact-content-type)
+**Date**: 2026-12-20
+**Issue**: none (triage DS-03 follow-up: `-H 127.0.0.1` in `ecosystem.config.js`)
+**PR**: this PR (fix/pm2-bind-loopback); #508 merged as `1ebf714` (closes #507); #510 next; vps-infra #11 open
+**Branch**: fix/pm2-bind-loopback (master `1ebf714` merged in)
 
 ---
 
-## ✅ Completed This Session
+## ✅ Next server on loopback only (2026-12-20)
+
+- `ecosystem.config.js`: `args: 'start -H 127.0.0.1'`. nginx proxies to `127.0.0.1:3001` and vps-infra's ufw role
+  already blocks 3001 (why the outside probe failed); the bind keeps it closed if the firewall changes. Nothing else
+  connects to 3001 (deploy validation uses the public URL). `vps-release.sh` recreates the PM2 process from
+  `ecosystem.config.js` each deploy, so the first deploy after merge applies it: check `/api/health` after it.
+- Test first: `tests/unit/deploy-vps-release.test.ts` (2 failed, then 24/24). Local build started with the same
+  args listened on `127.0.0.1:3111` only; the LAN address got no connection.
+- #508 merged (`1ebf714`), #507 closed; marking it ready **before** the last push avoided the cancelled runs.
+  #510 was retargeted to master (REST `PATCH pulls/510 base=master`) before #508's branch was deleted.
+- **vps-infra #11 is not live**: Doctor Hubert ran Ansible, but #11 is still unmerged and production headers are
+  unchanged (`/` still has `DENY|SAMEORIGIN` and two HSTS; static files only nginx's `SAMEORIGIN` + bare HSTS).
+  Needs a run from the PR branch or after merging #11, then re-check.
+
+## ✅ #508: audit sandbox IPC namespace (2026-12-20)
+
+- `run-sandboxed.sh` adds `--ipc` to `unshare`, so SysV queues and shared memory made by target code die with the
+  sandbox instead of persisting for later `nobody` runs. `escape-probe.sh` prints the sandbox's IPC namespace.
+- Branch was based on #506's pre-squash head; with master merged in the diff is only those 2 scripts and
+  `tests/unit/scripts/security-audit-sandbox-ipc.test.ts` (2/2 fail against master's scripts, pass with the fix).
+- Checked unprivileged here: `unshare --user --map-root-user --ipc` gives `ipc:[4026532334]` vs host
+  `ipc:[4026531839]`; a queue made with `ipcmk -Q` inside does not show in the host's `ipcs -q`.
+- PR body: attribution footer removed. Marked ready **before** the final push this time: pushing and then marking
+  ready within seconds made E2E/Performance Budget cancel each other on #512 and #505, and PR Validation (no
+  `ready_for_review` trigger) skipped the handoff check until the description was edited.
+- #505 merged (`b923e77`), #504 closed.
+
+## ✅ #505: audit sandbox prompt (2026-12-20)
+
+- Draft from 2026-12-06. The SANDBOX block in `scripts/security-audit/build-prompts.py` told root-running agents
+  to have target code write `--outputFile /tmp/<name>.json` into scratch and read it from the host path; target
+  code could plant a symlink there. Agents now read results from stdout/stderr, never open target-written scratch
+  entries from the host, keep files only via `promotion_requests` (no-follow `promote.py`), and put PoCs in a
+  fresh scratch subdirectory. No other prompt or skill doc still says to read output files from scratch.
+- Master merged into the branch (no force-push). `tests/unit/scripts/security-audit-sandbox-prompt.test.ts`:
+  2 of 3 fail against master's `build-prompts.py`, 3/3 pass with the fix. Full Jest 1574 passed / 16 skipped.
+- PR body's tool-attribution footer removed (it failed "Check PR Body for AI Attribution").
+- This is a prompt-level mitigation: it relies on agents following the instruction. #508 (IPC namespace) and
+  #510 (fail closed on cgroup setup) harden the sandbox itself.
+- #517 deployed (`fbb2a0b`, run 50666792549 green, healthy).
+
+## ✅ Host checks and nginx headers (2026-12-20)
+
+- **#516 deployed** (`57a0abf`, run 50622246426 green): `/api/health` healthy, `/` 200, missing page 404;
+  **0 open Dependabot alerts**.
+- **V-10 → Info**: nginx's default 1 MB `client_max_body_size` applies (vps-infra sets none). POSTs to the
+  GET-only `/api/health`: 0.9 MB → 405 from Next, 1.1 MB → 413 from nginx, with `Content-Length` and chunked.
+- **DS-03 / DS-19 not exposed**: `70.34.205.18:3001` refuses from outside. `ss -lntp` on the host would say
+  whether that is the bind address or the firewall; `-H 127.0.0.1` in `ecosystem.config.js` is still a free extra.
+- **No nginx `limit_req`** anywhere in vps-infra (rate limits are the app's only).
+- **Duplicate headers**: `idaromme.dk.j2` included the shared `security-headers.conf` at server level, so proxied
+  responses got nginx's `SAMEORIGIN` + bare HSTS on top of the app's `DENY` + full HSTS; nginx-served static files
+  got only nginx's weaker values; `/_next/image` and `/fonts/` get HSTS **only** from nginx (the app's proxy skips
+  them). **vps-infra #11**: idaromme-only snippet with the app's values for static locations, nothing at server
+  level, and `location /` hides the app's HSTS and sends one full HSTS itself. rantil.xyz and analytics untouched.
+  Not run through `nginx -t` here (no nginx locally); the role validates before reloading.
+- **vps-infra access**: global git config rewrites `https://github.com/` to SSH and the only SSH key is the
+  textile deploy key. Clone/push with `GIT_CONFIG_GLOBAL=/dev/null git -c credential.helper='!/usr/bin/gh auth
+  git-credential' ...` and set `user.name`/`user.email` in the clone (maxrantil / the repo's usual address).
+- Triage doc updated: V-10 Info, DS-03/DS-19 closed, host-check table, suggested order item 4 done.
+
+## ✅ Dependabot alerts: css-what, glob, minimatch (2026-12-20)
+
+- **In-range updates**: `glob` devDependency 14.0.6 → 14.0.9 and its minimatch 11.0.8 → 11.0.19 (#296);
+  typescript-eslint 8.72.2 → 8.76.0, whose typescript-estree moved to minimatch 11.
+- **Overrides in `package.json`** (no patched release exists on the lines these packages pin):
+  `jest-config`, `jest-runtime`, `@jest/reporters` → glob ^14.0.9 (was 13.0.7; Jest 30.5.2 latest still wants
+  ^13); `test-exclude` → glob ^14.0.9 and minimatch ^11.0.19 (was glob 10.5.0, minimatch 9.0.9/10.2.6);
+  `@oclif/core` (Sanity CLI) → minimatch ^11.0.19 (oclif 4 latest still wants ^10); `css-select` →
+  css-what ^8.1.0 (was 6.2.2, via deprecated `critters`, which Next 16.4.6 still loads for `optimizeCss`).
+  npm kept the old nested copies until their lockfile entries were removed; a clean `npm ci` reproduces the tree.
+- **css-what 8 is ESM-only** and css-select 5 `require()`s it: fine on Node 24 (`require(esm)`; production, CI
+  and the build all run 24). Jest's loader needs it transformed, so `css-what` joined `ESM_PACKAGES` in
+  `jest.config.ts`. `tests/unit/critters-css-pruning.test.ts` checks critters keeps exactly the matching rules
+  across 13 selector kinds; its output was byte-identical under css-what 6.2.2 (master) and 8.1.0.
+  **If the deploy Node ever drops below 20.19/22.12, this override breaks `next build`.**
+- **Verified**: `npm audit` 0 vulnerabilities (was 20 moderate in prod deps); Jest 1571 passed / 16 skipped;
+  lint 0 errors; `next build` OK, 404/500 pages have inlined CSS; `npx sanity --version`/`help` work.
+- **Remove the overrides** when Jest moves to glob 14+, oclif 4 to minimatch 11, or Next drops critters.
+
+## ✅ #506 deployed, #512 unblocked (2026-12-20)
+
+- **#515** (previous handoff) merged as `597f5c3`; deploy run 50603533843 green, healthy.
+- **#506** setup-node v7.1.0 → v7.2.0 (`a5f36e7`). SHA `8fccf15` checked against the v7.2.0 tag; release notes
+  have no breaking changes. Deploy run 50609201394 green on every job and healthy; the log shows the new SHA with
+  Node 24.24.0 from the runner cache.
+- **#512** had failed "Run Jest Unit Tests" on 2026-12-18 at the *Audit production dependencies* step (the
+  expired picomatch exception), not in Jest. Master merged into the branch (a rebase needed a force-push, which
+  was not allowed); diff against master is still 7 `node-version` lines, 22 → 24, with no conflict against #506.
+  CI on `685d676`: Jest, Lighthouse (24), performance budget, bundle size all green. Local Node is 24.24.0.
+
+## ✅ Dependabot #503 and #502 (2026-12-20)
+
+- **#514 deployed**: Production Deployment run 50599764363 (`6e3f614`), every job green including the audit step;
+  `/api/health` healthy, `/` 200. #513 closed with a pointer to #514, its branch deleted.
+- **#503** cross-spawn 7.0.6 → 7.1.2 (`f179f95`, run 50600556072 green, healthy). Dev dependency only (eslint,
+  jest's execa); all 7.1.x fixes and behaviour changes are Windows-only. Checked locally in a worktree: lint 0 errors
+  (26 warnings), Jest 1488 passed / 16 skipped.
+- **#502** terser 5.51.2 → 5.51.4 (`41a9309`, run 50601582933 green, healthy). terser reaches production deps only
+  via `@sanity/cli` → vite, used only by a manual `sanity build`/`sanity dev`; nothing in CI or the deploy runs it.
+  Rebased by Dependabot after #503 so CI ran on the combination; the merged commit changes only terser.
+- **Lockfile note**: both PRs also dropped stale `esbuild`, `esbuild-register` and `@esbuild/*` entries (optional
+  peers, never installed, not referenced). The merged lockfile already lacks them.
+
+## ✅ Audit gate fix (PR #514, 2026-12-20)
+
+- `.github/audit-exceptions.json` is now `[]`. The GHSA-fc5q-39xc-vjpf entry expired on 2026-12-15, and
+  `npm audit --omit=dev` no longer reports picomatch at all, though `picomatch@4.0.7` is still installed (via
+  `@sanity/cli`). It looks like the advisory data was revised, not that picomatch shipped a fix.
+- `node scripts/audit-gate.js` → ✅ (critical 0, high 0, moderate 20); `npx jest scripts` 15/15.
+- The first CI run of #514 failed only "Verify Session Handoff" (the PR must touch `SESSION_HANDOVER.md`), so the
+  handoff commit from #513 was cherry-picked in and this section was added. Close #513 once #514 is merged.
+
+## ✅ Production verification (2026-12-20, earlier the same day)
+
+- **Merge state checked**: #496 (`2d3f6cc`, 11:09Z), #497 (`dcd76e7`, 11:23Z) and #499 (`bc27c7c`, 11:34Z) were
+  already merged on 2026-12-05, in order. The previous handoff (2026-11-26 prompt) was stale.
+- **Production Deployment green for all three**: runs 47512972777 (`2d3f6cc`), 47514268033 (`dcd76e7`),
+  47515184747 (`bc27c7c`); every job including production-validation passed.
+- **Deploy log (run 47515184747)**: `EXPECTED_SHA='bc27c7c4…'`, then `HEAD is now at bc27c7c`, so the #493
+  exact-SHA reset works.
+- **Production checks (GET/HEAD only)**: `/api/health` 200 `{"status":"healthy"}`; `/sitemap.xml` 200
+  `application/xml`, 8 URLs; project page 200, its 4 `/_next/image` Sanity images 200 `image/jpeg`;
+  `/api/projects/<slug>` 200; a repeated missing slug answers 404 in 0.22–0.39 s (page and API), below
+  `/api/health` (0.57 s) from here.
+- **`/studio/x.png` has no CSP on production, but the app isn't the cause**: any path ending in `.png` gets a
+  plain nginx 404 (`content-type: text/html`, no Next headers), so it never reaches Next. `/studio` and unknown
+  extensionless paths do get the CSP. #495's risk (Studio rendered without CSP) is closed; the proxy matcher fix is
+  in place for when nginx does pass such paths through. Find the nginx image `location` in vps-infra.
+- **Seen in passing (nginx, pre-existing)**: responses carry `X-Frame-Options` twice (`DENY` from the app,
+  `SAMEORIGIN` from nginx) and HSTS twice (the app's with `preload`, nginx's bare `max-age`). Drop nginx's copies.
+- **Audit gate fails on master now**: `node scripts/audit-gate.js` → `exception expired on 2026-12-15:
+  GHSA-fc5q-39xc-vjpf`, while `npm audit --omit=dev` reports high 0 (20 moderate). The picomatch advisory no
+  longer shows, so removing the expired entry from `.github/audit-exceptions.json` should be enough. **The next
+  push to master will fail the deploy's audit step until this is done.**
+- **Open Dependabot alerts**: cross-spawn critical/high (#290, #293, #294; PR #503, dev dependency), css-what,
+  glob, minimatch, terser moderate/low (PR #502 for terser).
+
+## Earlier: audit fixes #488–#495 (PR #497) and V-9 (#498/#499), 2026-11-21
 
 - **#497: eight issues, one commit each, every fix test-first** (precedent #483; one PR avoids
   `SESSION_HANDOVER.md` conflicts between parallel PRs):
@@ -185,10 +323,9 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ all local (Jest, lint, build, E2E subset); #497 CI running at handoff time
-**Branch**: ✅ master clean at `62272db`; #496 and #497 open. Both change this file: if #496 merges first,
-  keep #497's version on rebase (it already contains #496's handoff)
-**CI/CD**: ✅ production on `62272db`, healthy. Dependabot alert #269 (1 moderate) on master
+**Tests**: ✅ audit gate passes on master; `npm audit` 0 vulnerabilities; 0 open Dependabot alerts
+**Branch**: ✅ master clean at `1ebf714`. Open: this PR; #510 (base master); vps-infra #11
+**CI/CD**: ✅ production on `fbb2a0b`, healthy (#517 deploy run 50666792549)
 
 ### Agent Validation Status
 
@@ -196,28 +333,27 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Merge #496, then #497, and watch the deploy**: #497 is the first deploy with the `github.sha` reset (#493)
-   and the `node_modules.previous` swap (#494). No lockfile change, so npm ci is skipped this time. Then check
-   `/studio/x.png` has a CSP, project images load, `/sitemap.xml` renders.
-2. **Watch the contact form after deploy**: a real visitor's 4th message within an hour now gets 429. If Ida
-   hears of that happening, raise `CONTACT_PER_CLIENT_HOURLY_LIMIT`.
-3. **On the VPS (Doctor Hubert)**: `ss -lntp | grep 3001`; `nginx -T | grep -E 'client_max_body_size|limit_req|proxy_add_x_forwarded_for|Strict-Transport'`.
-   Consider `args: 'start -H 127.0.0.1'` in `ecosystem.config.js`. Confirm old Sanity/Cloudinary keys revoked,
-   then redact the launch-prep doc. Drop the duplicate HSTS header.
-4. Triage leftover: V-10 (body read before the size check; settle with the nginx check). V-9 is #498.
-5. Carried over: picomatch exception expires **2026-12-15** (drop it or move `@sanity/cli` to devDependencies);
-   Dependabot #269; close #486 if the weekly scan passes; PM2 log rotation; deploy speed-ups; Umami Realtime; LCP.
+1. **vps-infra #11 (Doctor Hubert)**: review, apply on the test VM, then production (`site.yml`). Afterwards
+   check `/`, `/api/health`, `/favicon.ico`, `/manifest.json`, a `/_next/image` URL and `/fonts/` each send
+   `X-Frame-Options: DENY` and `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` once.
+2. **Optional**: `-H 127.0.0.1` in `ecosystem.config.js` args (defence in depth for port 3001).
+3. **Doctor Hubert**: confirm old Sanity/Cloudinary keys revoked, then redact the launch-prep doc.
+4. #510 (fail closed on cgroup setup): base is master now; merge master in, add IPC to the `run-sandboxed.sh`
+   header comment, clean PR body, handoff, mark ready before the last push.
+5. Re-check headers once vps-infra #11 is really applied (see above).
+5. Watch the contact form: a 4th message within an hour from one client gets 429 (`CONTACT_PER_CLIENT_HOURLY_LIMIT`).
+6. Carried over: PM2 log rotation; deploy speed-ups; Umami Realtime; LCP.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then confirm PRs #496, #497 and the #498 PR (audit triage, its fixes, query cache) are merged in that order and the production deploy is green.
+Read CLAUDE.md to understand our workflow, then continue from the loopback bind PR (`next start -H 127.0.0.1`; #505 and #508 merged).
 
-**Immediate priority**: watch the first deploy with the `github.sha` checkout and `node_modules.previous` swap, spot-check `/studio/x.png`, images and `/sitemap.xml` (30 min); then retarget/rebase the #498 PR onto master if #497 was squash-merged (15 min)
-**Context**: triage issues #488–#495 fixed in #497 and V-9 in #498; only V-10 and the VPS host checks remain
-**Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md, scripts/deploy/vps-release.sh
-**Ready state**: master at `62272db` until the merges; production healthy
+**Immediate priority**: if the loopback PR is not merged, merge it and check `/api/health` after its deploy; then #510 (fail closed on cgroup setup): merge master in, red/green test, clean PR body (1 hour)
+**Context**: 0 Dependabot alerts; V-10 Info, DS-03/DS-19 closed; vps-infra #11 (duplicate headers) waits for Doctor Hubert's Ansible apply
+**Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md, issues #504/#507/#509
+**Ready state**: production healthy on `fbb2a0b`; never POST to /api/contact on production
 
-**Expected scope**: all three PRs deployed and verified on production; then V-10 once the nginx `client_max_body_size` is known
+**Expected scope**: loopback PR and #510 merged; once vps-infra #11 is really applied, verify each security header appears once
 
 ## 🔍 Security review prompt
 

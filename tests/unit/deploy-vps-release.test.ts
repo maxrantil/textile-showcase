@@ -331,8 +331,16 @@ describe('ecosystem.config.js for the 2 GB VPS (Issue #467)', () => {
     expect(app.name).toBe('idaromme-website')
     expect(app.script).toBe('node_modules/next/dist/bin/next')
     expect(fs.existsSync(path.join(repoRoot, app.script))).toBe(true)
-    expect(app.args).toBe('start')
+    expect(app.args).toBe('start -H 127.0.0.1')
     expect(app.env.PORT).toBe(3001)
+  })
+
+  it('listens on loopback only, where nginx proxies to it (triage DS-03)', () => {
+    // nginx's proxy_pass is http://127.0.0.1:3001; ufw already blocks 3001 from outside,
+    // the bind address keeps it closed even if the firewall changes
+    const hostFlag = app.args.split(/\s+/).indexOf('-H')
+    expect(hostFlag).toBeGreaterThan(-1)
+    expect(app.args.split(/\s+/)[hostFlag + 1]).toBe('127.0.0.1')
   })
 
   it('sets memory limits sized for 2 GB', () => {
