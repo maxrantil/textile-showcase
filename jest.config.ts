@@ -41,9 +41,10 @@ const config: Config = {
   ],
 }
 
-// @sanity/image-url v2 is ESM-only: let next/jest's SWC transform compile it
-// instead of skipping it like the rest of node_modules
-const ESM_PACKAGES = ['@sanity/image-url']
+// @sanity/image-url v2 and css-what 8 (overridden under critters' css-select) are
+// ESM-only: let next/jest's SWC transform compile them instead of skipping them
+// like the rest of node_modules
+const ESM_PACKAGES = ['@sanity/image-url', 'css-what']
 
 export default async function jestConfig() {
   const resolved = await createJestConfig(config)()
