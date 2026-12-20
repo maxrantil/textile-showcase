@@ -1,13 +1,22 @@
-# Session Handoff: #496, #497, #499 deployed and verified on production
+# Session Handoff: audit gate unblocked (expired picomatch exception removed)
 
 **Date**: 2026-12-20
-**Issue**: #488–#495 (fixed in #497), #498 (V-9, fixed in #499): all closed
-**PR**: #496, #497, #499 merged 2026-12-05; this handoff on `docs/handoff-2026-12-20`
-**Branch**: docs/handoff-2026-12-20 (from master `bc27c7c`)
+**Issue**: none (audit gate failing on the expired exception); #488–#495 and #498 closed earlier
+**PR**: #514 (this fix plus the earlier 2026-12-20 handoff commit from draft #513, which it supersedes)
+**Branch**: chore/remove-expired-picomatch-exception (from master `bc27c7c`)
 
 ---
 
-## ✅ Completed This Session (2026-12-20)
+## ✅ Audit gate fix (PR #514, 2026-12-20)
+
+- `.github/audit-exceptions.json` is now `[]`. The GHSA-fc5q-39xc-vjpf entry expired on 2026-12-15, and
+  `npm audit --omit=dev` no longer reports picomatch at all, though `picomatch@4.0.7` is still installed (via
+  `@sanity/cli`). It looks like the advisory data was revised, not that picomatch shipped a fix.
+- `node scripts/audit-gate.js` → ✅ (critical 0, high 0, moderate 20); `npx jest scripts` 15/15.
+- The first CI run of #514 failed only "Verify Session Handoff" (the PR must touch `SESSION_HANDOVER.md`), so the
+  handoff commit from #513 was cherry-picked in and this section was added. Close #513 once #514 is merged.
+
+## ✅ Production verification (2026-12-20, earlier the same day)
 
 - **Merge state checked**: #496 (`2d3f6cc`, 11:09Z), #497 (`dcd76e7`, 11:23Z) and #499 (`bc27c7c`, 11:34Z) were
   already merged on 2026-12-05, in order. The previous handoff (2026-11-26 prompt) was stale.
@@ -210,9 +219,8 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ CI green on `bc27c7c` (Unit Tests, Lighthouse, Performance Budget); ❌ audit gate fails locally
-  (expired exception, see above)
-**Branch**: ✅ master clean at `bc27c7c`. Open: #512 `chore/ci-node-24` (draft, CI on Node 24), #510, #508,
+**Tests**: ✅ audit gate passes on #514; all other #514 checks green (Jest, Playwright, Lighthouse, budget)
+**Branch**: #514 open against master `bc27c7c`. Also open: #513 (superseded by #514), #512 `chore/ci-node-24` (draft, CI on Node 24), #510, #508,
   #505 (audit sandbox, draft), Dependabot #506, #503, #502
 **CI/CD**: ✅ production on `bc27c7c`, healthy. #486 and #498 closed
 
@@ -222,8 +230,8 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Unblock the audit gate**: remove the expired GHSA-fc5q-39xc-vjpf entry from `.github/audit-exceptions.json`
-   (confirm `node scripts/audit-gate.js` passes), merge, and watch the deploy. Do this before merging anything else.
+1. **Confirm #514 deployed**: the Production Deployment run for its merge commit is green (audit step included)
+   and `/api/health` answers `{"status":"healthy"}`. Close #513.
 2. **Dependabot**: #503 (cross-spawn, critical alert, dev dep), #502 (terser), #506 (setup-node 7.2.0; #512 also
    touches workflow Node versions).
 3. **On the VPS / vps-infra (Doctor Hubert)**: `nginx -T | grep -E 'client_max_body_size|limit_req|location|X-Frame|Strict-Transport'`;
@@ -235,14 +243,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then unblock the production audit gate (expired picomatch exception).
+Read CLAUDE.md to understand our workflow, then continue from the audit gate fix (PR #514, expired picomatch exception removed).
 
-**Immediate priority**: remove the expired GHSA-fc5q-39xc-vjpf entry from `.github/audit-exceptions.json`, confirm `node scripts/audit-gate.js` passes, PR, merge, watch the Production Deployment run (30 min)
-**Context**: #496, #497, #499 deployed and verified on production (`bc27c7c`); the gate now fails only on the expired exception, so the next master push would fail the deploy
+**Immediate priority**: confirm #514's Production Deployment run is green and close #513, then review and merge Dependabot #503 (cross-spawn), #502 (terser), #506 (setup-node; check against #512) (2–3 hours)
+**Context**: `.github/audit-exceptions.json` is empty and the gate passes (0 high/critical); production was healthy on `bc27c7c`
 **Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md
-**Ready state**: master clean at `bc27c7c`; production healthy; never POST to /api/contact on production
+**Ready state**: master includes #514 once merged; never POST to /api/contact on production
 
-**Expected scope**: audit gate green and deployed; then Dependabot #503/#502/#506 and the nginx header/V-10 checks
+**Expected scope**: Dependabot PRs merged and deployed; then the nginx header/V-10 checks with Doctor Hubert
 
 ## 🔍 Security review prompt
 
