@@ -7,6 +7,7 @@
 
 **Target**: commit `62272db` (master)
 **Method**: every claim re-checked against source and the installed Next.js 16.4.6; no production probing.
+Host checks were run from outside on 2026-12-20 (see [Host checks](#host-checks-2026-12-20)).
 
 **Verdict**: no High or Critical issue survives. About 60 reported findings reduce to
 1 Medium, 9 Low, and a short list of host-side checks.
@@ -98,38 +99,52 @@ per request; the navigation result *is* cached, in a map with no size cap. DeepS
 rests on a 190→276 MB RSS reading and the false PM2 claim above. Fix: short negative cache, cap
 `QueryCache`, nginx `limit_req`.
 
-### V-10 · Low, needs host check — Bodies are read fully before the size check
+### V-10 · Info (was Low, closed 2026-12-20) — Bodies are read fully before the size check
 
 `contact/route.ts:107`, `csp-report/route.ts:123` read the whole body before the 16 KB / 8 KB
-checks; chunked uploads skip the `Content-Length` check. Bounded by Next's 10 MB cap and likely
-by nginx's default 1 MB. If `client_max_body_size` ≤ 1m, this becomes Info.
+checks; chunked uploads skip the `Content-Length` check. nginx enforces its default 1 MB
+`client_max_body_size` (vps-infra sets none) for both `Content-Length` and chunked bodies, so the
+app never reads more than 1 MB. No change needed.
 
-## Host checks (not verifiable from the repo)
+## Host checks (2026-12-20)
 
-```bash
-ss -lntp | grep 3001         # 127.0.0.1 = fine; 0.0.0.0/:: → check ufw/Vultr firewall
-nginx -T | grep -E 'client_max_body_size|limit_req|proxy_add_x_forwarded_for'
-curl -sI https://idaromme.dk/ | grep -i strict-transport
-```
+Run from outside, without touching `/api/contact`: oversized POSTs went to `/api/health`, which
+only handles GET (405 if a body gets through, nothing stored).
 
-If 3001 is reachable from the internet, DS-03 and DS-19 become real (forged `X-Forwarded-For`
-bypasses per-IP limits). `args: 'start -H 127.0.0.1'` in `ecosystem.config.js` is free either way.
+| Check | Result |
+|---|---|
+| POST 0.9 MB (`Content-Length`) | 405 from Next: passes nginx |
+| POST 1.1 MB (`Content-Length`) | 413 from nginx |
+| POST 1.1 MB (chunked) | 413 from nginx |
+| `http://70.34.205.18:3001/` | no connection: the app port is not reachable from the internet |
+| `client_max_body_size`, `limit_req` in vps-infra | neither set anywhere (nginx default 1 MB; no nginx rate limit) |
+| Security headers on `/`, `/api/health` | `X-Frame-Options` twice (`DENY` app, `SAMEORIGIN` nginx), HSTS twice (app's full value, nginx's bare `max-age`) |
+| Security headers on `/favicon.ico` (nginx static) | only nginx's `SAMEORIGIN` and bare HSTS |
+| Security headers on `/_next/image`, `/fonts/` | app's `DENY` plus nginx's `SAMEORIGIN`; HSTS **only** from nginx (the app's proxy skips these paths) |
+
+**Results**: V-10 → Info. DS-03 and DS-19 are not exposed (3001 unreachable, so every request
+comes through nginx with `X-Forwarded-For`). The duplicate headers are harmless in practice
+(browsers use the first HSTS header, and CSP `frame-ancestors 'none'` overrides X-Frame-Options)
+and are fixed in vps-infra PR #11: nginx sends the app's values on static files and owns HSTS on
+proxied responses, so each header appears once. Re-run the header `curl -sI` checks after it is
+applied. `ss -lntp | grep 3001` on the host would say whether 3001 is closed by its bind address
+or by the firewall; `args: 'start -H 127.0.0.1'` in `ecosystem.config.js` remains a free extra layer.
 
 ## Discarded or overstated
 
 | Finding | Reason |
 |---|---|
 | DS-02 credentials in launch-prep doc | Gitignored, never committed, local single-user machine; Resend key already differs. Action: confirm old Sanity/Cloudinary keys revoked, redact the doc. Hygiene, not a vuln. |
-| DS-03 port 3001 on 0.0.0.0 | Unverified; moved to host checks. |
+| DS-03 port 3001 on 0.0.0.0 | Not reachable from the internet (host check 2026-12-20). |
 | DS-09 analytics on `/studio` | Requires compromising the owner's own analytics host. Gating analytics off `/studio` is a cheap nice-to-have. |
 | DS-10 / SEC2-06 gitleaks allowlists `docs/` | Config hygiene; the cited doc was never in git. |
 | DS-11 `.env.local` written before `npm ci` | Install scripts run as the same user that runs the app with the key (agrees with Kimi's rejection). |
 | DS-13 / SEC2-05 fail-open demo auth | Dead code, no routes behind it. Delete, nothing exploitable. |
 | DS-14 / SEC2-04 GPG blob in history | Public-key encrypted; no private key anywhere; key ID is not a secret. |
 | DS-15 honeypot | Usability; never the primary control. |
-| DS-16 HSTS only in proxy | Settled by the curl check; nginx normally sets it. |
+| DS-16 HSTS only in proxy | nginx sets it too; after vps-infra #11 nginx owns it on every proxied response. |
 | DS-18 PM2 logs | Host operations. |
-| DS-19 `X-Real-IP` fallback | `X-Forwarded-For` always present behind nginx; only matters if 3001 is exposed. |
+| DS-19 `X-Real-IP` fallback | `X-Forwarded-For` always present behind nginx; 3001 is not exposed (host check 2026-12-20). |
 | DS-20 / SEC2-11 IndexNow key | Public by protocol design. |
 | DS-21 `style-src 'unsafe-inline'` | Accepted decision (2025-11-19). |
 | DS-23 / SEC2-07 `public/sw.js` | Never registered. |
@@ -146,4 +161,5 @@ bypasses per-IP limits). `args: 'start -H 127.0.0.1'` in `ecosystem.config.js` i
 1. V-1 + V-3 together (contact form).
 2. One-line fixes: V-4, V-5, V-6, V-8.
 3. V-2, V-7, V-9.
-4. Run the host checks; close or escalate V-10, DS-03, DS-19.
+4. ~~Run the host checks; close or escalate V-10, DS-03, DS-19.~~ Done 2026-12-20: all three closed;
+   duplicate nginx headers fixed in vps-infra #11.

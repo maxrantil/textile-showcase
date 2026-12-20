@@ -1,11 +1,31 @@
-# Session Handoff: css-what, glob and minimatch Dependabot alerts fixed (overrides)
+# Session Handoff: host checks done, V-10 closed, nginx duplicate headers fixed in vps-infra #11
 
 **Date**: 2026-12-20
-**Issue**: Dependabot alerts #269, #278, #291, #295, #296, #297, #298, #299
-**PR**: this PR (fix/deps-glob-minimatch-css-what); earlier today #514, #503, #502, #515, #506, #512 merged and deployed
-**Branch**: fix/deps-glob-minimatch-css-what (from master `c94a04f`)
+**Issue**: V-10, DS-03, DS-19 (security audit triage host checks); nginx duplicate headers
+**PR**: this PR (docs/triage-host-checks); vps-infra #11 (open, needs Ansible apply); earlier today #516 and others merged
+**Branch**: docs/triage-host-checks (from master `57a0abf`)
 
 ---
+
+## ✅ Host checks and nginx headers (2026-12-20)
+
+- **#516 deployed** (`57a0abf`, run 50622246426 green): `/api/health` healthy, `/` 200, missing page 404;
+  **0 open Dependabot alerts**.
+- **V-10 → Info**: nginx's default 1 MB `client_max_body_size` applies (vps-infra sets none). POSTs to the
+  GET-only `/api/health`: 0.9 MB → 405 from Next, 1.1 MB → 413 from nginx, with `Content-Length` and chunked.
+- **DS-03 / DS-19 not exposed**: `70.34.205.18:3001` refuses from outside. `ss -lntp` on the host would say
+  whether that is the bind address or the firewall; `-H 127.0.0.1` in `ecosystem.config.js` is still a free extra.
+- **No nginx `limit_req`** anywhere in vps-infra (rate limits are the app's only).
+- **Duplicate headers**: `idaromme.dk.j2` included the shared `security-headers.conf` at server level, so proxied
+  responses got nginx's `SAMEORIGIN` + bare HSTS on top of the app's `DENY` + full HSTS; nginx-served static files
+  got only nginx's weaker values; `/_next/image` and `/fonts/` get HSTS **only** from nginx (the app's proxy skips
+  them). **vps-infra #11**: idaromme-only snippet with the app's values for static locations, nothing at server
+  level, and `location /` hides the app's HSTS and sends one full HSTS itself. rantil.xyz and analytics untouched.
+  Not run through `nginx -t` here (no nginx locally); the role validates before reloading.
+- **vps-infra access**: global git config rewrites `https://github.com/` to SSH and the only SSH key is the
+  textile deploy key. Clone/push with `GIT_CONFIG_GLOBAL=/dev/null git -c credential.helper='!/usr/bin/gh auth
+  git-credential' ...` and set `user.name`/`user.email` in the clone (maxrantil / the repo's usual address).
+- Triage doc updated: V-10 Info, DS-03/DS-19 closed, host-check table, suggested order item 4 done.
 
 ## ✅ Dependabot alerts: css-what, glob, minimatch (2026-12-20)
 
@@ -262,10 +282,9 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ audit gate passes on master; CI green on #514, #503, #502
-**Branch**: ✅ master clean at `c94a04f`. Open: this PR `chore/ci-node-24` (draft, CI on Node 24), #510, #508,
-  #505 (audit sandbox, draft), Dependabot #506, #503, #502
-**CI/CD**: ✅ production on `c94a04f`, healthy (#512 deploy run 50618915233). #486 and #498 closed
+**Tests**: ✅ audit gate passes on master; `npm audit` 0 vulnerabilities; 0 open Dependabot alerts
+**Branch**: ✅ master clean at `57a0abf`. Open: this PR; #510, #508, #505 (audit sandbox, draft); vps-infra #11
+**CI/CD**: ✅ production on `57a0abf`, healthy (#516 deploy run 50622246426)
 
 ### Agent Validation Status
 
@@ -273,25 +292,25 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **After this PR merges**: confirm its deploy is green and that Dependabot closes alerts #269, #278, #291,
-   #295–#299 (cross-spawn alerts #290, #293, #294 already closed after #503).
-3. **On the VPS / vps-infra (Doctor Hubert)**: `nginx -T | grep -E 'client_max_body_size|limit_req|location|X-Frame|Strict-Transport'`;
-   `ss -lntp | grep 3001`. Drop nginx's duplicate HSTS and X-Frame-Options. Confirm old Sanity/Cloudinary keys
-   revoked, then redact the launch-prep doc.
-4. **V-10** (body read before the size check): decide once `client_max_body_size` is known.
+1. **vps-infra #11 (Doctor Hubert)**: review, apply on the test VM, then production (`site.yml`). Afterwards
+   check `/`, `/api/health`, `/favicon.ico`, `/manifest.json`, a `/_next/image` URL and `/fonts/` each send
+   `X-Frame-Options: DENY` and `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` once.
+2. **Optional**: `-H 127.0.0.1` in `ecosystem.config.js` args (defence in depth for port 3001).
+3. **Doctor Hubert**: confirm old Sanity/Cloudinary keys revoked, then redact the launch-prep doc.
+4. Audit sandbox drafts #510, #508, #505.
 5. Watch the contact form: a 4th message within an hour from one client gets 429 (`CONTACT_PER_CLIENT_HOURLY_LIMIT`).
 6. Carried over: PM2 log rotation; deploy speed-ups; Umami Realtime; LCP.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from the Dependabot alert fixes (css-what, glob, minimatch via overrides).
+Read CLAUDE.md to understand our workflow, then continue from the host checks (V-10 closed, nginx duplicate headers fixed in vps-infra #11).
 
-**Immediate priority**: confirm that PR's deploy is green and the eight alerts closed; then the nginx duplicate-header and V-10 (`client_max_body_size`) checks with Doctor Hubert (1–2 hours)
-**Context**: `npm audit` 0 vulnerabilities; audit gate green with no exceptions; all CI on Node 24; css-what 8 override relies on Node 24 `require(esm)`
-**Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md
-**Ready state**: production healthy on `c94a04f` (or the PR's merge commit); never POST to /api/contact on production
+**Immediate priority**: once Doctor Hubert has applied vps-infra #11, verify each header appears once on `/`, `/api/health`, `/favicon.ico`, `/manifest.json`, `/_next/image` and `/fonts/` (30 min)
+**Context**: 0 Dependabot alerts, `npm audit` clean; V-10 Info, DS-03/DS-19 not exposed; only app-side rate limits (no nginx `limit_req`)
+**Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md (Host checks section)
+**Ready state**: production healthy on `57a0abf`; never POST to /api/contact on production
 
-**Expected scope**: alerts closed; nginx output reviewed, duplicate HSTS/X-Frame-Options dropped in vps-infra, V-10 decided
+**Expected scope**: headers verified; then the audit sandbox drafts (#505, #508, #510) or the carried-over items
 
 ## 🔍 Security review prompt
 
