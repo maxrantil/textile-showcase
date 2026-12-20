@@ -1,11 +1,22 @@
-# Session Handoff: audit gate unblocked, Dependabot #503 and #502 merged and deployed
+# Session Handoff: Dependabot cleared, CI moved to Node 24 (#511/#512)
 
 **Date**: 2026-12-20
-**Issue**: none (audit gate failing on the expired exception); #488–#495 and #498 closed earlier
-**PR**: #514, #503, #502 merged and deployed; #513 closed (superseded by #514)
-**Branch**: master at `41a9309`
+**Issue**: #511 (CI on Node 24, fixed by #512)
+**PR**: #514, #503, #502, #515, #506 merged and deployed; #512 (this PR)
+**Branch**: chore/ci-node-24 (master merged in at `a5f36e7`)
 
 ---
+
+## ✅ #506 deployed, #512 unblocked (2026-12-20)
+
+- **#515** (previous handoff) merged as `597f5c3`; deploy run 50603533843 green, healthy.
+- **#506** setup-node v7.1.0 → v7.2.0 (`a5f36e7`). SHA `8fccf15` checked against the v7.2.0 tag; release notes
+  have no breaking changes. Deploy run 50609201394 green on every job and healthy; the log shows the new SHA with
+  Node 24.24.0 from the runner cache.
+- **#512** had failed "Run Jest Unit Tests" on 2026-12-18 at the *Audit production dependencies* step (the
+  expired picomatch exception), not in Jest. Master merged into the branch (a rebase needed a force-push, which
+  was not allowed); diff against master is still 7 `node-version` lines, 22 → 24, with no conflict against #506.
+  CI on `685d676`: Jest, Lighthouse (24), performance budget, bundle size all green. Local Node is 24.24.0.
 
 ## ✅ Dependabot #503 and #502 (2026-12-20)
 
@@ -233,9 +244,9 @@
 ## 🎯 Current Project State
 
 **Tests**: ✅ audit gate passes on master; CI green on #514, #503, #502
-**Branch**: ✅ master clean at `41a9309`. Open: #512 `chore/ci-node-24` (draft, CI on Node 24), #510, #508,
+**Branch**: ✅ master clean at `a5f36e7`. Open: #512 (this PR) `chore/ci-node-24` (draft, CI on Node 24), #510, #508,
   #505 (audit sandbox, draft), Dependabot #506, #503, #502
-**CI/CD**: ✅ production on `41a9309`, healthy. #486 and #498 closed
+**CI/CD**: ✅ production on `a5f36e7`, healthy. #486 and #498 closed
 
 ### Agent Validation Status
 
@@ -243,8 +254,8 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Dependabot #506** (setup-node 7.2.0): check against #512 (CI on Node 24), which also touches workflow Node
-   versions. Then confirm the cross-spawn Dependabot alerts (#290, #293, #294) closed after #503.
+1. **After #512 merges**: confirm its deploy is green and close #511 if it did not auto-close. Confirm the
+   cross-spawn Dependabot alerts (#290, #293, #294) closed after #503.
 3. **On the VPS / vps-infra (Doctor Hubert)**: `nginx -T | grep -E 'client_max_body_size|limit_req|location|X-Frame|Strict-Transport'`;
    `ss -lntp | grep 3001`. Drop nginx's duplicate HSTS and X-Frame-Options. Confirm old Sanity/Cloudinary keys
    revoked, then redact the launch-prep doc.
@@ -254,14 +265,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from the Dependabot merges (#514, #503, #502 deployed, production healthy on `41a9309`).
+Read CLAUDE.md to understand our workflow, then continue from the Dependabot and Node 24 CI work (#514, #503, #502, #506 deployed; #512 CI on Node 24).
 
-**Immediate priority**: Dependabot #506 (setup-node 7.2.0), reviewed against #512 (CI on Node 24) (1–2 hours)
-**Context**: audit gate green with no exceptions; cross-spawn 7.1.2 and terser 5.51.4 live
+**Immediate priority**: if #512 is not merged yet, merge it and watch the deploy; then the nginx duplicate-header and V-10 (`client_max_body_size`) checks with Doctor Hubert (1–2 hours)
+**Context**: audit gate green with no exceptions; no open Dependabot PRs; all CI workflows on Node 24 once #512 lands
 **Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md
-**Ready state**: master clean at `41a9309`; never POST to /api/contact on production
+**Ready state**: production healthy on `a5f36e7` (or #512's merge commit); never POST to /api/contact on production
 
-**Expected scope**: #506 (and #512 if ready) merged and deployed; then the nginx header/V-10 checks with Doctor Hubert
+**Expected scope**: #512 deployed and #511 closed; nginx output reviewed, duplicate HSTS/X-Frame-Options dropped in vps-infra, V-10 decided
 
 ## 🔍 Security review prompt
 
