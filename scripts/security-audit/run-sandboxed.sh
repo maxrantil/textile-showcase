@@ -1,6 +1,6 @@
 #!/bin/bash
 # ABOUTME: OS-enforced sandbox for target-controlled execution (security-audit skill rules):
-# own net (loopback only), mount and PID namespaces; every mount read-only; the agent's
+# own net (loopback only), mount, PID and IPC namespaces; every mount read-only; the agent's
 # size-capped tmpfs scratch bound at /tmp as the only writable path; target runs as nobody
 # with all capabilities dropped and no_new_privs; empty allowlisted env; CPU/memory/process/
 # file-size/fd/wall-clock limits. Refuses to run if any writable mount remains.
