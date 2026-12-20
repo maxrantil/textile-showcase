@@ -1,11 +1,24 @@
-# Session Handoff: audit harness no longer sends root agents to read target-written scratch files (#504/#505)
+# Session Handoff: audit sandbox gets its own IPC namespace (#507/#508)
 
 **Date**: 2026-12-20
-**Issue**: #504 (audit harness: agents read target-written scratch files as root)
-**PR**: #505 (this PR); earlier today #517 (host checks) merged and deployed; vps-infra #11 open
-**Branch**: fix/audit-harness-scratch-read (master `fbb2a0b` merged in)
+**Issue**: #507 (audit sandbox shares the host SysV IPC namespace)
+**PR**: #508 (this PR); #505 merged as `b923e77` (closes #504); #510 next; vps-infra #11 open
+**Branch**: fix/sandbox-ipc-namespace (master `b923e77` merged in)
 
 ---
+
+## ✅ #508: audit sandbox IPC namespace (2026-12-20)
+
+- `run-sandboxed.sh` adds `--ipc` to `unshare`, so SysV queues and shared memory made by target code die with the
+  sandbox instead of persisting for later `nobody` runs. `escape-probe.sh` prints the sandbox's IPC namespace.
+- Branch was based on #506's pre-squash head; with master merged in the diff is only those 2 scripts and
+  `tests/unit/scripts/security-audit-sandbox-ipc.test.ts` (2/2 fail against master's scripts, pass with the fix).
+- Checked unprivileged here: `unshare --user --map-root-user --ipc` gives `ipc:[4026532334]` vs host
+  `ipc:[4026531839]`; a queue made with `ipcmk -Q` inside does not show in the host's `ipcs -q`.
+- PR body: attribution footer removed. Marked ready **before** the final push this time: pushing and then marking
+  ready within seconds made E2E/Performance Budget cancel each other on #512 and #505, and PR Validation (no
+  `ready_for_review` trigger) skipped the handoff check until the description was edited.
+- #505 merged (`b923e77`), #504 closed.
 
 ## ✅ #505: audit sandbox prompt (2026-12-20)
 
@@ -297,7 +310,7 @@
 ## 🎯 Current Project State
 
 **Tests**: ✅ audit gate passes on master; `npm audit` 0 vulnerabilities; 0 open Dependabot alerts
-**Branch**: ✅ master clean at `fbb2a0b`. Open: this PR (#505); #510, #508 (audit sandbox, draft); vps-infra #11
+**Branch**: ✅ master clean at `b923e77`. Open: this PR (#508); #510 (based on #508's branch); vps-infra #11
 **CI/CD**: ✅ production on `fbb2a0b`, healthy (#517 deploy run 50666792549)
 
 ### Agent Validation Status
@@ -311,20 +324,21 @@ The named validation agents are not available in this environment and were not r
    `X-Frame-Options: DENY` and `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` once.
 2. **Optional**: `-H 127.0.0.1` in `ecosystem.config.js` args (defence in depth for port 3001).
 3. **Doctor Hubert**: confirm old Sanity/Cloudinary keys revoked, then redact the launch-prep doc.
-4. Audit sandbox drafts #508 (IPC namespace) and #510 (fail closed on cgroup setup); #505 in review.
+4. #510 (fail closed on cgroup setup): retarget to master after #508 merges, merge master in, add IPC to the
+   `run-sandboxed.sh` header comment.
 5. Watch the contact form: a 4th message within an hour from one client gets 429 (`CONTACT_PER_CLIENT_HOURLY_LIMIT`).
 6. Carried over: PM2 log rotation; deploy speed-ups; Umami Realtime; LCP.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #505 (audit sandbox prompt no longer sends root agents to read target-written scratch files).
+Read CLAUDE.md to understand our workflow, then continue from #508 (audit sandbox gets its own IPC namespace; #505 merged).
 
-**Immediate priority**: if #505 is not merged yet, merge it; then audit sandbox drafts #508 (IPC namespace) and #510 (fail closed on cgroup setup): merge master in, check red/green tests, clean PR bodies of attribution footers (1–2 hours)
+**Immediate priority**: if #508 is not merged yet, merge it; then #510 (fail closed on cgroup setup): retarget to master, merge master in, red/green test, clean PR body (1 hour)
 **Context**: 0 Dependabot alerts; V-10 Info, DS-03/DS-19 closed; vps-infra #11 (duplicate headers) waits for Doctor Hubert's Ansible apply
 **Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md, issues #504/#507/#509
 **Ready state**: production healthy on `fbb2a0b`; never POST to /api/contact on production
 
-**Expected scope**: #505, #508, #510 merged; after #11 is applied, verify each security header appears once
+**Expected scope**: #508 and #510 merged; after #11 is applied, verify each security header appears once
 
 ## 🔍 Security review prompt
 
