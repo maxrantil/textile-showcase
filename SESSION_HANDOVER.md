@@ -1,11 +1,25 @@
-# Session Handoff: host checks done, V-10 closed, nginx duplicate headers fixed in vps-infra #11
+# Session Handoff: audit harness no longer sends root agents to read target-written scratch files (#504/#505)
 
 **Date**: 2026-12-20
-**Issue**: V-10, DS-03, DS-19 (security audit triage host checks); nginx duplicate headers
-**PR**: this PR (docs/triage-host-checks); vps-infra #11 (open, needs Ansible apply); earlier today #516 and others merged
-**Branch**: docs/triage-host-checks (from master `57a0abf`)
+**Issue**: #504 (audit harness: agents read target-written scratch files as root)
+**PR**: #505 (this PR); earlier today #517 (host checks) merged and deployed; vps-infra #11 open
+**Branch**: fix/audit-harness-scratch-read (master `fbb2a0b` merged in)
 
 ---
+
+## ✅ #505: audit sandbox prompt (2026-12-20)
+
+- Draft from 2026-12-06. The SANDBOX block in `scripts/security-audit/build-prompts.py` told root-running agents
+  to have target code write `--outputFile /tmp/<name>.json` into scratch and read it from the host path; target
+  code could plant a symlink there. Agents now read results from stdout/stderr, never open target-written scratch
+  entries from the host, keep files only via `promotion_requests` (no-follow `promote.py`), and put PoCs in a
+  fresh scratch subdirectory. No other prompt or skill doc still says to read output files from scratch.
+- Master merged into the branch (no force-push). `tests/unit/scripts/security-audit-sandbox-prompt.test.ts`:
+  2 of 3 fail against master's `build-prompts.py`, 3/3 pass with the fix. Full Jest 1574 passed / 16 skipped.
+- PR body's tool-attribution footer removed (it failed "Check PR Body for AI Attribution").
+- This is a prompt-level mitigation: it relies on agents following the instruction. #508 (IPC namespace) and
+  #510 (fail closed on cgroup setup) harden the sandbox itself.
+- #517 deployed (`fbb2a0b`, run 50666792549 green, healthy).
 
 ## ✅ Host checks and nginx headers (2026-12-20)
 
@@ -283,8 +297,8 @@
 ## 🎯 Current Project State
 
 **Tests**: ✅ audit gate passes on master; `npm audit` 0 vulnerabilities; 0 open Dependabot alerts
-**Branch**: ✅ master clean at `57a0abf`. Open: this PR; #510, #508, #505 (audit sandbox, draft); vps-infra #11
-**CI/CD**: ✅ production on `57a0abf`, healthy (#516 deploy run 50622246426)
+**Branch**: ✅ master clean at `fbb2a0b`. Open: this PR (#505); #510, #508 (audit sandbox, draft); vps-infra #11
+**CI/CD**: ✅ production on `fbb2a0b`, healthy (#517 deploy run 50666792549)
 
 ### Agent Validation Status
 
@@ -297,20 +311,20 @@ The named validation agents are not available in this environment and were not r
    `X-Frame-Options: DENY` and `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` once.
 2. **Optional**: `-H 127.0.0.1` in `ecosystem.config.js` args (defence in depth for port 3001).
 3. **Doctor Hubert**: confirm old Sanity/Cloudinary keys revoked, then redact the launch-prep doc.
-4. Audit sandbox drafts #510, #508, #505.
+4. Audit sandbox drafts #508 (IPC namespace) and #510 (fail closed on cgroup setup); #505 in review.
 5. Watch the contact form: a 4th message within an hour from one client gets 429 (`CONTACT_PER_CLIENT_HOURLY_LIMIT`).
 6. Carried over: PM2 log rotation; deploy speed-ups; Umami Realtime; LCP.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from the host checks (V-10 closed, nginx duplicate headers fixed in vps-infra #11).
+Read CLAUDE.md to understand our workflow, then continue from #505 (audit sandbox prompt no longer sends root agents to read target-written scratch files).
 
-**Immediate priority**: once Doctor Hubert has applied vps-infra #11, verify each header appears once on `/`, `/api/health`, `/favicon.ico`, `/manifest.json`, `/_next/image` and `/fonts/` (30 min)
-**Context**: 0 Dependabot alerts, `npm audit` clean; V-10 Info, DS-03/DS-19 not exposed; only app-side rate limits (no nginx `limit_req`)
-**Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md (Host checks section)
-**Ready state**: production healthy on `57a0abf`; never POST to /api/contact on production
+**Immediate priority**: if #505 is not merged yet, merge it; then audit sandbox drafts #508 (IPC namespace) and #510 (fail closed on cgroup setup): merge master in, check red/green tests, clean PR bodies of attribution footers (1–2 hours)
+**Context**: 0 Dependabot alerts; V-10 Info, DS-03/DS-19 closed; vps-infra #11 (duplicate headers) waits for Doctor Hubert's Ansible apply
+**Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md, issues #504/#507/#509
+**Ready state**: production healthy on `fbb2a0b`; never POST to /api/contact on production
 
-**Expected scope**: headers verified; then the audit sandbox drafts (#505, #508, #510) or the carried-over items
+**Expected scope**: #505, #508, #510 merged; after #11 is applied, verify each security header appears once
 
 ## 🔍 Security review prompt
 
