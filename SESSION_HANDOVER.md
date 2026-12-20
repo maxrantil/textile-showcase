@@ -1,11 +1,24 @@
-# Session Handoff: audit gate unblocked (expired picomatch exception removed)
+# Session Handoff: audit gate unblocked, Dependabot #503 and #502 merged and deployed
 
 **Date**: 2026-12-20
 **Issue**: none (audit gate failing on the expired exception); #488–#495 and #498 closed earlier
-**PR**: #514 (this fix plus the earlier 2026-12-20 handoff commit from draft #513, which it supersedes)
-**Branch**: chore/remove-expired-picomatch-exception (from master `bc27c7c`)
+**PR**: #514, #503, #502 merged and deployed; #513 closed (superseded by #514)
+**Branch**: master at `41a9309`
 
 ---
+
+## ✅ Dependabot #503 and #502 (2026-12-20)
+
+- **#514 deployed**: Production Deployment run 50599764363 (`6e3f614`), every job green including the audit step;
+  `/api/health` healthy, `/` 200. #513 closed with a pointer to #514, its branch deleted.
+- **#503** cross-spawn 7.0.6 → 7.1.2 (`f179f95`, run 50600556072 green, healthy). Dev dependency only (eslint,
+  jest's execa); all 7.1.x fixes and behaviour changes are Windows-only. Checked locally in a worktree: lint 0 errors
+  (26 warnings), Jest 1488 passed / 16 skipped.
+- **#502** terser 5.51.2 → 5.51.4 (`41a9309`, run 50601582933 green, healthy). terser reaches production deps only
+  via `@sanity/cli` → vite, used only by a manual `sanity build`/`sanity dev`; nothing in CI or the deploy runs it.
+  Rebased by Dependabot after #503 so CI ran on the combination; the merged commit changes only terser.
+- **Lockfile note**: both PRs also dropped stale `esbuild`, `esbuild-register` and `@esbuild/*` entries (optional
+  peers, never installed, not referenced). The merged lockfile already lacks them.
 
 ## ✅ Audit gate fix (PR #514, 2026-12-20)
 
@@ -219,10 +232,10 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ audit gate passes on #514; all other #514 checks green (Jest, Playwright, Lighthouse, budget)
-**Branch**: #514 open against master `bc27c7c`. Also open: #513 (superseded by #514), #512 `chore/ci-node-24` (draft, CI on Node 24), #510, #508,
+**Tests**: ✅ audit gate passes on master; CI green on #514, #503, #502
+**Branch**: ✅ master clean at `41a9309`. Open: #512 `chore/ci-node-24` (draft, CI on Node 24), #510, #508,
   #505 (audit sandbox, draft), Dependabot #506, #503, #502
-**CI/CD**: ✅ production on `bc27c7c`, healthy. #486 and #498 closed
+**CI/CD**: ✅ production on `41a9309`, healthy. #486 and #498 closed
 
 ### Agent Validation Status
 
@@ -230,10 +243,8 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Confirm #514 deployed**: the Production Deployment run for its merge commit is green (audit step included)
-   and `/api/health` answers `{"status":"healthy"}`. Close #513.
-2. **Dependabot**: #503 (cross-spawn, critical alert, dev dep), #502 (terser), #506 (setup-node 7.2.0; #512 also
-   touches workflow Node versions).
+1. **Dependabot #506** (setup-node 7.2.0): check against #512 (CI on Node 24), which also touches workflow Node
+   versions. Then confirm the cross-spawn Dependabot alerts (#290, #293, #294) closed after #503.
 3. **On the VPS / vps-infra (Doctor Hubert)**: `nginx -T | grep -E 'client_max_body_size|limit_req|location|X-Frame|Strict-Transport'`;
    `ss -lntp | grep 3001`. Drop nginx's duplicate HSTS and X-Frame-Options. Confirm old Sanity/Cloudinary keys
    revoked, then redact the launch-prep doc.
@@ -243,14 +254,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from the audit gate fix (PR #514, expired picomatch exception removed).
+Read CLAUDE.md to understand our workflow, then continue from the Dependabot merges (#514, #503, #502 deployed, production healthy on `41a9309`).
 
-**Immediate priority**: confirm #514's Production Deployment run is green and close #513, then review and merge Dependabot #503 (cross-spawn), #502 (terser), #506 (setup-node; check against #512) (2–3 hours)
-**Context**: `.github/audit-exceptions.json` is empty and the gate passes (0 high/critical); production was healthy on `bc27c7c`
+**Immediate priority**: Dependabot #506 (setup-node 7.2.0), reviewed against #512 (CI on Node 24) (1–2 hours)
+**Context**: audit gate green with no exceptions; cross-spawn 7.1.2 and terser 5.51.4 live
 **Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md
-**Ready state**: master includes #514 once merged; never POST to /api/contact on production
+**Ready state**: master clean at `41a9309`; never POST to /api/contact on production
 
-**Expected scope**: Dependabot PRs merged and deployed; then the nginx header/V-10 checks with Doctor Hubert
+**Expected scope**: #506 (and #512 if ready) merged and deployed; then the nginx header/V-10 checks with Doctor Hubert
 
 ## 🔍 Security review prompt
 
