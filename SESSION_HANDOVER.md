@@ -1,11 +1,25 @@
-# Session Handoff: audit sandbox gets its own IPC namespace (#507/#508)
+# Session Handoff: Next server bound to loopback (DS-03 defence in depth)
 
 **Date**: 2026-12-20
-**Issue**: #507 (audit sandbox shares the host SysV IPC namespace)
-**PR**: #508 (this PR); #505 merged as `b923e77` (closes #504); #510 next; vps-infra #11 open
-**Branch**: fix/sandbox-ipc-namespace (master `b923e77` merged in)
+**Issue**: none (triage DS-03 follow-up: `-H 127.0.0.1` in `ecosystem.config.js`)
+**PR**: this PR (fix/pm2-bind-loopback); #508 merged as `1ebf714` (closes #507); #510 next; vps-infra #11 open
+**Branch**: fix/pm2-bind-loopback (master `1ebf714` merged in)
 
 ---
+
+## ✅ Next server on loopback only (2026-12-20)
+
+- `ecosystem.config.js`: `args: 'start -H 127.0.0.1'`. nginx proxies to `127.0.0.1:3001` and vps-infra's ufw role
+  already blocks 3001 (why the outside probe failed); the bind keeps it closed if the firewall changes. Nothing else
+  connects to 3001 (deploy validation uses the public URL). `vps-release.sh` recreates the PM2 process from
+  `ecosystem.config.js` each deploy, so the first deploy after merge applies it: check `/api/health` after it.
+- Test first: `tests/unit/deploy-vps-release.test.ts` (2 failed, then 24/24). Local build started with the same
+  args listened on `127.0.0.1:3111` only; the LAN address got no connection.
+- #508 merged (`1ebf714`), #507 closed; marking it ready **before** the last push avoided the cancelled runs.
+  #510 was retargeted to master (REST `PATCH pulls/510 base=master`) before #508's branch was deleted.
+- **vps-infra #11 is not live**: Doctor Hubert ran Ansible, but #11 is still unmerged and production headers are
+  unchanged (`/` still has `DENY|SAMEORIGIN` and two HSTS; static files only nginx's `SAMEORIGIN` + bare HSTS).
+  Needs a run from the PR branch or after merging #11, then re-check.
 
 ## ✅ #508: audit sandbox IPC namespace (2026-12-20)
 
@@ -310,7 +324,7 @@
 ## 🎯 Current Project State
 
 **Tests**: ✅ audit gate passes on master; `npm audit` 0 vulnerabilities; 0 open Dependabot alerts
-**Branch**: ✅ master clean at `b923e77`. Open: this PR (#508); #510 (based on #508's branch); vps-infra #11
+**Branch**: ✅ master clean at `1ebf714`. Open: this PR; #510 (base master); vps-infra #11
 **CI/CD**: ✅ production on `fbb2a0b`, healthy (#517 deploy run 50666792549)
 
 ### Agent Validation Status
@@ -324,21 +338,22 @@ The named validation agents are not available in this environment and were not r
    `X-Frame-Options: DENY` and `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` once.
 2. **Optional**: `-H 127.0.0.1` in `ecosystem.config.js` args (defence in depth for port 3001).
 3. **Doctor Hubert**: confirm old Sanity/Cloudinary keys revoked, then redact the launch-prep doc.
-4. #510 (fail closed on cgroup setup): retarget to master after #508 merges, merge master in, add IPC to the
-   `run-sandboxed.sh` header comment.
+4. #510 (fail closed on cgroup setup): base is master now; merge master in, add IPC to the `run-sandboxed.sh`
+   header comment, clean PR body, handoff, mark ready before the last push.
+5. Re-check headers once vps-infra #11 is really applied (see above).
 5. Watch the contact form: a 4th message within an hour from one client gets 429 (`CONTACT_PER_CLIENT_HOURLY_LIMIT`).
 6. Carried over: PM2 log rotation; deploy speed-ups; Umami Realtime; LCP.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #508 (audit sandbox gets its own IPC namespace; #505 merged).
+Read CLAUDE.md to understand our workflow, then continue from the loopback bind PR (`next start -H 127.0.0.1`; #505 and #508 merged).
 
-**Immediate priority**: if #508 is not merged yet, merge it; then #510 (fail closed on cgroup setup): retarget to master, merge master in, red/green test, clean PR body (1 hour)
+**Immediate priority**: if the loopback PR is not merged, merge it and check `/api/health` after its deploy; then #510 (fail closed on cgroup setup): merge master in, red/green test, clean PR body (1 hour)
 **Context**: 0 Dependabot alerts; V-10 Info, DS-03/DS-19 closed; vps-infra #11 (duplicate headers) waits for Doctor Hubert's Ansible apply
 **Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md, issues #504/#507/#509
 **Ready state**: production healthy on `fbb2a0b`; never POST to /api/contact on production
 
-**Expected scope**: #508 and #510 merged; after #11 is applied, verify each security header appears once
+**Expected scope**: loopback PR and #510 merged; once vps-infra #11 is really applied, verify each security header appears once
 
 ## 🔍 Security review prompt
 
