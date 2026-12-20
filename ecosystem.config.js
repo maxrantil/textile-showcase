@@ -6,7 +6,7 @@ module.exports = {
     {
       name: 'idaromme-website',
       script: 'node_modules/next/dist/bin/next',
-      args: 'start',
+      args: 'start -H 127.0.0.1', // loopback only: nginx proxies to 127.0.0.1:3001
       cwd: '/var/www/idaromme.dk',
       instances: 1, // Single instance - VPS has limited memory
       exec_mode: 'fork', // Fork mode (not cluster) for Next.js standalone
