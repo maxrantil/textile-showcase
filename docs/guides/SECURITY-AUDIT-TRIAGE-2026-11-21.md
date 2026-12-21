@@ -125,10 +125,11 @@ only handles GET (405 if a body gets through, nothing stored).
 **Results**: V-10 → Info. DS-03 and DS-19 are not exposed (3001 unreachable, so every request
 comes through nginx with `X-Forwarded-For`). The duplicate headers are harmless in practice
 (browsers use the first HSTS header, and CSP `frame-ancestors 'none'` overrides X-Frame-Options)
-and are fixed in vps-infra PR #11: nginx sends the app's values on static files and owns HSTS on
-proxied responses, so each header appears once. Re-run the header `curl -sI` checks after it is
-applied. `ss -lntp | grep 3001` on the host would say whether 3001 is closed by its bind address
-or by the firewall; `args: 'start -H 127.0.0.1'` in `ecosystem.config.js` remains a free extra layer.
+and are fixed by vps-infra #11 (merged `2f58a96`, applied 2026-12-21): nginx sends the app's values on
+static files and owns HSTS on proxied responses. Checked after applying: `/`, `/contact`, `/api/health`,
+`/robots.txt`, a 404, `/favicon.ico`, `/manifest.json`, `/_next/static/…css` and `/_next/image` each send
+`X-Frame-Options: DENY` and `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` exactly
+once. Port 3001 is closed by vps-infra's ufw and, since #518, by `next start -H 127.0.0.1`.
 
 ## Discarded or overstated
 
@@ -142,7 +143,7 @@ or by the firewall; `args: 'start -H 127.0.0.1'` in `ecosystem.config.js` remain
 | DS-13 / SEC2-05 fail-open demo auth | Dead code, no routes behind it. Delete, nothing exploitable. |
 | DS-14 / SEC2-04 GPG blob in history | Public-key encrypted; no private key anywhere; key ID is not a secret. |
 | DS-15 honeypot | Usability; never the primary control. |
-| DS-16 HSTS only in proxy | nginx sets it too; after vps-infra #11 nginx owns it on every proxied response. |
+| DS-16 HSTS only in proxy | Since vps-infra #11 nginx sets the full HSTS on every response, proxied or static. |
 | DS-18 PM2 logs | Host operations. |
 | DS-19 `X-Real-IP` fallback | `X-Forwarded-For` always present behind nginx; 3001 is not exposed (host check 2026-12-20). |
 | DS-20 / SEC2-11 IndexNow key | Public by protocol design. |
@@ -162,4 +163,4 @@ or by the firewall; `args: 'start -H 127.0.0.1'` in `ecosystem.config.js` remain
 2. One-line fixes: V-4, V-5, V-6, V-8.
 3. V-2, V-7, V-9.
 4. ~~Run the host checks; close or escalate V-10, DS-03, DS-19.~~ Done 2026-12-20: all three closed;
-   duplicate nginx headers fixed in vps-infra #11.
+   duplicate nginx headers fixed in vps-infra #11 (applied and verified 2026-12-21).
