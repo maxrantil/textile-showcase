@@ -15,6 +15,9 @@ describe('security-audit sandbox unix socket isolation', () => {
 
   it('masks the host directories where daemon sockets live', () => {
     expect(script).toMatch(/for d in [^\n]*\/run\b[^\n]*; do/)
+    // snapd and lxd keep sockets under /var/snap: /var must be masked whole
+    expect(script).toMatch(/for d in [^\n]* \/var [^\n]*; do/)
+    expect(script).toMatch(/for d in [^\n]*\/var\/snap\b[^\n]*; do/)
     expect(script).toMatch(/mount -t tmpfs -o ro[^\n]*"\$d"/)
   })
 

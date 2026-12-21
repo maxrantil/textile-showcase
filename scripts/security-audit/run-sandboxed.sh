@@ -42,7 +42,9 @@ done
 # A read-only mount does not block connect() on a unix socket inode, so cover the host
 # directories where daemon sockets live with empty read-only tmpfs (skipping any that hold the
 # workdir), then refuse to run if a socket is still visible anywhere outside scratch.
-for d in /run /var/run /var/tmp /var/lib /root /mnt /media /srv; do
+# /var is masked whole (snapd and lxd keep sockets in /var/snap); its subdirectories are listed
+# too, for when the workdir lives under /var and /var itself has to stay.
+for d in /run /var /var/run /var/tmp /var/lib /var/snap /root /mnt /media /srv; do
   [ -d "$d" ] && [ ! -L "$d" ] || continue
   case "$workdir/" in "$d"/*) continue ;; esac
   mount -t tmpfs -o ro,nosuid,nodev,noexec,size=4k,mode=0555 tmpfs "$d"
