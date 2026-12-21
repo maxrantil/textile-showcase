@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-21
 **Issue**: none (carried-over item; triage DS-18)
-**PR**: this PR (fix/pm2-log-rotation); vps-infra PR on branch `fix/pm2-log-rotation` (`5973591`)
+**PR**: this PR (fix/pm2-log-rotation); vps-infra #12 (`fix/pm2-log-rotation`, `5973591`)
 **Branch**: fix/pm2-log-rotation (from master `439c59e`)
 
 ---
@@ -385,7 +385,7 @@
 ## 🎯 Current Project State
 
 **Tests**: ✅ audit gate passes on master; `npm audit` 0 vulnerabilities; 0 open Dependabot alerts
-**Branch**: ✅ master clean at `439c59e`. Open: this PR and the vps-infra log rotation PR
+**Branch**: ✅ master clean at `439c59e`. Open: this PR and vps-infra #12
 **CI/CD**: ✅ production on `439c59e`, healthy (#521 deploy run 50759885816); nginx headers from vps-infra `2f58a96`
 
 ### Agent Validation Status
@@ -399,7 +399,7 @@ The named validation agents are not available in this environment and were not r
    refuses to run on.
 2. **Doctor Hubert**: confirm old Sanity/Cloudinary keys revoked, then redact the launch-prep doc.
 3. Watch the contact form: a 4th message within an hour from one client gets 429 (`CONTACT_PER_CLIENT_HOURLY_LIMIT`).
-4. **Doctor Hubert**: apply the vps-infra log rotation (`--tags nodejs`) and run the checks above; then DS-18 closes.
+4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) and run the checks above; then DS-18 closes.
 5. Carried over: deploy speed-ups; Umami Realtime; LCP.
 
 ## 📝 Startup Prompt for Next Session
