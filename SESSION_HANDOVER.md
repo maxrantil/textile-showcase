@@ -1,13 +1,31 @@
-# Session Handoff: security headers verified after vps-infra #11
+# Session Handoff: PM2 log rotation (triage DS-18)
 
 **Date**: 2026-12-21
-**Issue**: none (follow-up: vps-infra #11 applied and merged)
-**PR**: this PR (docs/headers-verified); earlier: #520 merged as `981b30a`; vps-infra #11 merged as `2f58a96`
-**Branch**: docs/headers-verified (from master `981b30a`)
+**Issue**: none (carried-over item; triage DS-18)
+**PR**: this PR (fix/pm2-log-rotation); vps-infra #12 (`fix/pm2-log-rotation`, `5973591`)
+**Branch**: fix/pm2-log-rotation (from master `439c59e`)
 
 ---
 
-## ✅ Security headers verified (2026-12-21)
+## ✅ PM2 log rotation (2026-12-21)
+
+- **Gap**: PM2 writes `/home/deploy/.pm2/logs/*.log` and `pm2.log` without limit, and nothing rotated them, so a
+  flood of logged requests (e.g. `/_next/image` failures, DS-18) could fill the disk.
+- **Fix (vps-infra, nodejs role)**: `/etc/logrotate.d/pm2-deploy`: daily, early rotation past 10 MB at the daily
+  run, 14 kept, compressed (`delaycompress`), `copytruncate` (PM2 keeps the files open), `su deploy deploy` so a
+  symlink planted by the deploy user cannot make root truncate or chown another file. Ansible checks the file with
+  `logrotate -d` before installing it; `apt` ensures logrotate is present. System logrotate, not the
+  `pm2-logrotate` module: no extra PM2 process on the 2 GB box and nothing unpinned fetched from npm.
+- **Tested locally**: the config rotated an 11 MB log on the first pass, left small logs alone, emptied the live
+  file; `logrotate -d` exits 1 on a bad directive or unknown `su` user. The task renders and is idempotent
+  (second run `changed=0`); the nodejs role passes `--syntax-check`.
+- **This repo**: `ecosystem.config.js` notes the rotation; the deploy test now also requires `log_file` to stay
+  unset (a custom path would escape the glob; checked red with one set). Triage DS-18 updated.
+- **To close DS-18**: Doctor Hubert applies vps-infra (`--tags nodejs`, from the PR branch or master after merge),
+  then on the VPS: `cat /etc/logrotate.d/pm2-deploy`, `sudo logrotate -d /etc/logrotate.d/pm2-deploy`,
+  `systemctl status logrotate.timer`, `ls -la /home/deploy/.pm2/logs`, `df -h /`.
+
+## ✅ Security headers verified after vps-infra #11 (2026-12-21)
 
 - **Why #11 seemed to do nothing**: Doctor Hubert's vps-infra checkout was on master (`b07457d`), so every run
   deployed the old templates; the snippet and site files on the VPS were dated Nov 10 and
@@ -367,8 +385,8 @@
 ## 🎯 Current Project State
 
 **Tests**: ✅ audit gate passes on master; `npm audit` 0 vulnerabilities; 0 open Dependabot alerts
-**Branch**: ✅ master clean at `981b30a`. Open: this PR only
-**CI/CD**: ✅ production on `981b30a`, healthy (#520 deploy run 50755501163); nginx headers from vps-infra `2f58a96`
+**Branch**: ✅ master clean at `439c59e`. Open: this PR and vps-infra #12
+**CI/CD**: ✅ production on `439c59e`, healthy (#521 deploy run 50759885816); nginx headers from vps-infra `2f58a96`
 
 ### Agent Validation Status
 
@@ -381,18 +399,19 @@ The named validation agents are not available in this environment and were not r
    refuses to run on.
 2. **Doctor Hubert**: confirm old Sanity/Cloudinary keys revoked, then redact the launch-prep doc.
 3. Watch the contact form: a 4th message within an hour from one client gets 429 (`CONTACT_PER_CLIENT_HOURLY_LIMIT`).
-4. Carried over: PM2 log rotation; deploy speed-ups; Umami Realtime; LCP.
+4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) and run the checks above; then DS-18 closes.
+5. Carried over: deploy speed-ups; Umami Realtime; LCP.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from the security header verification (vps-infra #11 applied and merged; each header now sent once).
+Read CLAUDE.md to understand our workflow, then continue from PM2 log rotation (vps-infra logrotate for the deploy user's PM2 logs; DS-18 closes once applied).
 
 **Immediate priority**: review the next nightly security audit run, the first on the hardened sandbox (#505, #508, #510, #520): escape probe output, any refused runs, new findings (1–2 hours)
-**Context**: 0 Dependabot alerts, `npm audit` clean; V-10 Info, DS-03/DS-19 closed; app bound to 127.0.0.1; no open PRs
+**Context**: 0 Dependabot alerts, `npm audit` clean; V-10 Info, DS-03/DS-19 closed; app bound to 127.0.0.1; PM2 logs rotated by logrotate once vps-infra is applied
 **Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md, scripts/security-audit/README.md
-**Ready state**: production healthy on `981b30a` (or this PR's merge commit); never POST to /api/contact on production
+**Ready state**: production healthy on `439c59e` (or this PR's merge commit); never POST to /api/contact on production
 
-**Expected scope**: audit findings triaged into issues/PRs; then a carried-over item (PM2 log rotation or deploy speed-ups)
+**Expected scope**: audit findings triaged into issues/PRs; then deploy speed-ups
 
 ## 🔍 Security review prompt
 

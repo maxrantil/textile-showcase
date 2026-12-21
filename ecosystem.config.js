@@ -29,6 +29,7 @@ module.exports = {
       restart_delay: 4000, // Wait 4s before restart after crash
 
       // Logging: PM2's default paths (~/.pm2/logs/idaromme-website-*.log of the deploy user)
+      // rotated by vps-infra's logrotate (/etc/logrotate.d/pm2-deploy); keep these paths
       log_date_format: 'YYYY-MM-DD HH:mm:ss Z',
       merge_logs: true,
 
