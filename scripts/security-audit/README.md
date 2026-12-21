@@ -22,6 +22,7 @@ Everything here runs on the audit host as root. Target code never runs outside `
 
 - new network (loopback only), mount and PID namespaces;
 - every mount read-only, except the scratch tmpfs bound at `/tmp`;
+- empty read-only tmpfs over `/run`, `/var/tmp`, `/var/lib`, `/root`, `/mnt`, `/media` and `/srv`, so host unix sockets are not reachable (it refuses to run if any socket outside scratch is still visible);
 - the user `nobody`, with all capabilities dropped and `no_new_privs`;
 - an empty environment;
 - a per-run cgroup capping memory at 3 GiB and processes at 512;
