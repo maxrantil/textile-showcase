@@ -349,7 +349,10 @@ describe('ecosystem.config.js for the 2 GB VPS (Issue #467)', () => {
   })
 
   it("leaves log paths to PM2's default under the deploy user's home", () => {
+    // vps-infra's /etc/logrotate.d/pm2-deploy rotates /home/deploy/.pm2/logs/*.log;
+    // a custom path would escape the rotation and grow without limit (triage DS-18)
     expect(app.error_file).toBeUndefined()
     expect(app.out_file).toBeUndefined()
+    expect(app.log_file).toBeUndefined()
   })
 })

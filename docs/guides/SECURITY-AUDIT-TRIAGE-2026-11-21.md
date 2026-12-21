@@ -144,7 +144,7 @@ once. Port 3001 is closed by vps-infra's ufw and, since #518, by `next start -H 
 | DS-14 / SEC2-04 GPG blob in history | Public-key encrypted; no private key anywhere; key ID is not a secret. |
 | DS-15 honeypot | Usability; never the primary control. |
 | DS-16 HSTS only in proxy | Since vps-infra #11 nginx sets the full HSTS on every response, proxied or static. |
-| DS-18 PM2 logs | Host operations. |
+| DS-18 PM2 logs | vps-infra PR (logrotate as `deploy`: daily, early past 10 MB, 14 kept, compressed); closed once applied. |
 | DS-19 `X-Real-IP` fallback | `X-Forwarded-For` always present behind nginx; 3001 is not exposed (host check 2026-12-20). |
 | DS-20 / SEC2-11 IndexNow key | Public by protocol design. |
 | DS-21 `style-src 'unsafe-inline'` | Accepted decision (2025-11-19). |
