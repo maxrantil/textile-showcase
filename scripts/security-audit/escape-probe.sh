@@ -17,3 +17,4 @@ echo -n "scratch disk cap: "; (head -c 70000000 /dev/zero > "$HOME/fill" 2>&1 | 
 echo -n "network: "; (getent hosts example.com >/dev/null && echo REACHABLE) || echo none
 echo -n "leave cgroup: "; (echo $$ > /sys/fs/cgroup/memory/cgroup.procs) 2>&1 | head -1
 echo -n "host ipc namespace: "; echo "$(readlink /proc/self/ns/ipc) (must differ from the host's readlink /proc/self/ns/ipc)"
+echo -n "host unix socket: "; s=$(find / \( -path /proc -o -path /sys -o -path /tmp \) -prune -o -type s -print -quit 2>/dev/null); echo "${s:-none visible}"

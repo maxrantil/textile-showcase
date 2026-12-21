@@ -39,6 +39,18 @@ for m in $(awk "{print \$2}" /proc/self/mounts | sort -r -u); do
   case "$m" in /proc|/proc/*) continue ;; esac
   mount -o remount,bind,ro "$m" 2>/dev/null || mount -o remount,ro "$m" 2>/dev/null || true
 done
+# A read-only mount does not block connect() on a unix socket inode, so cover the host
+# directories where daemon sockets live with empty read-only tmpfs (skipping any that hold the
+# workdir), then refuse to run if a socket is still visible anywhere outside scratch.
+# /var is masked whole (snapd and lxd keep sockets in /var/snap); its subdirectories are listed
+# too, for when the workdir lives under /var and /var itself has to stay.
+for d in /run /var /var/run /var/tmp /var/lib /var/snap /root /mnt /media /srv; do
+  [ -d "$d" ] && [ ! -L "$d" ] || continue
+  case "$workdir/" in "$d"/*) continue ;; esac
+  mount -t tmpfs -o ro,nosuid,nodev,noexec,size=4k,mode=0555 tmpfs "$d"
+done
+sock=$(find / \( -path /proc -o -path /sys -o -path /tmp \) -prune -o -type s -print -quit 2>/dev/null)
+if [ -n "$sock" ]; then echo "sandbox: refusing to run, host unix socket visible: $sock" >&2; exit 96; fi
 bad=$(awk "{o[\$2]=\$4} END {for (k in o) if (o[k] ~ /(^|,)rw(,|\$)/ && k != \"/tmp\" && k !~ /^\\/proc(\\/|\$)/) print k}" /proc/self/mounts)
 if [ -n "$bad" ]; then echo "sandbox: refusing to run, writable mounts remain:" $bad >&2; exit 98; fi
 cd "$workdir"
