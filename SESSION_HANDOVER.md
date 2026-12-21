@@ -1,11 +1,28 @@
-# Session Handoff: audit sandbox fails closed on cgroup setup (#509/#510)
+# Session Handoff: audit sandbox hides host unix sockets (#519/#520)
 
-**Date**: 2026-12-20
-**Issue**: #509 (sandbox launches target code after required cgroup setup fails)
-**PR**: #510 (this PR); #518 (loopback bind) merged as `2f1010d`; vps-infra #11 open, not yet live
-**Branch**: fix/sandbox-cgroup-fail-closed (master `2f1010d` merged in)
+**Date**: 2026-12-21
+**Issue**: #519 (audit sandbox can connect to host unix sockets)
+**PR**: #520 (this PR); #510 merged as `f267507` (closes #509); vps-infra #11 open, not yet in effect
+**Branch**: fix/sandbox-hide-host-sockets (master `f267507` merged in)
 
 ---
+
+## ✅ #520: sandbox hides host unix sockets (2026-12-21)
+
+- Opened by the nightly audit (draft). A read-only remount does not block `connect()` on a socket inode, so the
+  sandbox now mounts empty read-only tmpfs over `/run`, `/var`, `/root`, `/mnt`, `/media`, `/srv` (skipping a
+  directory that holds the workdir) and exits 96 if any socket outside `/proc`, `/sys`, scratch is still visible.
+- **Changed in review**: the PR listed `/var/run`, `/var/tmp`, `/var/lib` only. Run for real here
+  (`unshare --user --map-root-user --mount`), `/var/snap/lxd/common/lxd-user/unix.socket` stayed visible, so on
+  any snapd host every sandbox run would be refused (fail-closed, but unusable). `/var` is now masked whole, with
+  `/var/run|tmp|lib|snap` still listed for a workdir under `/var` (checked: no socket visible either way). Jest
+  runs normally with `/run` and `/var` masked. README also lists the IPC namespace from #508.
+- Tests: original 4 fail against master's script; the new `/var` assertion fails against the PR's first version;
+  all 26 audit-script tests pass. Could not run `run-sandboxed.sh` itself here (needs root + cgroup v1).
+- #510 merged (`f267507`, deploy run 50751711081 green, healthy), #509 closed.
+- **vps-infra #11 still not in effect**: `site.yml` roles had no tags, so `--tags nginx` ran nothing; role tags
+  added on the PR branch (`b432f4b`). After a `--tags nginx` run from that branch, production headers were still
+  unchanged; waiting for `nginx -T` output (conflicting `server_name`?) and the play recap from Doctor Hubert.
 
 ## ✅ #510: sandbox fails closed on cgroup setup (2026-12-20)
 
@@ -335,8 +352,8 @@
 ## 🎯 Current Project State
 
 **Tests**: ✅ audit gate passes on master; `npm audit` 0 vulnerabilities; 0 open Dependabot alerts
-**Branch**: ✅ master clean at `2f1010d`. Open: this PR (#510); vps-infra #11
-**CI/CD**: ✅ production on `fbb2a0b`, healthy (#517 deploy run 50666792549)
+**Branch**: ✅ master clean at `f267507`. Open: this PR (#520); vps-infra #11
+**CI/CD**: ✅ production on `f267507`, healthy (#510 deploy run 50751711081)
 
 ### Agent Validation Status
 
@@ -349,21 +366,22 @@ The named validation agents are not available in this environment and were not r
    `X-Frame-Options: DENY` and `Strict-Transport-Security: max-age=31536000; includeSubDomains; preload` once.
 2. **Optional**: `-H 127.0.0.1` in `ecosystem.config.js` args (defence in depth for port 3001).
 3. **Doctor Hubert**: confirm old Sanity/Cloudinary keys revoked, then redact the launch-prep doc.
-4. After #510 merges: no audit-sandbox PRs left; the next nightly audit run exercises #505, #508 and #510.
+4. After #520 merges: the next nightly audit run exercises #505, #508, #510, #520; check its escape probe reports
+   `host unix socket: none visible` on the audit host.
 5. Re-check headers once vps-infra #11 is really applied (see above).
 5. Watch the contact form: a 4th message within an hour from one client gets 429 (`CONTACT_PER_CLIENT_HOURLY_LIMIT`).
 6. Carried over: PM2 log rotation; deploy speed-ups; Umami Realtime; LCP.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #510 (audit sandbox fails closed on cgroup setup; #505, #508, #518 merged).
+Read CLAUDE.md to understand our workflow, then continue from #520 (audit sandbox hides host unix sockets; #505, #508, #510, #518 merged).
 
-**Immediate priority**: if #510 is not merged, merge it and watch the deploy; then re-check headers once vps-infra #11 is really applied (30 min)
+**Immediate priority**: if #520 is not merged, merge it and watch the deploy; then find why vps-infra #11 has no effect on production (needs Doctor Hubert's `nginx -T` output) and re-check headers (30–60 min)
 **Context**: 0 Dependabot alerts; V-10 Info, DS-03/DS-19 closed; vps-infra #11 (duplicate headers) waits for Doctor Hubert's Ansible apply
 **Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md, issues #504/#507/#509
 **Ready state**: production healthy on `fbb2a0b`; never POST to /api/contact on production
 
-**Expected scope**: #510 merged; each security header appears once after vps-infra #11; check the next nightly audit run used the hardened sandbox
+**Expected scope**: #520 merged; each security header appears once after vps-infra #11; next nightly audit run uses the hardened sandbox
 
 ## 🔍 Security review prompt
 
