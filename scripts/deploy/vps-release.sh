@@ -56,6 +56,22 @@ else
   echo "✅ Production dependencies installed"
 fi
 
+# Carry over the images the running server already optimised, so the new
+# build does not re-optimise each one on its first request (Issue #525).
+# Copied, not moved, so .next.backup stays whole for a rollback; a failed
+# copy only costs the cache, never the deploy.
+IMAGE_CACHE=cache/images
+if [ -d ".next/$IMAGE_CACHE" ]; then
+  rm -rf ".next.incoming/$IMAGE_CACHE"
+  if mkdir -p .next.incoming/cache 2>/dev/null \
+    && cp -a ".next/$IMAGE_CACHE" ".next.incoming/$IMAGE_CACHE" 2>/dev/null; then
+    echo "🖼️ Kept the image cache ($(du -sh ".next.incoming/$IMAGE_CACHE" | cut -f1))"
+  else
+    rm -rf ".next.incoming/$IMAGE_CACHE" 2>/dev/null
+    echo "⚠️ Could not keep the image cache, images will be optimised again"
+  fi
+fi
+
 # Swap builds with renames (instant) right before the restart
 echo "🔁 Promoting build artifact..."
 rm -rf .next.backup

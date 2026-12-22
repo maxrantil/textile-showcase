@@ -1,14 +1,30 @@
-# Session Handoff: smoke tests wait for conditions (#524)
+# Session Handoff: keep the image cache across releases (#525)
 
 **Date**: 2026-12-22
-**Issue**: #524 (open: #523 via PR #526, #525)
-**PR**: #527; #526 merged (`98f2588`)
-**Branch**: perf/issue-524-smoke-test-waits (from master `1409fe6`)
+**Issue**: #525 (also #523 via PR #526, #524 via PR #527)
+**PR**: #528; #526 merged (`98f2588`), #527 merged (`5fad83a`)
+**Branch**: perf/issue-525-keep-image-cache (from master `1409fe6`)
 
 ---
 
+## ✅ #525: image optimisation cache kept across releases (2026-12-22)
+
+- `vps-release.sh` copies `.next/cache/images` from the running build into `.next.incoming` before the swap, so the
+  cache is in place when PM2 starts the new build. It **copies, not moves**, so `.next.backup` stays whole and the
+  rollback path is unchanged. A cache shipped in the artifact is replaced by the server's own. A failed copy removes
+  any partial copy and warns (`Could not keep the image cache`); it never fails the deploy.
+- Disk: `images.maximumDiskCacheSize` caps the cache at 256 MB, so the copy costs at most that until
+  `.next.backup` is removed at the end of the deploy.
+- Tests: 6 new cases in `tests/unit/deploy-vps-release.test.ts` (the stub pm2 records whether the cache exists at
+  `pm2 start`); 4 failed before the change (the rollback and no-cache cases already passed, as guards); 30/30
+  pass, shellcheck clean.
+- **Verify after the first deploy**: the log shows `🖼️ Kept the image cache (<size>)`; early `/_next/image`
+  requests after the release return `x-nextjs-cache: HIT`.
+
 ## ✅ #524: production smoke tests without fixed sleeps (2026-12-22)
 
+- **Verified in production** (PR #527 merged as `5fad83a`, deploy run 51127979984, 3m42s): 24 passed in 20.6s
+  on 3 workers; smoke step 90s → 21s, production-validation job 75s; `/api/health` 200.
 - The five `waitForTimeout` calls (3–5s after `networkidle`) are now one helper, `openAndWaitForAnalytics`: it waits
   for the analytics `<script>` tag to be attached and for the `script.js` response (15s cap). The CSP-violation test
   now also requires a `script.js` response. The deploy step runs with `--workers=3`. GET requests only, as before.
@@ -16,7 +32,8 @@
 - **Measured locally against production**: 24 tests in 14.5s, against 1.2m for master's spec on 1 worker. The CI gain
   (smoke step was 84–92s) shows on the first master deploy after merge.
 - Follow-up found: the smoke step sets no `E2E_BASE_URL`, so `playwright.config.ts` starts `npm run dev` in CI
-  before tests that only hit absolute production URLs. Probably more seconds to save; not changed here.
+  before tests that only hit absolute production URLs. In run 51127979984 the tests start ~6s into the step, so
+  that is the most it can save.
 
 ## ✅ #523: build artifact leaves out .next/cache (2026-12-22)
 
