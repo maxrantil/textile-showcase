@@ -31,7 +31,11 @@ fi`,
 echo "pm2 $*" >> "$CALLS"
 case "$1 $2" in
   "delete "*) [ "\${STUB_PM2_HAS_APP:-1}" = 1 ] || exit 1 ;;
-  "start ecosystem.config.js") [ "\${STUB_PM2_START_FAIL:-}" = 1 ] && exit 1 ;;
+  "start ecosystem.config.js")
+    if [ -n "\${STUB_PM2_START_CHECK:-}" ] && [ -f "$STUB_PM2_START_CHECK" ]; then
+      echo "pm2 $* [cache present]" >> "$CALLS"
+    fi
+    [ "\${STUB_PM2_START_FAIL:-}" = 1 ] && exit 1 ;;
   "start idaromme-website") [ -f node_modules/next/dist/bin/next ] || exit 42 ;;
 esac
 exit 0`,
@@ -278,6 +282,73 @@ describe('VPS release script (Issue #467)', () => {
     expect(site.run().status).not.toBe(0)
     expect(read(site, '.next/BUILD_ID')).toBe('old')
     expect(site.calls()).toEqual([])
+  })
+
+  // Issue #525: the swap dropped the images the running server had already
+  // optimised, so the 2 GB VPS re-optimised every image after each deploy
+  describe('image optimisation cache', () => {
+    const IMG = '.next/cache/images/abc123/60.1700000000.etag.webp'
+
+    function siteWithImageCache(): Site {
+      const site = makeSite()
+      fs.mkdirSync(path.join(site.dir, path.dirname(IMG)), { recursive: true })
+      fs.writeFileSync(path.join(site.dir, IMG), 'optimised')
+      return site
+    }
+
+    it('carries .next/cache/images into the new build', () => {
+      const site = siteWithImageCache()
+      expect(site.run().status).toBe(0)
+      expect(read(site, '.next/BUILD_ID')).toBe('new')
+      expect(read(site, IMG)).toBe('optimised')
+    })
+
+    it('copies the cache before PM2 starts the new build', () => {
+      const site = siteWithImageCache()
+      // The stub pm2 records whether the cache is in place when it starts
+      const r = site.run({ STUB_PM2_START_CHECK: IMG })
+      expect(r.status).toBe(0)
+      expect(site.calls()).toContain(`${START} [cache present]`)
+    })
+
+    it('prefers the running server cache over one shipped in the artifact', () => {
+      const site = siteWithImageCache()
+      const shipped = '.next.incoming/cache/images/stale/1.webp'
+      fs.mkdirSync(path.join(site.dir, path.dirname(shipped)), {
+        recursive: true,
+      })
+      fs.writeFileSync(path.join(site.dir, shipped), 'runner')
+      expect(site.run().status).toBe(0)
+      expect(read(site, IMG)).toBe('optimised')
+      expect(exists(site, '.next/cache/images/stale')).toBe(false)
+    })
+
+    it('keeps the cache in the backup, so a rollback restores it', () => {
+      const site = siteWithImageCache()
+      expect(site.run({ STUB_PM2_START_FAIL: '1' }).status).not.toBe(0)
+      expect(read(site, '.next/BUILD_ID')).toBe('old')
+      expect(read(site, IMG)).toBe('optimised')
+    })
+
+    it('deploys normally when the running build has no image cache', () => {
+      const site = makeSite()
+      expect(site.run().status).toBe(0)
+      expect(exists(site, '.next/cache/images')).toBe(false)
+    })
+
+    it('still deploys, without a partial cache, when the copy fails', () => {
+      const site = siteWithImageCache()
+      // A read-only target makes cp fail the way a full disk would
+      fs.mkdirSync(path.join(site.dir, '.next.incoming/cache'))
+      fs.chmodSync(path.join(site.dir, '.next.incoming/cache'), 0o555)
+      const r = site.run()
+      fs.chmodSync(path.join(site.dir, '.next/cache'), 0o755)
+      expect(r.status).toBe(0)
+      expect(r.out).toContain('Could not keep the image cache')
+      expect(exists(site, '.next/cache/images')).toBe(false)
+      expect(read(site, '.next/BUILD_ID')).toBe('new')
+      expect(site.calls()).toContain(START)
+    })
   })
 
   it('starts a new PM2 process when none exists', () => {
