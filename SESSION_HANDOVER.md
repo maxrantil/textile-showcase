@@ -1,11 +1,24 @@
-# Session Handoff: PM2 log rotation (triage DS-18)
+# Session Handoff: deploy speed-ups, artifact trim (#523)
 
-**Date**: 2026-12-21
-**Issue**: none (carried-over item; triage DS-18)
-**PR**: this PR (fix/pm2-log-rotation); vps-infra #12 (`fix/pm2-log-rotation`, `5973591`)
-**Branch**: fix/pm2-log-rotation (from master `439c59e`)
+**Date**: 2026-12-22
+**Issue**: #523 (also opened #524 smoke-test waits, #525 keep image cache)
+**PR**: #526 (draft)
+**Branch**: perf/issue-523-trim-build-artifact (from master `1409fe6`)
 
 ---
+
+## ✅ #523: build artifact leaves out .next/cache (2026-12-22)
+
+- **Measured** (deploy run 50805849816, 4m42s): build 83s → deploy 20s → site live at ~1m50s; then
+  production-validation 145–160s (smoke tests 84–92s, about 40s of them fixed `waitForTimeout` sleeps on 1 worker).
+- **Artifact**: downloaded `build-files`: 745 MB unpacked, 721 MB of it `.next/cache/webpack`, which `next start`
+  never reads. The upload step now has `path: .next/`, `!.next/cache/**`, `!.next/trace`; the README of the pinned
+  upload-artifact says exclusions don't change the root, so the deploy layout is unchanged.
+- Test `tests/unit/deploy-build-artifact.test.ts`: 3/5 fail without the change; all 46 `deploy-*` tests pass.
+- **Only runs on master**: after merge, check the artifact is ~25 MB, the deploy and smoke tests pass, and
+  `/api/health` returns 200; on the VPS `du -sh /var/www/idaromme.dk/.next*`.
+- Nightly audit: the 12-22 ~00:30 UTC run (the first with #520) opened no issue or PR. That fits no findings but
+  also a refused run (exit 96); its escape-probe output is on the audit host and was not seen this session.
 
 ## ✅ PM2 log rotation (2026-12-21)
 
@@ -394,24 +407,25 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Next nightly audit run**: first real use of the sandbox with #505, #508, #510, #520. Its escape probe should
-   report a separate IPC namespace and `host unix socket: none visible` on the audit host; fix anything it
-   refuses to run on.
-2. **Doctor Hubert**: confirm old Sanity/Cloudinary keys revoked, then redact the launch-prep doc.
-3. Watch the contact form: a 4th message within an hour from one client gets 429 (`CONTACT_PER_CLIENT_HOURLY_LIMIT`).
-4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) and run the checks above; then DS-18 closes.
-5. Carried over: deploy speed-ups; Umami Realtime; LCP.
+1. **Merge #526**, then verify the first deploy after it (artifact size, smoke tests, health, VPS `.next` size).
+2. **Review the 12-22 nightly audit run** on the audit host (it opened nothing on GitHub): escape probe should report a separate IPC namespace and
+   `host unix socket: none visible`; triage any refused runs or findings.
+3. **#524**: smoke tests wait for conditions instead of sleeps, 3 workers (about 60s off validation).
+4. **#525**: carry `.next/cache/images` across releases in `vps-release.sh`.
+5. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+   revoked.
+6. Optional, measure first: `actions/cache` for `.next/cache` (Next build reports no cache; 41s build).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from PM2 log rotation (vps-infra logrotate for the deploy user's PM2 logs; DS-18 closes once applied).
+Read CLAUDE.md to understand our workflow, then continue from #523 build artifact trim (PR #526; artifact drops the 721 MB webpack cache).
 
-**Immediate priority**: review the next nightly security audit run, the first on the hardened sandbox (#505, #508, #510, #520): escape probe output, any refused runs, new findings (1–2 hours)
-**Context**: 0 Dependabot alerts, `npm audit` clean; V-10 Info, DS-03/DS-19 closed; app bound to 127.0.0.1; PM2 logs rotated by logrotate once vps-infra is applied
-**Reference docs**: SESSION_HANDOVER.md, docs/guides/SECURITY-AUDIT-TRIAGE-2026-11-21.md, scripts/security-audit/README.md
-**Ready state**: production healthy on `439c59e` (or this PR's merge commit); never POST to /api/contact on production
+**Immediate priority**: verify the first deploy after #526 merges, then review the 12-22 nightly audit run on the hardened sandbox (1–2 hours)
+**Context**: deploys take ~4m40s, site live at ~1m50s; #524 (smoke-test waits) and #525 (image cache) are next
+**Reference docs**: SESSION_HANDOVER.md, .github/workflows/production-deploy.yml, scripts/security-audit/README.md
+**Ready state**: production healthy on `1409fe6`; never POST to /api/contact on production
 
-**Expected scope**: audit findings triaged into issues/PRs; then deploy speed-ups
+**Expected scope**: #526 verified in production, audit triaged, #524 implemented
 
 ## 🔍 Security review prompt
 
