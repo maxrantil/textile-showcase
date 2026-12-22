@@ -294,7 +294,9 @@ jobs:
           # Analytics is on again: the Issue #263 hotfix in analytics-provider.tsx is removed (Issue #435).
           # Set to 'false' to skip the analytics smoke tests if analytics is ever turned off.
           ANALYTICS_ENABLED: 'true'
-        run: npx playwright test tests/e2e/production-smoke.spec.ts --project="Desktop Chrome" --project="Desktop Firefox"
+        # The tests wait for conditions, not sleeps, and only send GET requests,
+        # so 3 workers are safe against production (Issue #524)
+        run: npx playwright test tests/e2e/production-smoke.spec.ts --project="Desktop Chrome" --project="Desktop Firefox" --workers=3
       - name: Upload test results on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
