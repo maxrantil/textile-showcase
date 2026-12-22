@@ -120,7 +120,14 @@ jobs:
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: build-files
-          path: .next/
+          # next start never reads the webpack cache (721 of 745 MB in .next)
+          # or the build trace; leaving them out keeps every upload, download
+          # and rsync small (Issue #523). The root stays .next/, so the
+          # downloaded layout is unchanged.
+          path: |
+            .next/
+            !.next/cache/
+            !.next/trace
           retention-days: 1
           include-hidden-files: true  # .next/ starts with '.' — must opt-in (Fixes #323)
 
