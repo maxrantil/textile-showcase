@@ -1,9 +1,26 @@
-# Session Handoff: deploy speed-ups verified in production (#523, #524, #525)
+# Session Handoff: #529 smoke step base URL; #528 check pending its deploy
 
 **Date**: 2026-12-22
-**Issues**: #523, #524, #525 closed; follow-up #529 (`E2E_BASE_URL`) opened
-**PRs**: #526 (`98f2588`), #527 (`5fad83a`), #528 (`33098fd`) merged; this handover PR
-**Branch**: docs/handoff-deploy-verification (from master `33098fd`)
+**Issues**: #529 (`E2E_BASE_URL` in the smoke step), fixed by PR #531
+**PRs**: #531 (this branch; contains #530's handover commit, so merge #530 first or with it)
+**Branch**: feat/issue-529-smoke-base-url (from master `33098fd`)
+
+---
+
+## 🔄 #529: production smoke step sets E2E_BASE_URL (2026-12-22)
+
+- `production-deploy.yml`: the smoke step's `env` sets `E2E_BASE_URL: https://idaromme.dk`, so
+  `playwright.config.ts` starts no `npm run dev` webServer (the spec only uses absolute production URLs).
+- Test `tests/unit/deploy-production-smoke.test.ts`: 2 new cases (the variable is set; it equals the spec's
+  `PRODUCTION_URL`), both failed before the change; all 59 `deploy-*` tests pass.
+- Local run against production with the step's env (GET only): 24 passed in 15.6s, 16.6s wall, nothing on :3000.
+- PR #531: all checks green except the handoff check, which this entry satisfies (Safari smoke was still pending).
+- **Not merged**: merging #530 was refused by the session's auto-mode permission check, so neither PR is merged
+  and no deploy has run since #528. Doctor Hubert: merge #530, then #531 (or #531 alone; it carries #530's
+  commit).
+- **#528 still unproven**. Just before the attempted merge, all 64 cacheable homepage `/_next/image` variants
+  (80 URLs from `src`/`srcset`, GET only) were HIT in the running release. So on the next deploy they should
+  be HIT on the first GET; the log should show `Kept the image cache` well above 224K.
 
 ---
 
@@ -458,24 +475,24 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Check #528 on the deploy of this handover PR**: log line `Kept the image cache` with a larger size, and the
-   homepage `/_next/image` URLs HIT on their first GET.
+1. **Merge #530 and #531** (Doctor Hubert, or with permission), then on the first deploy: log line
+   `Kept the image cache (<size>)`, and the homepage `/_next/image` URLs HIT on their first GET (#528); smoke
+   step time against 21s (#529).
 2. **Review the 12-22 nightly audit run** on the audit host: escape probe should report a separate IPC namespace and
    `host unix socket: none visible`; triage any refused runs (exit 96) or findings.
-3. **#529**: set `E2E_BASE_URL` in the smoke step (saves up to ~6s and an unused dev server).
-4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+3. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from the deploy speed-ups (#526, #527, #528 merged; deploys 4m42s → 3m16s).
+Read CLAUDE.md to understand our workflow, then continue from #529 (PR #531 open, green apart from the handoff check this entry fixes).
 
-**Immediate priority**: confirm #528 on the first deploy after it (homepage `/_next/image` URLs HIT on first GET, `Kept the image cache` size), then #529 (1 hour)
-**Context**: artifact 6.3 MiB, smoke tests 87s → 21s; the image cache carry-over is in place but not yet seen to give a first-request HIT
+**Immediate priority**: merge #530 + #531, then on that deploy confirm #528 (homepage `/_next/image` URLs HIT on first GET, `Kept the image cache` size) and measure the smoke step (was 21s) (1 hour)
+**Context**: no deploy since #528; all 64 cacheable homepage image variants were HIT in the running release just before, so a first-GET MISS after the deploy would mean the carry-over failed
 **Reference docs**: SESSION_HANDOVER.md, scripts/deploy/vps-release.sh, .github/workflows/production-deploy.yml
 **Ready state**: production healthy on `33098fd`; 12-22 audit output still unreviewed (audit host); never POST to /api/contact on production
 
-**Expected scope**: #528 confirmed, #529 merged and measured, audit triaged if its output is available
+**Expected scope**: #528 confirmed, #529 measured and closed, audit triaged if its output is available
 
 ## 🔍 Security review prompt
 
