@@ -126,7 +126,7 @@ jobs:
           # downloaded layout is unchanged.
           path: |
             .next/
-            !.next/cache/
+            !.next/cache/**
             !.next/trace
           retention-days: 1
           include-hidden-files: true  # .next/ starts with '.' — must opt-in (Fixes #323)

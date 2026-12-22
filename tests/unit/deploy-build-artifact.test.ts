@@ -49,7 +49,7 @@ describe('build artifact contents (Issue #523)', () => {
   })
 
   it('leaves out the build cache', () => {
-    expect(uploadPaths()).toContain('!.next/cache/')
+    expect(uploadPaths()).toContain('!.next/cache/**')
   })
 
   it('leaves out the build trace', () => {
