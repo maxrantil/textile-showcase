@@ -1,9 +1,26 @@
-# Session Handoff: keep the image cache across releases (#525)
+# Session Handoff: deploy speed-ups verified in production (#523, #524, #525)
 
 **Date**: 2026-12-22
-**Issue**: #525 (also #523 via PR #526, #524 via PR #527)
-**PR**: #528; #526 merged (`98f2588`), #527 merged (`5fad83a`)
-**Branch**: perf/issue-525-keep-image-cache (from master `1409fe6`)
+**Issues**: #523, #524, #525 closed; follow-up #529 (`E2E_BASE_URL`) opened
+**PRs**: #526 (`98f2588`), #527 (`5fad83a`), #528 (`33098fd`) merged; this handover PR
+**Branch**: docs/handoff-deploy-verification (from master `33098fd`)
+
+---
+
+## ✅ Deploy verification (2026-12-22)
+
+| Deploy | Run | Total | Change |
+| --- | --- | --- | --- |
+| before (`1409fe6`) | 50805849816 | 4m42s | smoke 87s, artifact upload 13s |
+| #526 | 51125308495 | 4m19s | artifact 6.3 MiB; upload 3s, download 1s, rsync 3s |
+| #527 | 51127979984 | 3m42s | smoke 21s (24 passed in 20.6s, 3 workers) |
+| #528 | 51130621631 | 3m16s | log: `🖼️ Kept the image cache (224K)` |
+
+- `/api/health` 200 after each deploy.
+- **#528 is not proven yet.** On the first requests after its deploy, all 5 homepage `/_next/image` URLs returned
+  `x-nextjs-cache: MISS`, then HIT on the second request. That fits: the release before had been up only ~10 min,
+  and that deploy still wiped the cache, so 224K was all there was to keep. The real test is the **first deploy
+  after #528**: the same 5 URLs (from the homepage HTML, GET only) should be HIT on their first request.
 
 ---
 
@@ -432,8 +449,8 @@
 ## 🎯 Current Project State
 
 **Tests**: ✅ audit gate passes on master; `npm audit` 0 vulnerabilities; 0 open Dependabot alerts
-**Branch**: ✅ master clean at `439c59e`. Open: this PR and vps-infra #12
-**CI/CD**: ✅ production on `439c59e`, healthy (#521 deploy run 50759885816); nginx headers from vps-infra `2f58a96`
+**Branch**: ✅ master clean at `33098fd`. Open: this PR, #529 and vps-infra #12
+**CI/CD**: ✅ production on `33098fd`, healthy (#528 deploy run 51130621631, 3m16s)
 
 ### Agent Validation Status
 
@@ -441,24 +458,24 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **#526 verified** (6.3 MiB artifact). Verify the #527 deploy: smoke step time (was 87–90s), health 200.
+1. **Check #528 on the deploy of this handover PR**: log line `Kept the image cache` with a larger size, and the
+   homepage `/_next/image` URLs HIT on their first GET.
 2. **Review the 12-22 nightly audit run** on the audit host: escape probe should report a separate IPC namespace and
    `host unix socket: none visible`; triage any refused runs (exit 96) or findings.
-3. **#525**: carry `.next/cache/images` across releases in `scripts/deploy/vps-release.sh`.
-4. Set `E2E_BASE_URL` in the smoke step so CI does not start a dev server (measure first).
-5. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+3. **#529**: set `E2E_BASE_URL` in the smoke step (saves up to ~6s and an unused dev server).
+4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #524 smoke-test waits (PR #527 draft; 24 tests in 14.5s locally, was 1.2m).
+Read CLAUDE.md to understand our workflow, then continue from the deploy speed-ups (#526, #527, #528 merged; deploys 4m42s → 3m16s).
 
-**Immediate priority**: once #526 and #527 merge, verify the deploys (artifact size, smoke step time, health), then #525 image cache (1–2 hours)
-**Context**: deploys take ~4m40s; #526 trims the artifact, #527 should cut ~60s from validation
-**Reference docs**: SESSION_HANDOVER.md, .github/workflows/production-deploy.yml, scripts/deploy/vps-release.sh
-**Ready state**: production healthy on `1409fe6`; 12-22 audit run still unreviewed (audit host); never POST to /api/contact on production
+**Immediate priority**: confirm #528 on the first deploy after it (homepage `/_next/image` URLs HIT on first GET, `Kept the image cache` size), then #529 (1 hour)
+**Context**: artifact 6.3 MiB, smoke tests 87s → 21s; the image cache carry-over is in place but not yet seen to give a first-request HIT
+**Reference docs**: SESSION_HANDOVER.md, scripts/deploy/vps-release.sh, .github/workflows/production-deploy.yml
+**Ready state**: production healthy on `33098fd`; 12-22 audit output still unreviewed (audit host); never POST to /api/contact on production
 
-**Expected scope**: #526/#527 verified in production, #525 implemented, audit triaged if its output is available
+**Expected scope**: #528 confirmed, #529 merged and measured, audit triaged if its output is available
 
 ## 🔍 Security review prompt
 
