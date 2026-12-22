@@ -4,7 +4,7 @@
  * These tests catch issues that unit/local E2E tests miss
  */
 
-import { test, expect } from '@playwright/test'
+import { test, expect, type Page, type Response } from '@playwright/test'
 import { setupTestPage } from './helpers/test-setup'
 
 const PRODUCTION_URL = 'https://idaromme.dk'
@@ -22,6 +22,33 @@ const shouldRunProductionTests =
 // production-deploy.yml sets ANALYTICS_ENABLED=true; the Issue #263 hotfix
 // that kept the script from loading is removed (Issue #435).
 const analyticsEnabled = process.env.ANALYTICS_ENABLED === 'true'
+
+// The provider adds the tracker after the load event plus up to 2s of idle time;
+// allow for a slow production page on top of that.
+const ANALYTICS_WAIT_MS = 15_000
+const ANALYTICS_SCRIPT_URL = `${ANALYTICS_DOMAIN}/script.js`
+
+/**
+ * Open a production page and wait until the analytics script tag is attached and
+ * its script.js response has arrived, instead of sleeping (Issue #524).
+ * Resolves to the response, or null if none arrived (e.g. CSP blocked the request).
+ */
+async function openAndWaitForAnalytics(
+  page: Page,
+  url: string
+): Promise<Response | null> {
+  const scriptResponse = page
+    .waitForResponse((r) => r.url() === ANALYTICS_SCRIPT_URL, {
+      timeout: ANALYTICS_WAIT_MS,
+    })
+    .catch(() => null)
+
+  await page.goto(url)
+  await expect(page.locator(`script[src="${ANALYTICS_SCRIPT_URL}"]`)).toBeAttached({
+    timeout: ANALYTICS_WAIT_MS,
+  })
+  return scriptResponse
+}
 
 test.describe('Production Smoke Tests', () => {
   test.skip(!shouldRunProductionTests, 'Production tests disabled in CI')
@@ -198,11 +225,8 @@ test.describe('Production Smoke Tests', () => {
         }
       })
 
-      await page.goto(PRODUCTION_URL)
-      await page.waitForLoadState('networkidle')
-
-      // Wait for analytics to potentially load
-      await page.waitForTimeout(3000)
+      // A blocked request is reported before any response could arrive
+      const scriptResponse = await openAndWaitForAnalytics(page, PRODUCTION_URL)
 
       if (cspViolations.length > 0) {
         throw new Error(
@@ -213,6 +237,7 @@ test.describe('Production Smoke Tests', () => {
       }
 
       expect(cspViolations.length).toBe(0)
+      expect(scriptResponse, 'script.js never answered').not.toBeNull()
       console.log('✅ No CSP violations for analytics on production')
     })
 
@@ -237,11 +262,7 @@ test.describe('Production Smoke Tests', () => {
         }
       })
 
-      await page.goto(PRODUCTION_URL)
-      await page.waitForLoadState('networkidle')
-
-      // Wait for analytics to load (deferred script)
-      await page.waitForTimeout(3000)
+      await openAndWaitForAnalytics(page, PRODUCTION_URL)
 
       // Check for script.js request
       const scriptRequest = analyticsRequests.find((req) =>
@@ -279,11 +300,8 @@ test.describe('Production Smoke Tests', () => {
     test('should have analytics script tag in production DOM', async ({
       page,
     }) => {
-      await page.goto(PRODUCTION_URL)
-      await page.waitForLoadState('networkidle')
-
-      // Wait for script injection (requestIdleCallback delay)
-      await page.waitForTimeout(3000)
+      // Waits for the tag, which is added after load (requestIdleCallback delay)
+      await openAndWaitForAnalytics(page, PRODUCTION_URL)
 
       const scriptElement = page.locator(
         `script[src="${ANALYTICS_DOMAIN}/script.js"]`
@@ -329,11 +347,7 @@ test.describe('Production Smoke Tests', () => {
       // Note: This test verifies analytics loads but doesn't verify dashboard
       // Actual tracking verification requires access to Umami dashboard
 
-      await page.goto(PRODUCTION_URL)
-      await page.waitForLoadState('networkidle')
-
-      // Wait for analytics to potentially send tracking data
-      await page.waitForTimeout(5000)
+      await openAndWaitForAnalytics(page, PRODUCTION_URL)
 
       // Check that analytics script loaded
       const scriptExists = await page.locator(
@@ -349,18 +363,14 @@ test.describe('Production Smoke Tests', () => {
     test('should handle navigation across production pages', async ({
       page,
     }) => {
-      await page.goto(PRODUCTION_URL)
-      await page.waitForLoadState('networkidle')
-      await page.waitForTimeout(3000)
+      await openAndWaitForAnalytics(page, PRODUCTION_URL)
 
       const initialScriptCount = await page.locator(
         `script[src="${ANALYTICS_DOMAIN}/script.js"]`
       ).count()
 
       // Navigate to another page
-      await page.goto(`${PRODUCTION_URL}/contact`)
-      await page.waitForLoadState('networkidle')
-      await page.waitForTimeout(3000)
+      await openAndWaitForAnalytics(page, `${PRODUCTION_URL}/contact`)
 
       const afterNavScriptCount = await page.locator(
         `script[src="${ANALYTICS_DOMAIN}/script.js"]`

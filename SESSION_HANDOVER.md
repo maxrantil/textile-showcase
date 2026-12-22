@@ -1,14 +1,27 @@
-# Session Handoff: deploy speed-ups, artifact trim (#523)
+# Session Handoff: smoke tests wait for conditions (#524)
 
 **Date**: 2026-12-22
-**Issue**: #523 (also opened #524 smoke-test waits, #525 keep image cache)
-**PR**: #526 (draft)
-**Branch**: perf/issue-523-trim-build-artifact (from master `1409fe6`)
+**Issue**: #524 (open: #523 via PR #526, #525)
+**PR**: #527; #526 merged (`98f2588`)
+**Branch**: perf/issue-524-smoke-test-waits (from master `1409fe6`)
 
 ---
 
+## ✅ #524: production smoke tests without fixed sleeps (2026-12-22)
+
+- The five `waitForTimeout` calls (3–5s after `networkidle`) are now one helper, `openAndWaitForAnalytics`: it waits
+  for the analytics `<script>` tag to be attached and for the `script.js` response (15s cap). The CSP-violation test
+  now also requires a `script.js` response. The deploy step runs with `--workers=3`. GET requests only, as before.
+- Test `tests/unit/deploy-production-smoke.test.ts`: 3/5 failed before the change; all 46 `deploy-*` tests pass.
+- **Measured locally against production**: 24 tests in 14.5s, against 1.2m for master's spec on 1 worker. The CI gain
+  (smoke step was 84–92s) shows on the first master deploy after merge.
+- Follow-up found: the smoke step sets no `E2E_BASE_URL`, so `playwright.config.ts` starts `npm run dev` in CI
+  before tests that only hit absolute production URLs. Probably more seconds to save; not changed here.
+
 ## ✅ #523: build artifact leaves out .next/cache (2026-12-22)
 
+- **Verified in production** (PR #526 merged as `98f2588`, deploy run 51125308495, 4m19s): artifact 6.3 MiB;
+  upload 13s → 3s, download 5s → 1s, rsync 8s → 3s; smoke 90s (unchanged, #527 targets it); `/api/health` 200.
 - **Measured** (deploy run 50805849816, 4m42s): build 83s → deploy 20s → site live at ~1m50s; then
   production-validation 145–160s (smoke tests 84–92s, about 40s of them fixed `waitForTimeout` sleeps on 1 worker).
 - **Artifact**: downloaded `build-files`: 745 MB unpacked, 721 MB of it `.next/cache/webpack`, which `next start`
@@ -19,6 +32,10 @@
   `/api/health` returns 200; on the VPS `du -sh /var/www/idaromme.dk/.next*`.
 - Nightly audit: the 12-22 ~00:30 UTC run (the first with #520) opened no issue or PR. That fits no findings but
   also a refused run (exit 96); its escape-probe output is on the audit host and was not seen this session.
+
+## ⏸ Not done this session
+
+- **12-22 nightly audit run not reviewed**: its output is on the audit host, which this session cannot reach.
 
 ## ✅ PM2 log rotation (2026-12-21)
 
@@ -407,25 +424,24 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Merge #526**, then verify the first deploy after it (artifact size, smoke tests, health, VPS `.next` size).
-2. **Review the 12-22 nightly audit run** on the audit host (it opened nothing on GitHub): escape probe should report a separate IPC namespace and
-   `host unix socket: none visible`; triage any refused runs or findings.
-3. **#524**: smoke tests wait for conditions instead of sleeps, 3 workers (about 60s off validation).
-4. **#525**: carry `.next/cache/images` across releases in `vps-release.sh`.
+1. **#526 verified** (6.3 MiB artifact). Verify the #527 deploy: smoke step time (was 87–90s), health 200.
+2. **Review the 12-22 nightly audit run** on the audit host: escape probe should report a separate IPC namespace and
+   `host unix socket: none visible`; triage any refused runs (exit 96) or findings.
+3. **#525**: carry `.next/cache/images` across releases in `scripts/deploy/vps-release.sh`.
+4. Set `E2E_BASE_URL` in the smoke step so CI does not start a dev server (measure first).
 5. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-6. Optional, measure first: `actions/cache` for `.next/cache` (Next build reports no cache; 41s build).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #523 build artifact trim (PR #526; artifact drops the 721 MB webpack cache).
+Read CLAUDE.md to understand our workflow, then continue from #524 smoke-test waits (PR #527 draft; 24 tests in 14.5s locally, was 1.2m).
 
-**Immediate priority**: verify the first deploy after #526 merges, then review the 12-22 nightly audit run on the hardened sandbox (1–2 hours)
-**Context**: deploys take ~4m40s, site live at ~1m50s; #524 (smoke-test waits) and #525 (image cache) are next
-**Reference docs**: SESSION_HANDOVER.md, .github/workflows/production-deploy.yml, scripts/security-audit/README.md
-**Ready state**: production healthy on `1409fe6`; never POST to /api/contact on production
+**Immediate priority**: once #526 and #527 merge, verify the deploys (artifact size, smoke step time, health), then #525 image cache (1–2 hours)
+**Context**: deploys take ~4m40s; #526 trims the artifact, #527 should cut ~60s from validation
+**Reference docs**: SESSION_HANDOVER.md, .github/workflows/production-deploy.yml, scripts/deploy/vps-release.sh
+**Ready state**: production healthy on `1409fe6`; 12-22 audit run still unreviewed (audit host); never POST to /api/contact on production
 
-**Expected scope**: #526 verified in production, audit triaged, #524 implemented
+**Expected scope**: #526/#527 verified in production, #525 implemented, audit triaged if its output is available
 
 ## 🔍 Security review prompt
 
