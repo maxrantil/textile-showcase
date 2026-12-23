@@ -21,22 +21,6 @@
   box-sizing: border-box;
 }
 
-/* FIXED: Better grid mobile for narrow screens */
-.grid-mobile {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: clamp(16px, 4vw, 24px);
-  width: 100%;
-  max-width: 100%;
-  box-sizing: border-box;
-}
-
-@media (min-width: 768px) {
-  .grid-mobile {
-    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
-  }
-}
-
 .grid-mobile-2 {
   display: grid;
   grid-template-columns: 1fr;

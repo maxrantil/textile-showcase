@@ -4,16 +4,6 @@
    Touch-Optimized Interactive Elements
    ========================================================================== */
 
-/* Base touch target (44px minimum) */
-.touch-target {
-  min-width: 44px;
-  min-height: 44px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  position: relative;
-}
-
 /* Touch feedback */
 .touch-feedback {
   transition:
@@ -28,7 +18,6 @@
 }
 
 /* Disable text selection on touch elements */
-.touch-target,
 .touch-feedback {
   -webkit-user-select: none;
   -moz-user-select: none;

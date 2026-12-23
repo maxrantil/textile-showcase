@@ -82,14 +82,14 @@ describe('FCP Performance Validation - Critical CSS Integration', () => {
 
       // Critical CSS should be minimal and focused
       const criticalSizeKB = Buffer.byteLength(criticalCSS, 'utf8') / 1024
-      const deferredSizeKB = Buffer.byteLength(deferredCSS, 'utf8') / 1024
 
       expect(criticalSizeKB).toBeLessThan(5) // Critical under 5KB
-      expect(deferredSizeKB).toBeGreaterThan(3) // Deferred contains bulk styles
 
-      // Verify separation - critical should have basics, deferred should have detailed styles
+      // Verify separation - critical has the basics, deferred has the type scale and heading styles
+      // (Issue #554: deferred.css no longer carries the unused button and form rules)
       expect(criticalCSS).toContain('--color-primary')
-      expect(deferredCSS).toContain('.btn') // Button styles in deferred
+      expect(deferredCSS).toContain('--font-size-h1')
+      expect(deferredCSS).toMatch(/(^|\n)h1\s*\{/)
     })
 
     it('should maintain build performance with critical CSS', () => {

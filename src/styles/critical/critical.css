@@ -64,11 +64,6 @@ body {
   overflow-x: hidden;
 }
 
-.header-height {
-  height: calc(var(--header-height) + var(--safe-area-top));
-  padding-top: var(--safe-area-top);
-}
-
 /* Screen Reader Utilities - Accessibility Critical */
 .sr-only {
   position: absolute;

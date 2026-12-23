@@ -9,16 +9,6 @@
   min-height: calc(100vh - 60px);
 }
 
-/* Legacy support for existing mobile-gallery-stack */
-.mobile-gallery-stack {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  gap: 40px;
-  padding: 20px 0;
-  padding-top: 60px;
-}
-
 /* Gallery Item - Full Width (PDR Spec) */
 .mobile-gallery-item {
   cursor: pointer;
@@ -66,110 +56,6 @@
   opacity: 1;
 }
 
-/* Loading and Error States */
-.mobile-gallery-loading,
-.mobile-gallery-error {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  font-size: 16px;
-  color: #5a5a5a;
-  font-weight: 400;
-}
-
-.mobile-gallery-error {
-  color: #e74c3c;
-}
-
-.scroll-to-top-button {
-  position: fixed;
-  bottom: 2rem;
-  left: 50%;
-  transform: translateX(-50%);
-  z-index: 9999;
-  color: #333;
-  cursor: pointer;
-  font-size: 16px;
-  font-weight: 400;
-  font-family: monospace;
-  transition: all 0.2s ease;
-  background: none;
-  border: none;
-  padding: 0.5rem;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.1);
-}
-
-.scroll-to-top-button:hover {
-  transform: translateX(-50%) translateY(-2px);
-  color: #000;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
-}
-
-.scroll-to-top-button:active {
-  transform: translateX(-50%);
-  color: #666;
-}
-
-@media (max-width: 480px) {
-  .scroll-to-top-button {
-    bottom: 1.5rem;
-    font-size: 16px;
-  }
-}
-
-/* Dark mode support */
-@media (prefers-color-scheme: dark) {
-  .scroll-to-top-button {
-    color: #fff;
-    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
-  }
-
-  .scroll-to-top-button:hover {
-    color: #f0f0f0;
-    text-shadow: 0 2px 4px rgba(0, 0, 0, 0.7);
-  }
-}
-
-.mobile-gallery-loading {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  color: #666;
-}
-
-.mobile-gallery-error {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  height: 100%;
-  color: #e74c3c;
-  text-align: center;
-}
-
-.retry-button {
-  margin-top: 8px;
-  padding: 4px 8px;
-  background: #e74c3c;
-  color: white;
-  border: none;
-  border-radius: 4px;
-  font-size: 16px;
-  cursor: pointer;
-  transition: background-color 0.2s ease;
-}
-
-.retry-button:hover {
-  background: #c0392b;
-}
-
-.retry-button:active {
-  transform: translateY(1px);
-}
-
 /* Gallery Info - Title & Year (PDR Spec) */
 .mobile-gallery-info {
   margin-top: 12px;
@@ -206,11 +92,6 @@
 
 /* Responsive Adjustments */
 @media (max-width: 480px) {
-  .mobile-gallery-stack {
-    gap: 32px;
-    padding: 56px 0 16px 0;
-    /* Adjust top padding for smaller header */
-  }
 
   .mobile-gallery-info {
     padding: 2px 0;
@@ -228,25 +109,9 @@
   .mobile-gallery-category {
     font-size: 16px;
   }
-
-  .loading-spinner {
-    width: 16px;
-    height: 16px;
-    border-width: 1.5px;
-  }
-
-  .retry-button {
-    font-size: 16px;
-    padding: 3px 6px;
-  }
 }
 
 @media (max-width: 360px) {
-  .mobile-gallery-stack {
-    gap: 28px;
-    padding: 52px 0 12px 0;
-    /* Further adjust for very small screens */
-  }
 
   .mobile-gallery-info {
     padding: 12px;
@@ -256,25 +121,10 @@
     font-size: 16px;
     letter-spacing: normal;
   }
-
-  .mobile-gallery-loading,
-  .mobile-gallery-error {
-    font-size: 16px;
-  }
-
-  .loading-spinner {
-    width: 14px;
-    height: 14px;
-  }
 }
 
 /* Landscape Phone Optimization */
 @media (orientation: landscape) and (max-height: 500px) {
-  .mobile-gallery-stack {
-    gap: 24px;
-    padding: 50px 0 12px 0;
-    /* Smaller header in landscape */
-  }
 
   .mobile-gallery-info {
     padding: 10px 16px;
@@ -284,25 +134,10 @@
     font-size: 16px;
     letter-spacing: normal;
   }
-
-  .loading-spinner {
-    width: 16px;
-    height: 16px;
-  }
-
-  .mobile-gallery-loading,
-  .mobile-gallery-error {
-    font-size: 16px;
-  }
 }
 
 /* Ultra-wide Landscape Phones */
 @media (orientation: landscape) and (max-height: 400px) {
-  .mobile-gallery-stack {
-    gap: 20px;
-    padding: 45px 0 10px 0;
-    /* Even smaller header for ultra-wide */
-  }
 
   .mobile-gallery-info {
     padding: 8px 16px;
@@ -311,11 +146,6 @@
   .mobile-gallery-title {
     font-size: 16px;
     letter-spacing: normal;
-  }
-
-  .loading-spinner {
-    width: 14px;
-    height: 14px;
   }
 }
 
@@ -360,13 +190,7 @@
     transform: none;
   }
 
-  /* Legacy support */
-  .loading-spinner {
-    animation: none;
-  }
-
-  .mobile-gallery-image,
-  .retry-button {
+  .mobile-gallery-image {
     transition: none;
   }
 }

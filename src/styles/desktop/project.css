@@ -267,15 +267,6 @@
   transform: translate(1px, 0) rotate(0deg);
 }
 
-/* Hide old navigation elements */
-.desktop-carousel-counter-fixed {
-  display: none !important;
-}
-
-.desktop-carousel-preload {
-  display: none;
-}
-
 /* Nordic/Scandinavian Typography */
 .desktop-project-details {
   width: 100%;
@@ -377,20 +368,6 @@
   font-weight: 400;
 }
 
-/* Instructions for navigation */
-.desktop-carousel-instructions {
-  text-align: center;
-  font-size: 16px;
-  color: #999;
-  margin-top: 16px;
-  opacity: 0.7;
-  transition: opacity 0.3s ease;
-}
-
-.desktop-carousel-container:hover + .desktop-carousel-instructions {
-  opacity: 1;
-}
-
 /* Desktop Project Navigation - Nordic Style */
 .desktop-project-navigation {
   margin-top: 3rem;
@@ -460,58 +437,17 @@
 /* Remove all conflicting button hover effects - let Nordic buttons handle their own styles */
 .desktop-nav-back,
 .desktop-nav-previous,
-.desktop-nav-next,
-.desktop-nav-next-primary,
-.desktop-nav-prev {
+.desktop-nav-next {
   /* Remove any conflicting styles */
 }
 
 .desktop-nav-back:hover,
 .desktop-nav-previous:hover,
-.desktop-nav-next:hover,
-.desktop-nav-next-primary:hover,
-.desktop-nav-prev:hover {
+.desktop-nav-next:hover {
   /* Let Nordic button system handle all hover effects */
   transform: none !important;
   box-shadow: none !important;
   transition: none !important;
-}
-
-/* Legacy styles for backward compatibility - cleaned up */
-.desktop-nav-primary {
-  margin-bottom: 32px;
-}
-
-.desktop-nav-primary-buttons {
-  display: flex;
-  gap: 16px;
-  align-items: center;
-  justify-content: center;
-}
-
-.desktop-nav-secondary {
-  margin-top: 24px;
-  text-align: center;
-}
-
-.desktop-nav-project {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  align-items: center;
-}
-
-.desktop-nav-label {
-  font-size: 16px;
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: normal;
-  color: #999;
-  margin: 0;
-}
-
-.desktop-nav-button {
-  align-self: center;
 }
 
 /* Responsive adjustments */
@@ -528,11 +464,6 @@
     font-size: 20px;
     text-transform: none;
     letter-spacing: normal;
-  }
-
-  .desktop-nav-primary-buttons {
-    flex-wrap: wrap;
-    justify-content: center;
   }
 
   .desktop-nav-buttons {
@@ -566,9 +497,6 @@
 }
 
 @media (max-width: 768px) {
-  .desktop-carousel-instructions {
-    display: none;
-  }
 
   .desktop-project-navigation {
     margin-top: 2rem;
@@ -601,12 +529,6 @@
   .desktop-nav-title-previous,
   .desktop-nav-title-next {
     text-align: center;
-  }
-
-  .desktop-nav-primary-buttons {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 12px;
   }
 
   .desktop-project-header {
