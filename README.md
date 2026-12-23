@@ -69,40 +69,27 @@ A high-performance, SEO-optimized Next.js 15 portfolio website showcasing contem
 - **Framework**: Next.js 15 with App Router
 - **Styling**: Tailwind CSS for responsive design
 - **Content Management**: Sanity CMS for easy content updates
-- **Image Optimization**: Unified OptimizedImage component with Sanity integration
+- **Images**: Sanity image URLs built in `src/utils/gallery-images.ts` and `src/utils/image-helpers.ts`
 - **Type Safety**: TypeScript throughout
 - **Performance Monitoring**: Built-in Web Vitals tracking
 
-### Image Component Architecture ✅ **CONSOLIDATED**
+### Images
 
-**Single Source of Truth**: All images throughout the site now use the unified `OptimizedImage` component, eliminating duplication and ensuring consistent behavior across all pages.
-
-**Key Features**:
-
-- **Lazy Loading**: Intersection Observer for on-demand loading
-- **Priority Loading**: Hero images load immediately with `fetchPriority="high"`
-- **Responsive Sizing**: Automatic size detection and optimization
-- **Format Fallback**: WebP with automatic JPG fallback for compatibility
-- **Sanity Integration**: Direct support for Sanity ImageSource objects
-- **Error Handling**: Graceful degradation with retry capability
-- **Accessibility**: Complete ARIA support and keyboard navigation
-
-**Performance Impact**:
-
-- **LCP**: 0.65s (74% faster than 2.5s target)
-- **CLS**: 0.000 (perfect layout stability)
-- **Lighthouse Score**: 100/100
+Both home galleries take their image URLs, sizes and layout media queries from `src/utils/gallery-images.ts`, and the
+page preloads the first images from the same module (`src/components/server/GalleryImagePreloads.tsx`). Project pages
+render images with `src/components/ui/LockdownImage.tsx`, a plain `<img>` with a Sanity URL that also works in Lockdown
+Mode.
 
 ### Key Components
 
 ```
 src/
-├── app/                    # Next.js 15 App Router pages
+├── app/                    # Next.js App Router pages
 ├── components/
-│   ├── OptimizedImage/     # Unified image component (all image rendering)
+│   ├── adaptive/           # Desktop/mobile switchers (gallery, project, contact form)
 │   ├── desktop/Gallery/    # Desktop gallery experience
 │   ├── mobile/Gallery/     # Mobile-optimized gallery
-│   └── forms/              # Contact form components
+│   └── ui/LockdownImage    # Project page images
 ├── hooks/                  # Custom React hooks for gallery navigation
 ├── sanity/                 # CMS integration and queries
 └── utils/                  # Performance and validation utilities
@@ -197,8 +184,7 @@ src/
 - **Gallery Components**: MobileGallery, MobileGalleryItem - Complete swipe gesture and image loading tests
 - **Form Components**: MobileContactForm, MobileFormField - Validation, API integration, and virtual keyboard handling
 - **Project Components**: ImageBlock, MobileImageStack, MobileProjectDetails, MobileProjectNavigation, MobileProjectView - Complete project view workflow tests
-- **UI Components**: MobileButton, MobileLoadingSpinner, ScrollToTopButton - Accessibility and interaction tests
-- **Error Handling**: MobileErrorBoundary - Error catching, recovery, and analytics tracking
+- **UI Components**: MobileButton - Accessibility and interaction tests
 
 #### Mobile Testing Utilities
 

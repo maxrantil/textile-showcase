@@ -335,7 +335,7 @@ export async function validateDynamicImports(): Promise<{
     loadTimes: {} as { [key: string]: number },
   }
 
-  const imports = ['@/components/Gallery', '@/components/ui/LoadingSpinner']
+  const imports = ['@/components/Gallery']
 
   for (const importPath of imports) {
     try {

@@ -4,7 +4,7 @@ import '@testing-library/jest-dom'
 import {
   injectFormCSS,
   cleanupInjectedCSS,
-} from '../../../__tests__/test-utils/css-injection'
+} from '../../__tests__/test-utils/css-injection'
 
 // Test component that uses the CSS classes we need to add
 const TestFormComponent = () => {
