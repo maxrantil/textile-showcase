@@ -306,7 +306,6 @@ test.describe('Gallery Performance Optimization E2E Tests', () => {
 
       // Issue #348: Gallery is SSR-rendered — both galleries are in the initial HTML.
       // Aborting DesktopGallery JS requests does not remove the SSR HTML; gallery remains present.
-      // The skeleton is only shown by DynamicImportErrorBoundary (not triggered by this route abort).
       // Verify the page does not crash and the gallery is present in the DOM.
       const gallerySelector = page.viewportSize()!.width < 768
         ? '[data-testid="mobile-gallery"]'

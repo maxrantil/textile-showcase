@@ -1,1 +1,0 @@
-export { MobileErrorBoundary } from './MobileErrorBoundary'

@@ -1,11 +1,46 @@
-# Session Handoff: #545 merged and deployed (PR #546, `0e3c227`)
+# Session Handoff: #548 remaining unreachable modules removed (draft PR, see below)
 
 **Date**: 2026-12-23
-**Issue**: #545 closed
-**PR**: #546 merged (squash `0e3c227`); this handover is a draft
-**Branch**: docs/handoff-545-merged
+**Issues**: #548 open (closes with the PR); #549 open (contact form announcements, not started); #545 closed
+**PR**: #547 merged (`a0af506`, handover); #548's PR is a draft
+**Branch**: chore/issue-548-remove-unreachable-modules
 
 ---
+
+## 🔄 #548: remaining unreachable modules removed (draft PR, 2026-12-23)
+
+- **Method**: a resolved import walk from the app entry points (pages, layouts, routes, proxy, `globals.css` imports,
+  `sanity.config.ts`, `next.config.ts`) listed 48 unreached `src/` modules. A reverse importer graph across
+  `src/`, `tests/`, `__tests__/`, `scripts/` and the root configs, plus a search for path strings, sorted them.
+  The scripts are `reach.mjs` and `rev.mjs` in the scratch dir (not committed). Always exclude `tsconfig.tsbuildinfo`
+  from greps: it names every file.
+- **Removed (45)**: everything in #548's groups A and B. **Kept (3)**: `styles/critical/{critical,deferred}.css` (read
+  through `fs`), `lib/deployment/bundle-analyzer-util.js` (used by `analyze-bundle.js`). After the change the walk lists
+  only those 3.
+- **Tests**: `tests/accessibility/wcag-compliance.test.tsx` now renders the live form (`components/adaptive/Forms`) and
+  asserts `#field-name/-email/-message` exist. Before, it rendered the removed form, so it never checked what users
+  get. The desktop Gallery tests moved from `optimized-image-integration` to
+  `tests/integration/desktop-gallery-integration.test.tsx`. "Lazy loads multiple images" was renamed to "renders every
+  image with a src", which is all it checked. `FormStyling.test.tsx` tests classes in `mobile/forms.css`, not the old
+  form; it moved to `src/styles/__tests__/mobile-forms-css.test.tsx`.
+- **Verified**: guard test 41 new assertions red on master, 54/54 green after. Jest 106 suites, 1367 passed / 16
+  skipped / 0 failed (was 1514). `tsc` clean; lint 0 errors; `npm run build` and `npx sanity build` OK. Before/after
+  builds: CSS 56,285 bytes on both; all 13 screenshots pixel-identical.
+- **JS comparison is not valid from a worktree**: the master worktree build (symlinked `node_modules`) had 466 chunks
+  against 260, with a ~5 KB bigger webpack runtime, for unchanged source. The "~5 KB less JS" seen during #546 was the
+  same artifact; no JS change was claimed there. Code nothing reaches isn't bundled, so this PR should not change JS.
+- **Build OOM**: chaining both builds in one shell got the second one killed (137) twice. Run each build as its own
+  command.
+- **Follow-ups found**: (1) #549: on desktop, field errors have no role; the `/contact` success/error panels and the
+  mobile success block have no live region; inputs lack `aria-invalid`/`aria-describedby`. (2) Unused CSS: the
+  `.form-*-mobile`, `.form-help-text`, `.form-error-text` etc. rules in `mobile/forms.css` (and `themes/dark-mode.css`,
+  `utilities/accessibility.css`) match no live component. A CSS-level audit is the next dead-code step.
+- **Unchanged README count**: "421 mobile component tests" is stale.
+
+## ✅ #547 merged (2026-12-23)
+
+- Handover PR for #546: marked ready, then a no-op body edit to run the handoff check. All 18 checks passed; merged as
+  `a0af506`.
 
 ## ✅ #546 merged and deployed (2026-12-23)
 
@@ -685,9 +720,10 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1514 passed / 16 skipped on master; `npm audit` 0 including dev
-**Branch**: ✅ master clean at `0e3c227`. Open: this handover's draft PR; vps-infra #12
-**CI/CD**: ✅ production on `0e3c227`, healthy (deploy run 51388567130)
+**Tests**: ✅ Jest 1367 passed / 16 skipped on the #548 branch (1514 on master); `npm audit` 0 including dev
+**Branch**: 🔄 chore/issue-548-remove-unreachable-modules pushed, draft PR open; master clean at `a0af506`. Also
+open: vps-infra #12
+**CI/CD**: ✅ production on `a0af506`, healthy (deploy run 51394708321)
 
 ### Agent Validation Status
 
@@ -695,25 +731,28 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge this handover PR.
-2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
+1. #548's PR: check CI, mark it ready, do a no-op body edit so the handoff check runs, merge, then watch the deploy.
+   Production check (GET only): pages 200; the phone menu opens.
+2. #549 (contact form screen-reader announcements), test first. Never POST to `/api/contact` on production; for E2E,
+   submit the empty form for client-side validation only.
+3. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
-3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
-4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+4. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
+5. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-5. Next candidates: the other unreached modules listed in #545 (check each), then the in-range updates (`next`
+6. Later: unused-CSS audit (start with the `.form-*` rules in `mobile/forms.css`), and the in-range updates (`next`
    16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #545 (✅ merged as `0e3c227` and deployed: dead header tree removed, 5.9 KB less global CSS).
+Read CLAUDE.md to understand our workflow, then continue from #548 (🔄 draft PR: 45 unreachable modules removed, −8.5k lines, screenshots identical).
 
-**Immediate priority**: merge the handover PR, then open the next issue: remaining unreached modules from #545, or in-range dependency updates (1–2 hours)
-**Context**: no open issues; production on `0e3c227` and healthy; `npm audit` 0 including dev
-**Reference docs**: SESSION_HANDOVER.md (#545 sections), issue #545 (list of further unreached modules)
-**Ready state**: master clean at `0e3c227`; only the handover draft PR open; never POST to /api/contact on production
+**Immediate priority**: merge #548's PR and verify the deploy, then start #549 (contact form announcements) test first (2–3 hours)
+**Context**: production on `a0af506` and healthy; open issues #548 (PR ready to land) and #549
+**Reference docs**: SESSION_HANDOVER.md (#548 section), issues #548 and #549
+**Ready state**: branch chore/issue-548-remove-unreachable-modules clean and pushed; never POST to /api/contact on production
 
-**Expected scope**: handover merged; one follow-up issue opened and started, as Doctor Hubert chooses
+**Expected scope**: #548 merged and deployed; #549 implemented in a draft PR with role/attribute tests and an E2E check
 
 ## 🔍 Security review prompt
 
@@ -772,8 +811,8 @@ The prompt text is in git history (`513a34e`).
 - E2E tests that use the contact form should go through `ContactPage.goto()`, which waits for hydration and the
   layout swap. `#field-name` being visible does not mean the page is hydrated
 - Both home galleries are always in the HTML. Their image URLs, sizes and layout media queries live in
-  `src/utils/gallery-images.ts`; the page preloads (`src/components/server/GalleryImagePreloads.tsx` once PR #438
-  is merged, used by `/` and `/projects`) and both gallery components read from it. The breakpoint there
+  `src/utils/gallery-images.ts`; the page preloads (`src/components/server/GalleryImagePreloads.tsx`, used by `/` and
+  `/projects`) and both gallery components read from it. The breakpoint there
   mirrors `src/components/adaptive/Gallery/index.module.css` (768px)
 - Eager gallery images sit in a `<picture>` with an empty `<source>` for the hidden layout. Do not swap this for
   `loading="lazy"`: Lighthouse's `lcp-lazy-loaded` audit fails on a lazy LCP image

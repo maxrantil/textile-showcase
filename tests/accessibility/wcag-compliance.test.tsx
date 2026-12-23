@@ -4,7 +4,7 @@
 import { render } from '@testing-library/react'
 import { axe, toHaveNoViolations } from 'jest-axe'
 import Gallery from '@/components/desktop/Gallery/Gallery'
-import ContactForm from '@/components/forms/ContactForm'
+import ContactForm from '@/components/adaptive/Forms'
 
 // Extend Jest matchers
 expect.extend(toHaveNoViolations)
@@ -95,10 +95,10 @@ describe('WCAG 2.1 AA Compliance Tests', () => {
 
   describe('ARIA Live Regions (Level A - 4.1.3)', () => {
     test('form errors should be announced with aria-live="assertive"', async () => {
-      const { container, getByText } = render(<ContactForm />)
+      const { container } = render(<ContactForm />)
 
-      // Find error message containers
-      // This test will FAIL until FormMessages components have aria-live
+      // axe only checks the ARIA attributes that are present; it cannot detect a missing
+      // live region, so this does not prove errors are announced (Issue #549)
       const results = await axe(container, {
         rules: {
           'aria-allowed-attr': { enabled: true },
@@ -112,7 +112,7 @@ describe('WCAG 2.1 AA Compliance Tests', () => {
     test('success messages should be announced with aria-live="polite"', async () => {
       const { container } = render(<ContactForm />)
 
-      // This test will FAIL until FormSuccess has aria-live
+      // Same limit as above: the success message is not rendered here (Issue #549)
       const results = await axe(container, {
         rules: {
           'aria-allowed-attr': { enabled: true },
@@ -190,6 +190,11 @@ describe('WCAG 2.1 AA Compliance Tests', () => {
   describe('Form Accessibility (Level A)', () => {
     test('form inputs should have associated labels', async () => {
       const { container } = render(<ContactForm />)
+
+      // Guard against a vacuous scan: the live form must actually render its fields
+      expect(container.querySelector('#field-name')).toBeInTheDocument()
+      expect(container.querySelector('#field-email')).toBeInTheDocument()
+      expect(container.querySelector('#field-message')).toBeInTheDocument()
 
       const results = await axe(container, {
         rules: {
