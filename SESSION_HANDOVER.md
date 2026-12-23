@@ -29,7 +29,8 @@
 - **E2E pitfall**: `getByRole('alert')` also matches Next's `#__next-route-announcer__` (empty, `role="alert"`), so filter
   by text.
 - **`next dev` writes `AGENTS.md`** (Next 16, `node_modules/next/dist/server/lib/generate-agent-files.js`) and restores
-  it while the dev server runs. It was deleted after the run and not committed. Committing it is Doctor Hubert's call.
+  it while the dev server runs. Doctor Hubert chose to ignore it: `/AGENTS.md` is in `.gitignore` (separate commit on
+  #551's branch).
 - **Not checked**: what VoiceOver/NVDA actually read. Keyboard users see the global `*:focus-visible` ring on the heading
   after sending.
 
@@ -766,7 +767,7 @@ The named validation agents are not available in this environment and were not r
 
 1. #549's PR: check CI, mark it ready, do a no-op body edit so the handoff check runs, merge, then watch the deploy.
    Production check (GET only): `/contact` 200. Never POST to `/api/contact` on production.
-2. **Doctor Hubert**: decide whether to commit the `AGENTS.md` that `next dev` writes, or add it to `.gitignore`.
+2. `AGENTS.md` (written by `next dev`) is in `.gitignore` as of #551, per Doctor Hubert.
 3. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
 4. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
