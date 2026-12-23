@@ -1,11 +1,29 @@
-# Session Handoff: critters removed (#537, PR #538); audit triage (#532, #534)
+# Session Handoff: critters removed (#538); domutils exception retired (#541); audit triage
 
 **Date**: 2026-12-23
-**Issues**: #537 opened (fixed by draft PR #538); #534 closed (stale, resolved by #535); #532 open (draft PR #539)
-**PRs**: #538 and #539 opened as drafts; #536 (this handover) still a draft
+**Issues**: #537 (draft PR #538), #540 (draft PR #541, stacked on #538), #532 (draft PR #539); #534 closed
+**PRs**: #538, #539, #541 opened as drafts; #536 (this handover) still a draft
 **Branch**: docs/handoff-528-529-verified (from master `2e04c4e`)
 
 ---
+
+## 🔄 #540: resend 6 and @sanity/cli 8.43; domutils exception removed (draft PR #541, 2026-12-23)
+
+- **Stacked on #538** (contains `fb610ce`). The PR targets master, so it can't be auto-closed like #533. Merge
+  #538 first, then #541 (rebase if GitHub shows a conflict after the squash).
+- `resend` ^4.5.2 → ^6.51.0: no `@react-email/render`/`html-to-text` any more. `@sanity/cli` ^8.28.0 → ^8.43.1, which
+  requires `@sanity/cli-build` ^7.8.0 (no node-html-parser). `npm update @sanity/cli-build` alone does nothing
+  (transitive). domutils and css-select are gone from the tree; `npm audit --omit=dev` reports 0. The exceptions file is
+  `[]`, and the `css-select → css-what` override was removed.
+- **Tests**: `tests/api/contact-resend-sdk.test.ts` runs the real SDK with `fetch` stubbed (URL, bearer, JSON body with
+  `reply_to` and escaped `html`, 500 on API error). It passed on 4.8 before the bump and fails if `replyTo` is
+  dropped. `tests/unit/lockfile-domutils.test.ts` failed before the upgrade and passes after. resend 6 imports
+  postal-mime, which needs `TextEncoder` at load, so `jest.setup.ts` copies Node's TextEncoder/TextDecoder into JSDOM.
+- **Verified**: Jest 1604 passed / 16 skipped; lint 0 errors; `next build` + route budget OK; GET `/`, `/contact`,
+  `/studio`, `/api/health` 200; `npx sanity build` OK. Production lockfile: +12 entries (15 `@aws-sdk/*` via
+  `@sanity/runtime-cli` 17.30); the ~690-entry diff is mostly re-nesting.
+- **After deploy**: the contact form has not been exercised against the live Resend API (never POST in production).
+  The first real message, checked in Resend's dashboard, is the end-to-end check.
 
 ## 🔄 #537: optimizeCss and critters removed (draft PR #538, 2026-12-23)
 
@@ -546,9 +564,10 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1601 passed / 16 skipped on #538; audit gate passes (2 domutils advisories excepted to 2027-01-22)
+**Tests**: ✅ Jest 1604 passed / 16 skipped on #541; audit 0 vulnerabilities on #541 (master still has the
+domutils exception, expiring 2027-01-22)
 **Branch**: ✅ master clean at `2e04c4e`. Open drafts: #536 (this handover), #538 (critters), #539 (sandbox
-lifetime); vps-infra #12
+lifetime), #541 (resend/Sanity CLI, stacked on #538); vps-infra #12
 **CI/CD**: ✅ production on `2e04c4e`, healthy (deploy run 51260997455)
 
 ### Agent Validation Status
@@ -557,23 +576,22 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Doctor Hubert**: review and merge #538 (critters), then confirm the deploy is green and the production HTML is unchanged.
-2. **Retire the domutils exception** before 2027-01-22: bump `@sanity/cli-build` to 7.8 (in range) and resend
-   4.8 → 6.x (major; check `/api/contact` locally, never POST in production). Then remove the entries from
-   `.github/audit-exceptions.json`.
-3. **Doctor Hubert**: review #539 (audit sandbox, needs root and cgroup v1 to run for real); apply vps-infra #12
-   (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys revoked.
+1. **Doctor Hubert**: merge #538, then #541 (before 2027-01-22, when the exception on master expires and blocks
+   deploys). Confirm both deploys are green and the first real contact message arrives.
+2. **Doctor Hubert**: review #539 (audit sandbox; needs root and cgroup v1 to run for real).
+3. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+   revoked.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #537 (✅ optimizeCss/critters shown to be no-ops; draft PR #538 removes them).
+Read CLAUDE.md to understand our workflow, then continue from #540 (✅ resend 6 + @sanity/cli 8.43 remove domutils; draft PR #541 stacked on #538).
 
-**Immediate priority**: once #538 is merged and deployed, retire the domutils audit exception: `@sanity/cli-build` 7.2 → 7.8 and resend 4.8 → 6.x (2-3 hours)
-**Context**: domutils 3.2.2 is now reachable only via resend → html-to-text and @sanity/cli-build → node-html-parser; the exception expires 2027-01-22
-**Reference docs**: SESSION_HANDOVER.md, .github/audit-exceptions.json, src/app/api/contact
-**Ready state**: production healthy on `2e04c4e`; drafts #538 and #539 open; never POST to /api/contact on production
+**Immediate priority**: once #538 and #541 are merged, verify both deploys (security-scan green with an empty exceptions file, `/contact` and `/studio` 200, image cache kept) (1 hour)
+**Context**: production deps audit at 0 vulnerabilities on #541; master's domutils exception expires 2027-01-22
+**Reference docs**: SESSION_HANDOVER.md, PR #541 description
+**Ready state**: production healthy on `2e04c4e`; drafts #538, #539, #541 open; never POST to /api/contact on production
 
-**Expected scope**: both upgrades in one issue + PR, `npm audit --omit=dev` clean, exception entries removed
+**Expected scope**: deploys verified, handover updated; then pick up #539 review feedback if any
 
 ## 🔍 Security review prompt
 
