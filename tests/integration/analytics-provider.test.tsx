@@ -28,6 +28,7 @@ describe('AnalyticsProvider Integration Tests', () => {
 
     originalRequestIdleCallback = window.requestIdleCallback
     Object.defineProperty(window, 'requestIdleCallback', {
+      configurable: true,
       writable: true,
       value: mockRequestIdleCallback,
     })
@@ -40,6 +41,7 @@ describe('AnalyticsProvider Integration Tests', () => {
 
     // Restore requestIdleCallback
     Object.defineProperty(window, 'requestIdleCallback', {
+      configurable: true,
       writable: true,
       value: originalRequestIdleCallback,
     })
@@ -151,6 +153,7 @@ describe('AnalyticsProvider Integration Tests', () => {
 
       // Restore
       Object.defineProperty(window, 'requestIdleCallback', {
+        configurable: true,
         writable: true,
         value: originalRIC,
       })
