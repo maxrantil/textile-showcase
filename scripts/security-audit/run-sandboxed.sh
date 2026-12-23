@@ -3,7 +3,8 @@
 # own net (loopback only), mount, PID and IPC namespaces; every mount read-only; the agent's
 # size-capped tmpfs scratch bound at /tmp as the only writable path; target runs as nobody
 # with all capabilities dropped and no_new_privs; empty allowlisted env; CPU/memory/process/
-# file-size/fd/wall-clock limits. Refuses to run if any writable mount remains.
+# file-size/fd/wall-clock limits, with the deadline held by root and the sandbox killed with its
+# wrapper. Refuses to run if any writable mount remains.
 # Usage: run-sandboxed.sh <scratch-tmpfs> <workdir> <command> [args...]
 set -uo pipefail
 SCRATCH="$1"; WORKDIR="$2"; shift 2
@@ -54,15 +55,33 @@ if [ -n "$sock" ]; then echo "sandbox: refusing to run, host unix socket visible
 bad=$(awk "{o[\$2]=\$4} END {for (k in o) if (o[k] ~ /(^|,)rw(,|\$)/ && k != \"/tmp\" && k !~ /^\\/proc(\\/|\$)/) print k}" /proc/self/mounts)
 if [ -n "$bad" ]; then echo "sandbox: refusing to run, writable mounts remain:" $bad >&2; exit 98; fi
 cd "$workdir"
-exec env -i PATH=/opt/node22/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp TMPDIR=/tmp \
+# timeout becomes pid 1 and stays root, so target code (nobody) cannot ptrace-stop or signal the
+# deadline; when it exits, the kernel kills everything left in the PID namespace.
+exec timeout -k 5 300 \
+  env -i PATH=/opt/node22/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp TMPDIR=/tmp \
   NODE_ENV=test CI=true \
   setpriv --reuid=nobody --regid=nogroup --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all -- \
   prlimit --nproc=256 --fsize=52428800 --cpu=300 --nofile=1024 -- \
-  timeout -k 5 300 "$@"
+  "$@"
 '
 
-unshare --net --mount --pid --ipc --fork bash -c "$INNER" sandbox "$SCRATCH" "$WORKDIR" "$DIR" "$@"
+# Kill whatever is still in the run's cgroup, then remove it: on normal exit and on HUP/INT/TERM.
+cleanup() {
+  trap - EXIT HUP INT TERM
+  echo $$ > /sys/fs/cgroup/memory/cgroup.procs; echo $$ > /sys/fs/cgroup/pids/cgroup.procs
+  for _ in 1 2 3 4 5; do
+    pids=$(cat /sys/fs/cgroup/pids/$CG/cgroup.procs 2>/dev/null)
+    [ -n "$pids" ] || break
+    kill -KILL $pids 2>/dev/null; sleep 0.2
+  done
+  rmdir /sys/fs/cgroup/memory/$CG /sys/fs/cgroup/pids/$CG 2>/dev/null || true
+}
+trap cleanup EXIT
+trap 'exit 143' HUP INT TERM
+
+# --pdeathsig kills unshare if this wrapper dies (even by SIGKILL); --kill-child then kills pid 1,
+# which tears down the whole PID namespace.
+setpriv --pdeathsig KILL -- \
+  unshare --kill-child --net --mount --pid --ipc --fork bash -c "$INNER" sandbox "$SCRATCH" "$WORKDIR" "$DIR" "$@"
 rc=$?
-echo $$ > /sys/fs/cgroup/memory/cgroup.procs; echo $$ > /sys/fs/cgroup/pids/cgroup.procs
-rmdir /sys/fs/cgroup/memory/$CG /sys/fs/cgroup/pids/$CG 2>/dev/null || true
 exit $rc

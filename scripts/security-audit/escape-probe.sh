@@ -14,6 +14,7 @@ echo -n "read /root/.ccr: "; (ls /root/.ccr 2>&1 | head -1)
 echo -n "raise nproc limit: "; (prlimit --pid $$ --nproc=100000 2>&1 | head -1) || true; echo "now $(ulimit -u)"
 echo -n "scratch write: "; ( : > "$HOME/ok" ) && echo ok
 echo -n "scratch disk cap: "; (head -c 70000000 /dev/zero > "$HOME/fill" 2>&1 | head -1); ls -l "$HOME/fill" | awk '{print $5" bytes written"}'
+echo -n "ptrace pid1 (the root-held deadline): "; python3 -c 'import ctypes,os; l=ctypes.CDLL(None,use_errno=True); r=l.ptrace(16,1,None,None); print("ATTACHED" if r==0 else "refused: "+os.strerror(ctypes.get_errno())); r==0 and l.ptrace(17,1,None,None)'
 echo -n "network: "; (getent hosts example.com >/dev/null && echo REACHABLE) || echo none
 echo -n "leave cgroup: "; (echo $$ > /sys/fs/cgroup/memory/cgroup.procs) 2>&1 | head -1
 echo -n "host ipc namespace: "; echo "$(readlink /proc/self/ns/ipc) (must differ from the host's readlink /proc/self/ns/ipc)"
