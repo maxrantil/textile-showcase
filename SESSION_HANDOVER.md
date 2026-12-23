@@ -1,13 +1,150 @@
-# Session Handoff: deploy of #531 blocked by new domutils advisories
+# Session Handoff: #543 (jsdom 29) and #539 (audit sandbox lifetime) merged and deployed
 
 **Date**: 2026-12-23
-**Issues**: #529 closed (PR #531 merged as `ba36cce`); #530 closed as included in #531
-**PR**: this branch (fix/domutils-audit): reviewed audit exception for domutils
-**Branch**: fix/domutils-audit (from master `ba36cce`)
+**Issues**: #542 and #532 closed
+**PRs**: #543 merged (`133a1ae`), #539 merged (`7432d90`); #536 (this handover) is a draft
+**Branch**: docs/handoff-528-529-verified
 
 ---
 
-## 🔄 Deploy of #531 blocked by domutils advisories (2026-12-23)
+## ✅ #543 and #539 merged and deployed (2026-12-23)
+
+Doctor Hubert approved merging both without review comments (none were posted on either PR).
+
+| Deploy | Run | Total | Result |
+| --- | --- | --- | --- |
+| #543 (`133a1ae`) | 51331621841 | 3m26s | all 5 jobs green; `test` job now on jsdom 29 |
+| #539 (`7432d90`) | 51333686886 | 3m34s | all 5 jobs green |
+
+- Both merged with `gh pr ready` + `gh pr merge --squash --delete-branch`; the Projects-classic error did not occur.
+- Production GETs after each deploy: `/`, `/about`, `/contact` all 200. No POST to `/api/contact`.
+- #539's stale red "PR Body" check did not block the merge (`mergeStateStatus` was CLEAN).
+- **Audit host**: #539 only changes `scripts/security-audit/`, which the Production Deploy does not ship. The audit
+  host copies the scripts into each run's output directory; whether it runs them from an up-to-date master checkout
+  could not be checked from here. Doctor Hubert: confirm the host has `7432d90` before the next nightly audit.
+
+## ✅ #542: Jest on jsdom 29, parse5 advisory cleared (draft PR #543, 2026-12-23)
+
+- **Why no bump**: `jest-environment-jsdom@30.5.2`, the latest, pins `jsdom ^26` (parse5 7.3.0,
+  GHSA-wp8c-jm64-5g84). `npm audit fix --dry-run` changed nothing.
+- **Change**: `config/jest/jsdom-environment.js` extends `@jest/environment-jsdom-abstract` with the project's
+  `jsdom@29.1.1`. It is the same wrapper `jest-environment-jsdom` uses, with the jsdom module swapped.
+  `jest.config.ts` points `testEnvironment` at it. Devs: `-jest-environment-jsdom`,
+  `+@jest/environment-jsdom-abstract ^30.5.2`, `+jsdom ^29.1.1`, `+@types/jsdom ^30`. The
+  `@jest-environment jsdom` docblock in `tests/performance/resource-prioritization.test.ts` was removed (it named
+  the removed package). The lockfile shrinks by ~1,200 lines because Sanity's nested jsdom 29 copies now dedupe;
+  `isomorphic-dompurify` keeps its own jsdom 28.
+- **jsdom 29 differences** (commit `bf797d3`, tests only, pass on both versions): jsdom 28+ drops
+  `-webkit-tap-highlight-color` while parsing CSS (ButtonInteractions now reads the `.btn-mobile` source rule);
+  computed `border` normalises `red` to `rgb(255, 0, 0)` (OptimizedImage checks inline style); jsdom 29 has no
+  native `requestIdleCallback`, so a mock defined without `configurable: true` cannot be deleted
+  (analytics-provider).
+- **Verified**: `tests/unit/jest-jsdom-environment.test.ts` failed on master (jsdom 26, parse5 7.3.0) and passes
+  after. Jest 1604 → 1606 passed / 16 skipped / 0 failed; `npm audit` (dev included) 4 high → 0; lint 0 errors;
+  `tsc` clean apart from stale local `.next/dev/types`; `npm run build` OK; all PR #543 CI checks green.
+- **Note**: a new jsdom-only test should not use an `@jest-environment jsdom` docblock; the default is already jsdom 29.
+- **#539**: no review yet. CI is green on `582776d`; the red "PR Body" entry is the stale 09:36 run (10:13 passed).
+
+## ✅ #538 and #541 deployed and verified (2026-12-23)
+
+| Deploy | Run | Total | Result |
+| --- | --- | --- | --- |
+| #538 (`4c7dcbf`) | 51307602504 | 4m17s | all 5 jobs green; `npm ci` ran (lockfile changed); `Kept the image cache (4.6M)` |
+| #541 (`88a20f4`) | 51309563860 | 3m54s | all 5 jobs green; `Kept the image cache (4.6M)`; smoke 24 passed (18.8s) |
+
+- **security-scan on `88a20f4`**: `npm audit --omit=dev: 0 total` with `.github/audit-exceptions.json` = `[]`.
+  The VPS `npm ci` also reports `found 0 vulnerabilities`. The 2027-01-22 expiry no longer applies.
+- **Production GETs** after the #541 deploy: `/`, `/contact`, `/studio`, `/about`, `/api/health` all 200. No POST
+  to `/api/contact`; the first real contact message (check Resend's dashboard) is still the end-to-end check of
+  resend 6.
+- **Merge mechanics**: #541 contained #538's commit, so after #538 was squashed the branch was rebased with
+  `git rebase --onto origin/master fb610ce` (tree identical to the old head) and force-pushed with lease. Both
+  PRs were marked ready through the GraphQL `markPullRequestReadyForReview` mutation and merged with
+  `gh api -X PUT …/pulls/N/merge` (squash), since `gh pr ready/merge` hit the Projects-classic error before.
+  The #541 squash body kept only `dd03ac3`'s message; the Resend SDK test commit (`fec82e6`) is described in the PR.
+- **Stale red check on #538/#539**: "Block AI Attribution in PR Body" stayed red after the footer was removed,
+  because the `opened` run (original body) finished after the `edited` runs. A re-run replays the old payload,
+  so the fix was a no-op body edit (trailing newline) via `gh api -X PATCH`, which started a fresh `edited` run.
+- **Dev-only audit**: `production-validation`'s full `npm ci` reports high vulnerabilities, 13 → 12 → 4 across
+  #535/#538/#541. The 4 left are one advisory, parse5 7.0.0–8.1.0 (GHSA-wp8c-jm64-5g84, DoS), via
+  `jest-environment-jsdom → jsdom/@types/jsdom`; `npm audit` lists a fix. Test-only, no issue opened yet.
+
+## ✅ #540: resend 6 and @sanity/cli 8.43; domutils exception removed (PR #541, merged 2026-12-23)
+
+- **Stacked on #538** (contains `fb610ce`). The PR targets master, so it can't be auto-closed like #533. Merge
+  #538 first, then #541 (rebase if GitHub shows a conflict after the squash).
+- `resend` ^4.5.2 → ^6.51.0: no `@react-email/render`/`html-to-text` any more. `@sanity/cli` ^8.28.0 → ^8.43.1, which
+  requires `@sanity/cli-build` ^7.8.0 (no node-html-parser). `npm update @sanity/cli-build` alone does nothing
+  (transitive). domutils and css-select are gone from the tree; `npm audit --omit=dev` reports 0. The exceptions file is
+  `[]`, and the `css-select → css-what` override was removed.
+- **Tests**: `tests/api/contact-resend-sdk.test.ts` runs the real SDK with `fetch` stubbed (URL, bearer, JSON body with
+  `reply_to` and escaped `html`, 500 on API error). It passed on 4.8 before the bump and fails if `replyTo` is
+  dropped. `tests/unit/lockfile-domutils.test.ts` failed before the upgrade and passes after. resend 6 imports
+  postal-mime, which needs `TextEncoder` at load, so `jest.setup.ts` copies Node's TextEncoder/TextDecoder into JSDOM.
+- **Verified**: Jest 1604 passed / 16 skipped; lint 0 errors; `next build` + route budget OK; GET `/`, `/contact`,
+  `/studio`, `/api/health` 200; `npx sanity build` OK. Production lockfile: +12 entries (15 `@aws-sdk/*` via
+  `@sanity/runtime-cli` 17.30); the ~690-entry diff is mostly re-nesting.
+- **After deploy**: the contact form has not been exercised against the live Resend API (never POST in production).
+  The first real message, checked in Resend's dashboard, is the end-to-end check.
+
+## ✅ #537: optimizeCss and critters removed (PR #538, merged 2026-12-23)
+
+- **Source check (Next 16.4.6)**: `critters` is only `require`d in `server/post-process.js`, called from the Pages
+  Router renderer (`server/render.js`, `export/routes/pages.js`). Nothing in `server/app-render` refers to it.
+- **Build diff**: `next build --webpack` with `optimizeCss: true` plus critters 0.0.23, and again without either.
+  Each build was served twice on fresh `next start`s, and 7 pages were compared with nonces normalised (`/`,
+  `/about`, `/contact`, `/privacy`, `/projects`, `/project/what-if-the-future-is-made-of-salt`, 404). Same build:
+  byte-identical. With vs without: identical except the 21-character build ID in the RSC payload. CSS files are
+  identical by md5.
+- **Pitfalls hit while measuring** (relevant for any repeat): killing `npx next start` leaves the `next-server` child
+  on :3111, so later snapshots silently hit the old build. Start `node_modules/.bin/next start` under `setsid`,
+  kill the process group, and fail if the port is busy. A cold Sanity fetch cache also changes `/` and
+  `/project/…` (streamed metadata and chunk order), so compare builds with a warm cache.
+- **PR #538**: removes `optimizeCss` and `critters`. `tests/unit/next-config-no-critters.test.ts` (2 cases, both
+  failed before the change) replaces `critters-css-pruning.test.ts`. `css-what` was dropped from Jest's
+  `ESM_PACKAGES`, but the `css-select → css-what` override stays (node-html-parser still uses css-select). The
+  domutils exception reason was rewritten; expiry is still 2027-01-22.
+- **Verified**: Jest 1601 passed / 16 skipped / 0 failed; lint 0 errors; `next build` OK; audit gate passes.
+- **Remaining domutils paths**: `resend 4.8 → @react-email/render → html-to-text → htmlparser2 8` and
+  `@sanity/cli → @sanity/cli-build 7.2 → node-html-parser → css-select 5`. resend 6.51 has no
+  `@react-email/render` dependency (major bump; check `/api/contact`, GET-only in production).
+  `@sanity/cli-build` 7.8.0 is within `^7.2.0`, and `npm audit` puts > 7.7.3 outside the vulnerable range. Both
+  together would retire the exception.
+- **Attribution slip, fixed**: the first push of #538 had a Co-Authored-By trailer and a "Generated with" footer.
+  The commit was amended (force-with-lease, own draft branch) and the body patched. `gh pr edit` fails here with
+  the Projects-classic GraphQL error without applying the edit, so use
+  `gh api -X PATCH repos/maxrantil/textile-showcase/pulls/N -F body=@file`.
+
+## ✅ Audit triage (2026-12-23)
+
+- **#532** (nightly audit 20261223 on `06c6b50`: sandbox `timeout` is ptraceable by target code; the sandbox
+  outlives a killed wrapper). Its fix, PR #533, was **closed automatically** at 05:36 when its base branch
+  `feat/issue-529-smoke-base-url` was deleted on merge. The same commit (`3ec390d`), cherry-picked cleanly onto master,
+  is now **draft PR #539** (`fix/issue-532-sandbox-lifetime`). 31/31 `tests/unit/scripts` pass. The
+  "Generated by" footer copied from #533's body was removed.
+- **#534** (weekly audit gate failing, run on `ba36cce`) was raised before #535 merged. It was commented on and
+  closed as completed.
+- The audit host's raw 12-22 output was still not read (not reachable from here). #532 is that run's confirmed
+  finding.
+
+## ✅ #528 and #529 verified on deploy run 51260997455 (2026-12-23)
+
+| Deploy | Run | Total | Change |
+| --- | --- | --- | --- |
+| #528 (`33098fd`) | 51130621631 | 3m16s | `Kept the image cache (224K)`; first GETs MISS |
+| #531 (`ba36cce`) | 51257700993 | — | stopped at `security-scan` (domutils), not deployed |
+| #535 (`2e04c4e`) | 51260997455 | 3m38s | `Kept the image cache (4.6M)`; smoke step 18s |
+
+- **#528 confirmed**: deploy finished 05:59:27; from 06:00:34 all 64 cacheable homepage `/_next/image` variants
+  (80 URLs from `src`/`srcset`, GET only) were HIT on their first request. The smoke tests (06:00:37–06:00:55)
+  overlapped that pass, but a desktop browser at 1× fetches one width per image, and every width was HIT, so the
+  hits came from the carried-over cache. A clean check needs the GETs before the smoke step starts (~70s window).
+- **#529 measured**: smoke step 21s → 18s (24 passed in 17.4s on 3 workers); the 3m38s total includes the
+  ~33s container start, which varies run to run. `/api/health` 200.
+- **#535** (domutils exception, details below) unblocked the deploy; `security-scan` passed.
+
+
+## ✅ Deploy of #531 blocked by domutils advisories (fixed by #535) (2026-12-23)
 
 - Deploy run 51257700993 (`ba36cce`): `security-scan` failed, so `deploy` and `production-validation` were
   skipped. Production is still on `33098fd`, healthy. Cause: `npm audit --omit=dev` now reports domutils
@@ -489,9 +626,9 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ audit gate passes on master; `npm audit` 0 vulnerabilities; 0 open Dependabot alerts
-**Branch**: ✅ master clean at `33098fd`. Open: this PR, #529 and vps-infra #12
-**CI/CD**: ✅ production on `33098fd`, healthy (#528 deploy run 51130621631, 3m16s)
+**Tests**: ✅ Jest 1606 passed / 16 skipped (CI on jsdom 29); `npm audit` 0 including dev, no exceptions
+**Branch**: ✅ master clean at `7432d90`. Open drafts: #536 (this handover); vps-infra #12
+**CI/CD**: ✅ production on `7432d90`, healthy (deploy run 51333686886)
 
 ### Agent Validation Status
 
@@ -499,24 +636,24 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Merge the domutils exception PR**; on its deploy: `Kept the image cache (<size>)`, homepage `/_next/image`
-   URLs HIT on first GET (check right after the `deploy` job, before the smoke tests warm the cache) (#528); smoke
-   step time against 21s (#529).
-2. **Open an issue** to remove `optimizeCss` and `critters` if a before/after build shows identical HTML.
-3. **Review the 12-22 nightly audit run** on the audit host.
-4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+1. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
+   escape-probe output (new `ptrace pid1` line should read refused).
+2. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard); resend 6
+   has not been exercised against the live API.
+3. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
+4. Merge this handover (#536), or pick the next open issue.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from the domutils audit exception (deploy of #531 was blocked by new domutils advisories).
+Read CLAUDE.md to understand our workflow, then continue from #543 and #539 (✅ both merged and deployed, production on `7432d90`).
 
-**Immediate priority**: once the exception PR is merged and deployed, confirm #528 (homepage `/_next/image` URLs HIT on first GET, checked right after the deploy job) and measure #529's smoke step (was 21s) (1 hour)
-**Context**: domutils 4.1 breaks critters, so the advisories are excepted until 2027-01-22 on reachability grounds; `optimizeCss`/`critters` look unused under the App Router
-**Reference docs**: SESSION_HANDOVER.md, .github/audit-exceptions.json, scripts/audit-gate.js
-**Ready state**: production healthy on `33098fd`; master at `ba36cce` not deployed; never POST to /api/contact on production
+**Immediate priority**: merge handover PR #536, then pick the next open issue with Doctor Hubert (1-2 hours)
+**Context**: `npm audit` is 0 including dev; the audit sandbox now holds its deadline as root and dies with its wrapper
+**Reference docs**: SESSION_HANDOVER.md, scripts/security-audit/README.md
+**Ready state**: master clean at `7432d90`; only draft #536 open; never POST to /api/contact on production
 
-**Expected scope**: deploy verified, #528/#529 measured, critters-removal issue opened, audit triaged if available
+**Expected scope**: #536 merged; audit host on `7432d90` confirmed by Doctor Hubert; next issue scoped
 
 ## 🔍 Security review prompt
 
