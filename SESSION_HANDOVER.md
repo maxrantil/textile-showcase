@@ -1,11 +1,33 @@
-# Session Handoff: #538 and #541 merged and verified in production
+# Session Handoff: #542 Jest on jsdom 29 (draft PR #543), dev audit 0
 
 **Date**: 2026-12-23
-**Issues**: #537 and #540 closed (PRs #538, #541 merged); #532 open (draft PR #539)
-**PRs**: #538 merged as `4c7dcbf`, #541 as `88a20f4`; #539 and #536 (this handover) still drafts
-**Branch**: docs/handoff-528-529-verified (rebased onto master `88a20f4`)
+**Issues**: #542 open (draft PR #543); #532 open (draft PR #539, awaiting Doctor Hubert's review)
+**PRs**: #543, #539 and #536 (this handover) are drafts; master at `88a20f4`
+**Branch**: docs/handoff-528-529-verified (on master `88a20f4`)
 
 ---
+
+## ✅ #542: Jest on jsdom 29, parse5 advisory cleared (draft PR #543, 2026-12-23)
+
+- **Why no bump**: `jest-environment-jsdom@30.5.2`, the latest, pins `jsdom ^26` (parse5 7.3.0,
+  GHSA-wp8c-jm64-5g84). `npm audit fix --dry-run` changed nothing.
+- **Change**: `config/jest/jsdom-environment.js` extends `@jest/environment-jsdom-abstract` with the project's
+  `jsdom@29.1.1`. It is the same wrapper `jest-environment-jsdom` uses, with the jsdom module swapped.
+  `jest.config.ts` points `testEnvironment` at it. Devs: `-jest-environment-jsdom`,
+  `+@jest/environment-jsdom-abstract ^30.5.2`, `+jsdom ^29.1.1`, `+@types/jsdom ^30`. The
+  `@jest-environment jsdom` docblock in `tests/performance/resource-prioritization.test.ts` was removed (it named
+  the removed package). The lockfile shrinks by ~1,200 lines because Sanity's nested jsdom 29 copies now dedupe;
+  `isomorphic-dompurify` keeps its own jsdom 28.
+- **jsdom 29 differences** (commit `bf797d3`, tests only, pass on both versions): jsdom 28+ drops
+  `-webkit-tap-highlight-color` while parsing CSS (ButtonInteractions now reads the `.btn-mobile` source rule);
+  computed `border` normalises `red` to `rgb(255, 0, 0)` (OptimizedImage checks inline style); jsdom 29 has no
+  native `requestIdleCallback`, so a mock defined without `configurable: true` cannot be deleted
+  (analytics-provider).
+- **Verified**: `tests/unit/jest-jsdom-environment.test.ts` failed on master (jsdom 26, parse5 7.3.0) and passes
+  after. Jest 1604 → 1606 passed / 16 skipped / 0 failed; `npm audit` (dev included) 4 high → 0; lint 0 errors;
+  `tsc` clean apart from stale local `.next/dev/types`; `npm run build` OK; all PR #543 CI checks green.
+- **Note**: a new jsdom-only test should not use an `@jest-environment jsdom` docblock; the default is already jsdom 29.
+- **#539**: no review yet. CI is green on `582776d`; the red "PR Body" entry is the stale 09:36 run (10:13 passed).
 
 ## ✅ #538 and #541 deployed and verified (2026-12-23)
 
@@ -588,8 +610,8 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ all #541 CI green (Jest 1604 passed / 16 skipped); production audit 0 vulnerabilities, no exceptions
-**Branch**: ✅ master clean at `88a20f4`. Open drafts: #536 (this handover), #539 (sandbox lifetime); vps-infra #12
+**Tests**: ✅ #543 CI green (Jest 1606 passed / 16 skipped); production audit 0, no exceptions; full audit 0 on #543
+**Branch**: ✅ master clean at `88a20f4`. Open drafts: #536 (this handover), #539 (sandbox lifetime), #543 (jsdom 29); vps-infra #12
 **CI/CD**: ✅ production on `88a20f4`, healthy (deploy run 51309563860, smoke 24 passed)
 
 ### Agent Validation Status
@@ -600,21 +622,22 @@ The named validation agents are not available in this environment and were not r
 
 1. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard); resend 6
    has not been exercised against the live API.
-2. **Doctor Hubert**: review #539 (audit sandbox; needs root and cgroup v1 to run for real).
-3. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+2. **Doctor Hubert**: review #539 (audit sandbox; needs root and cgroup v1 to run for real) and #543 (jsdom 29).
+3. Address review feedback on #539 / #543, mark ready, merge, and check the Production Deploy run (its `test` job
+   now runs on jsdom 29).
+4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-4. Optional: bump jsdom / jest-environment-jsdom to clear the dev-only parse5 advisory (GHSA-wp8c-jm64-5g84).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from the #538/#541 deploy verification (✅ both live, production audit 0 with no exceptions).
+Read CLAUDE.md to understand our workflow, then continue from #542 (✅ draft PR #543: Jest on jsdom 29, `npm audit` 0 including dev, CI green).
 
-**Immediate priority**: #532 / draft PR #539 (audit sandbox lifetime): address review feedback once Doctor Hubert has reviewed (1-2 hours)
-**Context**: production on `88a20f4`, image cache kept across both deploys, `/contact` and `/studio` 200
-**Reference docs**: SESSION_HANDOVER.md, PR #539 description, issue #532
-**Ready state**: master clean at `88a20f4`; drafts #536 (handover) and #539 open; never POST to /api/contact on production
+**Immediate priority**: address Doctor Hubert's review on draft PRs #539 (audit sandbox, #532) and #543 (jsdom 29, #542), then merge (1-2 hours)
+**Context**: production on `88a20f4` and healthy; #543 is test-only (no runtime dependency change), #539 touches the audit host scripts
+**Reference docs**: SESSION_HANDOVER.md, PR #539 and #543 descriptions
+**Ready state**: master clean at `88a20f4`; drafts #536 (handover), #539, #543 open; never POST to /api/contact on production
 
-**Expected scope**: #539 ready for merge; optionally clear the dev-only parse5 advisory (jsdom bump) in its own issue
+**Expected scope**: #539 and #543 merged; Production Deploy run after each checked (test job on jsdom 29)
 
 ## 🔍 Security review prompt
 
