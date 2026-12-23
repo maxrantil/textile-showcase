@@ -13,7 +13,8 @@ const createJestConfig = nextJest({
 
 const config: Config = {
   coverageProvider: 'v8',
-  testEnvironment: 'jsdom',
+  // jsdom 29+ through @jest/environment-jsdom-abstract (Issue #542)
+  testEnvironment: '<rootDir>/config/jest/jsdom-environment.js',
   setupFilesAfterEnv: ['<rootDir>/jest.setup.ts'],
   moduleNameMapper: {
     '^@/(.*)$': '<rootDir>/src/$1',
