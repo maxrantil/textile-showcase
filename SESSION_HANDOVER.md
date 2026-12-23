@@ -1,13 +1,30 @@
-# Session Handoff: deploy of #531 blocked by new domutils advisories
+# Session Handoff: #528 and #529 verified in production; domutils exception (#535)
 
 **Date**: 2026-12-23
-**Issues**: #529 closed (PR #531 merged as `ba36cce`); #530 closed as included in #531
-**PR**: this branch (fix/domutils-audit): reviewed audit exception for domutils
-**Branch**: fix/domutils-audit (from master `ba36cce`)
+**Issues**: #529 closed (PR #531, `ba36cce`); #530 closed as included in #531
+**PRs**: #531 and #535 (`2e04c4e`) merged; this handover PR
+**Branch**: docs/handoff-528-529-verified (from master `2e04c4e`)
 
 ---
 
-## 🔄 Deploy of #531 blocked by domutils advisories (2026-12-23)
+## ✅ #528 and #529 verified on deploy run 51260997455 (2026-12-23)
+
+| Deploy | Run | Total | Change |
+| --- | --- | --- | --- |
+| #528 (`33098fd`) | 51130621631 | 3m16s | `Kept the image cache (224K)`; first GETs MISS |
+| #531 (`ba36cce`) | 51257700993 | — | stopped at `security-scan` (domutils), not deployed |
+| #535 (`2e04c4e`) | 51260997455 | 3m38s | `Kept the image cache (4.6M)`; smoke step 18s |
+
+- **#528 confirmed**: deploy finished 05:59:27; from 06:00:34 all 64 cacheable homepage `/_next/image` variants
+  (80 URLs from `src`/`srcset`, GET only) were HIT on their first request. The smoke tests (06:00:37–06:00:55)
+  overlapped that pass, but a desktop browser at 1× fetches one width per image, and every width was HIT, so the
+  hits came from the carried-over cache. A clean check needs the GETs before the smoke step starts (~70s window).
+- **#529 measured**: smoke step 21s → 18s (24 passed in 17.4s on 3 workers); the 3m38s total includes the
+  ~33s container start, which varies run to run. `/api/health` 200.
+- **#535** (domutils exception, details below) unblocked the deploy; `security-scan` passed.
+
+
+## ✅ Deploy of #531 blocked by domutils advisories (fixed by #535) (2026-12-23)
 
 - Deploy run 51257700993 (`ba36cce`): `security-scan` failed, so `deploy` and `production-validation` were
   skipped. Production is still on `33098fd`, healthy. Cause: `npm audit --omit=dev` now reports domutils
@@ -499,24 +516,22 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Merge the domutils exception PR**; on its deploy: `Kept the image cache (<size>)`, homepage `/_next/image`
-   URLs HIT on first GET (check right after the `deploy` job, before the smoke tests warm the cache) (#528); smoke
-   step time against 21s (#529).
-2. **Open an issue** to remove `optimizeCss` and `critters` if a before/after build shows identical HTML.
-3. **Review the 12-22 nightly audit run** on the audit host.
-4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+1. **Open an issue** to remove `optimizeCss` and `critters` if a before/after build shows identical HTML (would
+   drop most of the domutils path before the exception expires on 2027-01-22).
+2. **Review the 12-22 nightly audit run** on the audit host.
+3. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from the domutils audit exception (deploy of #531 was blocked by new domutils advisories).
+Read CLAUDE.md to understand our workflow, then continue from the deploy speed-ups (✅ #528 image cache and #529 smoke base URL verified in production on `2e04c4e`).
 
-**Immediate priority**: once the exception PR is merged and deployed, confirm #528 (homepage `/_next/image` URLs HIT on first GET, checked right after the deploy job) and measure #529's smoke step (was 21s) (1 hour)
-**Context**: domutils 4.1 breaks critters, so the advisories are excepted until 2027-01-22 on reachability grounds; `optimizeCss`/`critters` look unused under the App Router
-**Reference docs**: SESSION_HANDOVER.md, .github/audit-exceptions.json, scripts/audit-gate.js
-**Ready state**: production healthy on `33098fd`; master at `ba36cce` not deployed; never POST to /api/contact on production
+**Immediate priority**: check whether `optimizeCss`/`critters` do anything under the App Router (before/after build, diff the HTML) and, if not, open an issue and remove them (1-2 hours)
+**Context**: domutils advisories are excepted until 2027-01-22 because domutils 4.1 breaks critters; removing critters would make most of that exception unnecessary
+**Reference docs**: SESSION_HANDOVER.md, .github/audit-exceptions.json, next.config.ts
+**Ready state**: production healthy on `2e04c4e`; 12-22 audit output still unreviewed (audit host); never POST to /api/contact on production
 
-**Expected scope**: deploy verified, #528/#529 measured, critters-removal issue opened, audit triaged if available
+**Expected scope**: critters decision made (issue + PR or documented reason to keep), audit triaged if available
 
 ## 🔍 Security review prompt
 
