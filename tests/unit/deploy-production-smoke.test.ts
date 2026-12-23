@@ -1,5 +1,5 @@
 // ABOUTME: Checks that the production smoke tests wait for conditions, not fixed sleeps
-// ABOUTME: and run in parallel against production with GET requests only (Issue #524)
+// ABOUTME: and run in parallel against production with GET requests only (Issue #524, #529)
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -47,5 +47,28 @@ describe('production smoke tests (Issue #524)', () => {
   it('still runs in Chrome and Firefox', () => {
     expect(smokeCommand).toContain('--project="Desktop Chrome"')
     expect(smokeCommand).toContain('--project="Desktop Firefox"')
+  })
+})
+
+// The smoke step, from its name to the next step
+const smokeStep = (() => {
+  const lines = workflowText.split('\n')
+  const start = lines.findIndex((l) => /- name: Run production smoke tests/.test(l))
+  const rest = lines.slice(start + 1)
+  const end = rest.findIndex((l) => /^\s*- (name|uses):/.test(l))
+  return start < 0 ? '' : lines.slice(start, start + 1 + (end < 0 ? rest.length : end)).join('\n')
+})()
+
+describe('production smoke step base URL (Issue #529)', () => {
+  const specUrl = specText.match(/const PRODUCTION_URL = '([^']+)'/)?.[1]
+
+  it('sets E2E_BASE_URL so Playwright starts no dev server', () => {
+    expect(smokeStep).toMatch(/^\s+E2E_BASE_URL:/m)
+  })
+
+  it('points E2E_BASE_URL at the URL the spec tests', () => {
+    expect(specUrl).toBe('https://idaromme.dk')
+    const envUrl = smokeStep.match(/^\s+E2E_BASE_URL:\s*['"]?([^'"\s]+)/m)?.[1]
+    expect(envUrl).toBe(specUrl)
   })
 })

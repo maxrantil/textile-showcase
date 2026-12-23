@@ -1,9 +1,43 @@
-# Session Handoff: keep the image cache across releases (#525)
+# Session Handoff: #529 smoke step base URL; #528 check pending its deploy
 
 **Date**: 2026-12-22
-**Issue**: #525 (also #523 via PR #526, #524 via PR #527)
-**PR**: #528; #526 merged (`98f2588`), #527 merged (`5fad83a`)
-**Branch**: perf/issue-525-keep-image-cache (from master `1409fe6`)
+**Issues**: #529 (`E2E_BASE_URL` in the smoke step), fixed by PR #531
+**PRs**: #531 (this branch; contains #530's handover commit, so merge #530 first or with it)
+**Branch**: feat/issue-529-smoke-base-url (from master `33098fd`)
+
+---
+
+## 🔄 #529: production smoke step sets E2E_BASE_URL (2026-12-22)
+
+- `production-deploy.yml`: the smoke step's `env` sets `E2E_BASE_URL: https://idaromme.dk`, so
+  `playwright.config.ts` starts no `npm run dev` webServer (the spec only uses absolute production URLs).
+- Test `tests/unit/deploy-production-smoke.test.ts`: 2 new cases (the variable is set; it equals the spec's
+  `PRODUCTION_URL`), both failed before the change; all 59 `deploy-*` tests pass.
+- Local run against production with the step's env (GET only): 24 passed in 15.6s, 16.6s wall, nothing on :3000.
+- PR #531: all checks green except the handoff check, which this entry satisfies (Safari smoke was still pending).
+- **Not merged**: merging #530 was refused by the session's auto-mode permission check, so neither PR is merged
+  and no deploy has run since #528. Doctor Hubert: merge #530, then #531 (or #531 alone; it carries #530's
+  commit).
+- **#528 still unproven**. Just before the attempted merge, all 64 cacheable homepage `/_next/image` variants
+  (80 URLs from `src`/`srcset`, GET only) were HIT in the running release. So on the next deploy they should
+  be HIT on the first GET; the log should show `Kept the image cache` well above 224K.
+
+---
+
+## ✅ Deploy verification (2026-12-22)
+
+| Deploy | Run | Total | Change |
+| --- | --- | --- | --- |
+| before (`1409fe6`) | 50805849816 | 4m42s | smoke 87s, artifact upload 13s |
+| #526 | 51125308495 | 4m19s | artifact 6.3 MiB; upload 3s, download 1s, rsync 3s |
+| #527 | 51127979984 | 3m42s | smoke 21s (24 passed in 20.6s, 3 workers) |
+| #528 | 51130621631 | 3m16s | log: `🖼️ Kept the image cache (224K)` |
+
+- `/api/health` 200 after each deploy.
+- **#528 is not proven yet.** On the first requests after its deploy, all 5 homepage `/_next/image` URLs returned
+  `x-nextjs-cache: MISS`, then HIT on the second request. That fits: the release before had been up only ~10 min,
+  and that deploy still wiped the cache, so 224K was all there was to keep. The real test is the **first deploy
+  after #528**: the same 5 URLs (from the homepage HTML, GET only) should be HIT on their first request.
 
 ---
 
@@ -432,8 +466,8 @@
 ## 🎯 Current Project State
 
 **Tests**: ✅ audit gate passes on master; `npm audit` 0 vulnerabilities; 0 open Dependabot alerts
-**Branch**: ✅ master clean at `439c59e`. Open: this PR and vps-infra #12
-**CI/CD**: ✅ production on `439c59e`, healthy (#521 deploy run 50759885816); nginx headers from vps-infra `2f58a96`
+**Branch**: ✅ master clean at `33098fd`. Open: this PR, #529 and vps-infra #12
+**CI/CD**: ✅ production on `33098fd`, healthy (#528 deploy run 51130621631, 3m16s)
 
 ### Agent Validation Status
 
@@ -441,24 +475,24 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **#526 verified** (6.3 MiB artifact). Verify the #527 deploy: smoke step time (was 87–90s), health 200.
+1. **Merge #530 and #531** (Doctor Hubert, or with permission), then on the first deploy: log line
+   `Kept the image cache (<size>)`, and the homepage `/_next/image` URLs HIT on their first GET (#528); smoke
+   step time against 21s (#529).
 2. **Review the 12-22 nightly audit run** on the audit host: escape probe should report a separate IPC namespace and
    `host unix socket: none visible`; triage any refused runs (exit 96) or findings.
-3. **#525**: carry `.next/cache/images` across releases in `scripts/deploy/vps-release.sh`.
-4. Set `E2E_BASE_URL` in the smoke step so CI does not start a dev server (measure first).
-5. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+3. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #524 smoke-test waits (PR #527 draft; 24 tests in 14.5s locally, was 1.2m).
+Read CLAUDE.md to understand our workflow, then continue from #529 (PR #531 open, green apart from the handoff check this entry fixes).
 
-**Immediate priority**: once #526 and #527 merge, verify the deploys (artifact size, smoke step time, health), then #525 image cache (1–2 hours)
-**Context**: deploys take ~4m40s; #526 trims the artifact, #527 should cut ~60s from validation
-**Reference docs**: SESSION_HANDOVER.md, .github/workflows/production-deploy.yml, scripts/deploy/vps-release.sh
-**Ready state**: production healthy on `1409fe6`; 12-22 audit run still unreviewed (audit host); never POST to /api/contact on production
+**Immediate priority**: merge #530 + #531, then on that deploy confirm #528 (homepage `/_next/image` URLs HIT on first GET, `Kept the image cache` size) and measure the smoke step (was 21s) (1 hour)
+**Context**: no deploy since #528; all 64 cacheable homepage image variants were HIT in the running release just before, so a first-GET MISS after the deploy would mean the carry-over failed
+**Reference docs**: SESSION_HANDOVER.md, scripts/deploy/vps-release.sh, .github/workflows/production-deploy.yml
+**Ready state**: production healthy on `33098fd`; 12-22 audit output still unreviewed (audit host); never POST to /api/contact on production
 
-**Expected scope**: #526/#527 verified in production, #525 implemented, audit triaged if its output is available
+**Expected scope**: #528 confirmed, #529 measured and closed, audit triaged if its output is available
 
 ## 🔍 Security review prompt
 
