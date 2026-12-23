@@ -48,7 +48,7 @@
                    • test-automation-qa
                    • code-quality-analyzer
                    • documentation-knowledge-manager
-                → 👨‍💻 Tech Review → ✅ Doctor Hubert Approval
+                → 💻 Tech Review → ✅ Doctor Hubert Approval
    ↓
 ⚡ GitHub Issue Creation → Branch Creation → Implementation →
    🤖 **During Implementation:**

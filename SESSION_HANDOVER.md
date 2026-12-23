@@ -1,9 +1,36 @@
-# Session Handoff: #429 closed after local Lighthouse investigation; #543, #539, #536 merged
+# Session Handoff: #545 dead header tree removed (draft PR #546)
 
 **Date**: 2026-12-23
-**Issues**: #429, #542 and #532 closed; no open issues
-**PRs**: #543 (`133a1ae`), #539 (`7432d90`), #536 (`b8519e4`) merged; this handover is a draft
-**Branch**: docs/handoff-429-closed
+**Issue**: #545 open (closes with #546)
+**PR**: #546 draft (`79c0f3b` removal, `8ac733d` CLAUDE.md fix, plus this handover)
+**Branch**: chore/issue-545-remove-dead-header-code
+
+---
+
+## 🔄 #545: unused adaptive header tree and unreachable modules removed (draft PR #546, 2026-12-23)
+
+- **Removed**: `components/adaptive/Header` (imported by nothing), which was the only user of
+  `components/desktop/Header`, `components/mobile/Header`, `hooks/desktop/useHeaderScrollEffects.ts`,
+  `UmamiEvents.mobileMenu{Open,Close,Toggle}` and `styles/{desktop,mobile}/header.css`. Also `ui/ImageNoStyle.tsx`,
+  `hooks/useHorizontalScroll.ts`, `hooks/gallery/useGalleryNavigation.ts` (+ its test), `.mobile-gallery-year`, the
+  README line about the mobile header tests, and the `./Header` barrel re-exports.
+- **The header CSS was live**: both `header.css` files were `@import`ed into `globals.css`. None of their selectors match
+  the live header (`.header__*`, `.mobile-menu`, `.mobile-menu__nav`) or the project page's `.desktop-nav-*` buttons.
+- **Verified**: `tests/unit/dead-code-removed.test.ts` failed 15/15 on master, then passed 15/15. Jest 1514 passed /
+  16 skipped / 0 failed (−107 deleted tests, +15). Lint 0 errors; `tsc` clean; `npm run build` OK. Before/after
+  builds (`--webpack`, Umami off) on :3112/:3111: CSS on `/` 62,136 → 56,285 bytes. All 13 screenshots were
+  pixel-identical: 6 pages at 1280 and 390, plus the open phone menu.
+- **CLAUDE.md**: the 👨‍💻 emoji's zero-width joiner made Hermes block the file as possible prompt injection, so it was
+  never loaded. It is now 💻 (separate commit).
+- **pre-commit is not installed in this clone**, and `pre-commit`/`uv` are not on PATH. It was run from a scratch venv
+  (`python3 -m venv … && pip install pre-commit`): all hooks pass except `rumdl-check`, with the same 70 (CLAUDE.md) and
+  11 (README.md) issues as master. Installing the hook as-is would block any commit touching those files.
+- **Pitfalls**: build master and branch **one at a time**. A webpack build in parallel with other work was OOM-killed
+  (exit 137; 6 GB RAM, no swap). Run `npm run build` in both trees, not bare `next build`, which uses Turbopack and fails
+  on the webpack config.
+- **Follow-up candidates**: an import-graph walk from the app entry points lists about 50 more unreached modules (in #545).
+  Some are likely false positives (`styles/critical/*.css` read through `fs`, Sanity config), so each needs checking.
+- **README** still says "421 mobile component tests"; that count was already stale and is now lower.
 
 ---
 
@@ -645,9 +672,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1606 passed / 16 skipped (CI on jsdom 29); `npm audit` 0 including dev, no exceptions
-**Branch**: ✅ master clean at `b8519e4`. Open: this handover's draft PR; vps-infra #12
-**CI/CD**: ✅ production on `b8519e4`, healthy (deploy run 51338176873)
+**Tests**: ✅ Jest 1514 passed / 16 skipped on the #546 branch (1606 on master); `npm audit` 0 including dev
+**Branch**: 🔄 chore/issue-545-remove-dead-header-code pushed, draft PR #546; master at `d52406f`. Also open: vps-infra #12
+**CI/CD**: ✅ production on `b8519e4`, healthy (deploy run 51338176873); #546 CI pending
 
 ### Agent Validation Status
 
@@ -655,23 +682,26 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
+1. Check #546's CI, mark it ready, merge, and watch the Production Deploy. Then GET `/`, `/about`, `/contact` and open
+   the phone menu on production.
+2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
-2. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
-3. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
+4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-4. Merge this handover PR. No open issues remain; next work comes from Doctor Hubert or the next nightly audit.
+5. Next candidates: the other unreached modules listed in #545 (check each), then the in-range updates (`next`
+   16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #429 (✅ closed: CI LCP explained as the 1.6 Mbps simulation; real LCP < 0.7s).
+Read CLAUDE.md to understand our workflow, then continue from #545 (🔄 draft PR #546: dead header tree removed, 5.9 KB less global CSS, screenshots identical).
 
-**Immediate priority**: merge the handover PR, then triage the next nightly audit run or new work from Doctor Hubert (1 hour)
-**Context**: no open issues; production on `b8519e4` and healthy; `npm audit` 0 including dev
-**Reference docs**: SESSION_HANDOVER.md, issue #429 closing comment
-**Ready state**: master clean at `b8519e4`; only the handover draft PR open; never POST to /api/contact on production
+**Immediate priority**: get #546 green, merge it, and verify the deploy (1 hour)
+**Context**: no other open issues; production on `b8519e4` and healthy; `npm audit` 0 including dev
+**Reference docs**: SESSION_HANDOVER.md (#545 section), issue #545 (list of further unreached modules)
+**Ready state**: branch chore/issue-545-remove-dead-header-code clean and pushed; never POST to /api/contact on production
 
-**Expected scope**: handover merged; audit host on `7432d90` confirmed by Doctor Hubert; next issue opened if any
+**Expected scope**: #546 merged and deployed, #545 closed; next dead-code or dependency issue opened if Doctor Hubert agrees
 
 ## 🔍 Security review prompt
 
@@ -720,8 +750,7 @@ The prompt text is in git history (`513a34e`).
 - `src/styles/mobile/navigation.css` duplicates rules from `mobile/project.css` and loads after it
 - A caption whose title ends in a question mark reads "...SALT?, 2022"
 - On the phone project page the "Next" button ends 32px from the right edge, not at the gutter
-- `src/styles/mobile/gallery.css` still has an unused `.mobile-gallery-year` rule; the year now sits inside the title heading
-- The live header is `src/components/Header`; `components/desktop/Header` and `components/mobile/Header` are not rendered
+- The live header is `src/components/Header` (the old desktop/mobile/adaptive header trees were removed in #545)
 - Layout (desktop or phone) is chosen after hydration, so E2E tests should target `.mobile-*` / `.desktop-*`
   containers by viewport rather than `:visible`
 - The contact form's state lives in `src/components/adaptive/Forms/index.tsx`; the desktop and mobile forms are views
@@ -745,14 +774,11 @@ The prompt text is in git history (`513a34e`).
   Block the analytics host in the browser when checking a local build (Playwright `page.route`)
 - Measuring locally with the CI Lighthouse settings: build, `npx next start -p 3100`, then `lhci collect` (0.12.x) with a
   config that reuses `lighthouserc.js` without `startServerCommand`, and `CHROME_PATH` set to Playwright's Chromium
-- `src/components/ui/ImageNoStyle.tsx` is not used by any component
 - Running E2E locally: start `npx next dev --webpack -p 3000` first; the Playwright config reuses it
 - Desktop gallery scroll positions are defined twice and must stay in step: the snap rules in
   `src/styles/desktop/gallery.css` and `src/components/desktop/Gallery/scrollTargets.ts`
 - The gallery margin (24px) repeats the header's desktop side padding (`1.5rem` in `src/components/Header/Header.css`)
 - Both galleries are always in the page and share the `galleryFocusIndex` session key; only the visible one can take focus
-- `src/hooks/useHorizontalScroll.ts` and `src/hooks/gallery/useGalleryNavigation.ts` still centre every item, but no
-  component uses them
 
 ## 📚 Key Reference Documents
 

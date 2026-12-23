@@ -195,7 +195,6 @@ src/
 #### Test Coverage by Component Type
 
 - **Gallery Components**: MobileGallery, MobileGalleryItem - Complete swipe gesture and image loading tests
-- **Header Components**: HamburgerButton, MobileHeader, MobileLogo, MobileMenu, MobileNavLink - Navigation and routing tests
 - **Form Components**: MobileContactForm, MobileFormField - Validation, API integration, and virtual keyboard handling
 - **Project Components**: ImageBlock, MobileImageStack, MobileProjectDetails, MobileProjectNavigation, MobileProjectView - Complete project view workflow tests
 - **UI Components**: MobileButton, MobileLoadingSpinner, ScrollToTopButton - Accessibility and interaction tests
