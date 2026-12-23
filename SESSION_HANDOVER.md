@@ -1,11 +1,27 @@
-# Session Handoff: #542 Jest on jsdom 29 (draft PR #543), dev audit 0
+# Session Handoff: #543 (jsdom 29) and #539 (audit sandbox lifetime) merged and deployed
 
 **Date**: 2026-12-23
-**Issues**: #542 open (draft PR #543); #532 open (draft PR #539, awaiting Doctor Hubert's review)
-**PRs**: #543, #539 and #536 (this handover) are drafts; master at `88a20f4`
-**Branch**: docs/handoff-528-529-verified (on master `88a20f4`)
+**Issues**: #542 and #532 closed
+**PRs**: #543 merged (`133a1ae`), #539 merged (`7432d90`); #536 (this handover) is a draft
+**Branch**: docs/handoff-528-529-verified
 
 ---
+
+## ✅ #543 and #539 merged and deployed (2026-12-23)
+
+Doctor Hubert approved merging both without review comments (none were posted on either PR).
+
+| Deploy | Run | Total | Result |
+| --- | --- | --- | --- |
+| #543 (`133a1ae`) | 51331621841 | 3m26s | all 5 jobs green; `test` job now on jsdom 29 |
+| #539 (`7432d90`) | 51333686886 | 3m34s | all 5 jobs green |
+
+- Both merged with `gh pr ready` + `gh pr merge --squash --delete-branch`; the Projects-classic error did not occur.
+- Production GETs after each deploy: `/`, `/about`, `/contact` all 200. No POST to `/api/contact`.
+- #539's stale red "PR Body" check did not block the merge (`mergeStateStatus` was CLEAN).
+- **Audit host**: #539 only changes `scripts/security-audit/`, which the Production Deploy does not ship. The audit
+  host copies the scripts into each run's output directory; whether it runs them from an up-to-date master checkout
+  could not be checked from here. Doctor Hubert: confirm the host has `7432d90` before the next nightly audit.
 
 ## ✅ #542: Jest on jsdom 29, parse5 advisory cleared (draft PR #543, 2026-12-23)
 
@@ -610,9 +626,9 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ #543 CI green (Jest 1606 passed / 16 skipped); production audit 0, no exceptions; full audit 0 on #543
-**Branch**: ✅ master clean at `88a20f4`. Open drafts: #536 (this handover), #539 (sandbox lifetime), #543 (jsdom 29); vps-infra #12
-**CI/CD**: ✅ production on `88a20f4`, healthy (deploy run 51309563860, smoke 24 passed)
+**Tests**: ✅ Jest 1606 passed / 16 skipped (CI on jsdom 29); `npm audit` 0 including dev, no exceptions
+**Branch**: ✅ master clean at `7432d90`. Open drafts: #536 (this handover); vps-infra #12
+**CI/CD**: ✅ production on `7432d90`, healthy (deploy run 51333686886)
 
 ### Agent Validation Status
 
@@ -620,24 +636,24 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard); resend 6
+1. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
+   escape-probe output (new `ptrace pid1` line should read refused).
+2. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard); resend 6
    has not been exercised against the live API.
-2. **Doctor Hubert**: review #539 (audit sandbox; needs root and cgroup v1 to run for real) and #543 (jsdom 29).
-3. Address review feedback on #539 / #543, mark ready, merge, and check the Production Deploy run (its `test` job
-   now runs on jsdom 29).
-4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+3. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
+4. Merge this handover (#536), or pick the next open issue.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #542 (✅ draft PR #543: Jest on jsdom 29, `npm audit` 0 including dev, CI green).
+Read CLAUDE.md to understand our workflow, then continue from #543 and #539 (✅ both merged and deployed, production on `7432d90`).
 
-**Immediate priority**: address Doctor Hubert's review on draft PRs #539 (audit sandbox, #532) and #543 (jsdom 29, #542), then merge (1-2 hours)
-**Context**: production on `88a20f4` and healthy; #543 is test-only (no runtime dependency change), #539 touches the audit host scripts
-**Reference docs**: SESSION_HANDOVER.md, PR #539 and #543 descriptions
-**Ready state**: master clean at `88a20f4`; drafts #536 (handover), #539, #543 open; never POST to /api/contact on production
+**Immediate priority**: merge handover PR #536, then pick the next open issue with Doctor Hubert (1-2 hours)
+**Context**: `npm audit` is 0 including dev; the audit sandbox now holds its deadline as root and dies with its wrapper
+**Reference docs**: SESSION_HANDOVER.md, scripts/security-audit/README.md
+**Ready state**: master clean at `7432d90`; only draft #536 open; never POST to /api/contact on production
 
-**Expected scope**: #539 and #543 merged; Production Deploy run after each checked (test job on jsdom 29)
+**Expected scope**: #536 merged; audit host on `7432d90` confirmed by Doctor Hubert; next issue scoped
 
 ## 🔍 Security review prompt
 
