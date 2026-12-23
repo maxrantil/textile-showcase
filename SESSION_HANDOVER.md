@@ -1,11 +1,35 @@
-# Session Handoff: #529 smoke step base URL; #528 check pending its deploy
+# Session Handoff: deploy of #531 blocked by new domutils advisories
 
-**Date**: 2026-12-22
-**Issues**: #529 (`E2E_BASE_URL` in the smoke step), fixed by PR #531
-**PRs**: #531 (this branch; contains #530's handover commit, so merge #530 first or with it)
-**Branch**: feat/issue-529-smoke-base-url (from master `33098fd`)
+**Date**: 2026-12-23
+**Issues**: #529 closed (PR #531 merged as `ba36cce`); #530 closed as included in #531
+**PR**: this branch (fix/domutils-audit): reviewed audit exception for domutils
+**Branch**: fix/domutils-audit (from master `ba36cce`)
 
 ---
+
+## 🔄 Deploy of #531 blocked by domutils advisories (2026-12-23)
+
+- Deploy run 51257700993 (`ba36cce`): `security-scan` failed, so `deploy` and `production-validation` were
+  skipped. Production is still on `33098fd`, healthy. Cause: `npm audit --omit=dev` now reports domutils
+  <=4.0.2 (GHSA-42h4-gpjh-8xhf, GHSA-67qx-9g9r-35qr high; 4 more domutils advisories in the same entry), published
+  after the #528 deploy. Nothing in #531 changed dependencies.
+- **Override tried and dropped**: the fix exists only in domutils 4.1.x (ESM-only). Overriding it under critters'
+  css-select 5 and htmlparser2 8 cleared the audit, but critters then throws `adapter.isTag is not a function`
+  in plain Node 24 (and Jest cannot load it). No 3.x fix exists.
+- **Reachability** (why an exception, not a fix): domutils 3.2.2 is reached via critters (Next's `optimizeCss`),
+  `resend → @react-email/render → html-to-text`, and `@sanity/cli-build → node-html-parser`. Next calls critters
+  only from the Pages Router renderer (`next/dist/server/render.js`); every page is App Router and `src/pages` holds
+  only the `health.js` API route; production `/`, `/contact`, `/about` show no critters output. resend loads
+  `@react-email/render` only for a `react` payload; `/api/contact` sends a prebuilt escaped `html` string. The
+  Sanity CLI build never runs on the server.
+- `.github/audit-exceptions.json`: both blocking advisories, expiry **2027-01-22**. Gate passes locally; 8/8
+  audit-gate tests pass.
+- Follow-up worth an issue: `optimizeCss: true` appears to do nothing in the App Router, so removing it and the
+  `critters` dependency (plus `tests/unit/critters-css-pruning.test.ts` and the css-what Jest exception) would
+  drop most of this path. Needs a before/after build to confirm the HTML is unchanged.
+- **#528 and #529 still unmeasured**: they need the deploy this PR unblocks. Right before it, all 64 cacheable
+  homepage `/_next/image` variants were HIT on the running release.
+
 
 ## 🔄 #529: production smoke step sets E2E_BASE_URL (2026-12-22)
 
@@ -475,24 +499,24 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Merge #530 and #531** (Doctor Hubert, or with permission), then on the first deploy: log line
-   `Kept the image cache (<size>)`, and the homepage `/_next/image` URLs HIT on their first GET (#528); smoke
+1. **Merge the domutils exception PR**; on its deploy: `Kept the image cache (<size>)`, homepage `/_next/image`
+   URLs HIT on first GET (check right after the `deploy` job, before the smoke tests warm the cache) (#528); smoke
    step time against 21s (#529).
-2. **Review the 12-22 nightly audit run** on the audit host: escape probe should report a separate IPC namespace and
-   `host unix socket: none visible`; triage any refused runs (exit 96) or findings.
-3. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+2. **Open an issue** to remove `optimizeCss` and `critters` if a before/after build shows identical HTML.
+3. **Review the 12-22 nightly audit run** on the audit host.
+4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #529 (PR #531 open, green apart from the handoff check this entry fixes).
+Read CLAUDE.md to understand our workflow, then continue from the domutils audit exception (deploy of #531 was blocked by new domutils advisories).
 
-**Immediate priority**: merge #530 + #531, then on that deploy confirm #528 (homepage `/_next/image` URLs HIT on first GET, `Kept the image cache` size) and measure the smoke step (was 21s) (1 hour)
-**Context**: no deploy since #528; all 64 cacheable homepage image variants were HIT in the running release just before, so a first-GET MISS after the deploy would mean the carry-over failed
-**Reference docs**: SESSION_HANDOVER.md, scripts/deploy/vps-release.sh, .github/workflows/production-deploy.yml
-**Ready state**: production healthy on `33098fd`; 12-22 audit output still unreviewed (audit host); never POST to /api/contact on production
+**Immediate priority**: once the exception PR is merged and deployed, confirm #528 (homepage `/_next/image` URLs HIT on first GET, checked right after the deploy job) and measure #529's smoke step (was 21s) (1 hour)
+**Context**: domutils 4.1 breaks critters, so the advisories are excepted until 2027-01-22 on reachability grounds; `optimizeCss`/`critters` look unused under the App Router
+**Reference docs**: SESSION_HANDOVER.md, .github/audit-exceptions.json, scripts/audit-gate.js
+**Ready state**: production healthy on `33098fd`; master at `ba36cce` not deployed; never POST to /api/contact on production
 
-**Expected scope**: #528 confirmed, #529 measured and closed, audit triaged if its output is available
+**Expected scope**: deploy verified, #528/#529 measured, critters-removal issue opened, audit triaged if available
 
 ## 🔍 Security review prompt
 
