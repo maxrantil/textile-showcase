@@ -179,7 +179,8 @@ describe('OptimizedImage Component - Phase 0 TDD Baseline', () => {
         />
       )
       const wrapper = container.firstChild as HTMLElement
-      expect(wrapper).toHaveStyle(customStyle)
+      expect(wrapper.style.marginTop).toBe(customStyle.marginTop)
+      expect(wrapper.style.border).toBe(customStyle.border)
     })
   })
 

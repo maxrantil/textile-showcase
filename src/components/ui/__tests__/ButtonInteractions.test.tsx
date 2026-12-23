@@ -1,4 +1,6 @@
 import React from 'react'
+import { readFileSync } from 'fs'
+import { join } from 'path'
 import { render, screen, fireEvent } from '@testing-library/react'
 import '@testing-library/jest-dom'
 import {
@@ -278,10 +280,13 @@ describe('Button Interactions Enhancement (TDD - GREEN Phase)', () => {
       // Existing mobile optimizations should remain:
       expect(styles.minHeight).toBe('48px') // Touch target minimum
 
-      // Type assertion needed for webkit-specific property not in standard CSSStyleDeclaration
-      expect(
-        (styles as unknown as Record<string, string>).webkitTapHighlightColor
-      ).toBe('transparent')
+      // jsdom 28+ drops -webkit-tap-highlight-color while parsing CSS, so check the source rule
+      const buttonsCss = readFileSync(
+        join(__dirname, '../../../styles/mobile/buttons.css'),
+        'utf-8'
+      )
+      const baseRule = buttonsCss.match(/\.btn-mobile\s*\{([^}]*)\}/)?.[1]
+      expect(baseRule).toMatch(/-webkit-tap-highlight-color:\s*transparent;/)
 
       // Some CSS properties may not be fully computed in JSDOM
       // Instead verify the CSS class is applied which includes these properties

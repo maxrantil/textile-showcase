@@ -1,10 +1,6 @@
 // ABOUTME: Performance tests for resource prioritization and hints implementation
 // Tests resource hints, priority hints, and critical resource loading optimizations
 
-/**
- * @jest-environment jsdom
- */
-
 describe('Resource Prioritization Tests (TDD RED Phase)', () => {
   beforeEach(() => {
     // Clear DOM before each test
