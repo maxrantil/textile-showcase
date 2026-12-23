@@ -31,7 +31,6 @@ export const MobileFormField = forwardRef(function MobileFormFieldComponent(
       {...props}
       type={type}
       classPrefix="mobile"
-      errorRole="alert"
       extraInputProps={{
         ...touchProps,
         autoComplete,

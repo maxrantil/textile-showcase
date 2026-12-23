@@ -231,18 +231,67 @@ describe('BaseFormField', () => {
       expect(screen.getByRole('textbox')).toHaveClass('error')
     })
 
-    it('should_apply_error_role_to_error_span_when_errorRole_alert', () => {
+    it('should_apply_error_role_to_error_span', () => {
       render(
         <BaseFormField
           label="Name"
           type="text"
           classPrefix="mobile"
           error="Required"
-          errorRole="alert"
         />
       )
 
       expect(screen.getByRole('alert')).toHaveTextContent('Required')
+    })
+  })
+
+  // Issue #549: desktop errors were not announced and no input pointed at its error
+  describe('Error announcement', () => {
+    it.each(['desktop', 'mobile'] as const)(
+      'should_announce_the_error_with_role_alert_for_%s',
+      (classPrefix) => {
+        render(
+          <BaseFormField
+            label="Email"
+            type="email"
+            classPrefix={classPrefix}
+            error="Please enter a valid email"
+          />
+        )
+
+        expect(screen.getByRole('alert')).toHaveTextContent(
+          'Please enter a valid email'
+        )
+      }
+    )
+
+    it.each(['text', 'textarea'] as const)(
+      'should_mark_the_%s_invalid_and_describe_it_by_its_error',
+      (type) => {
+        render(
+          <BaseFormField
+            label="Message"
+            type={type}
+            classPrefix="desktop"
+            error="Too short"
+          />
+        )
+
+        const field = screen.getByRole('textbox')
+        expect(field).toHaveAttribute('aria-invalid', 'true')
+        expect(field).toHaveAccessibleDescription('Too short')
+        expect(field.getAttribute('aria-describedby')).toBe(
+          screen.getByRole('alert').id
+        )
+      }
+    )
+
+    it('should_not_mark_the_field_invalid_without_an_error', () => {
+      render(<BaseFormField label="Name" type="text" classPrefix="desktop" />)
+
+      const field = screen.getByRole('textbox')
+      expect(field).not.toHaveAttribute('aria-invalid')
+      expect(field).not.toHaveAttribute('aria-describedby')
     })
   })
 

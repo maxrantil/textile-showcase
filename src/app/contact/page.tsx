@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import Link from 'next/link'
 import ContactForm from '@/components/adaptive/Forms'
 import { EmailRevealButton } from '@/components/shared/EmailReveal/EmailRevealButton'
@@ -11,6 +11,21 @@ export default function ContactPage() {
   const [submitStatus, setSubmitStatus] = useState<'success' | 'error' | null>(
     null
   )
+  const thankYouRef = useRef<HTMLHeadingElement>(null)
+  const previousStatusRef = useRef(submitStatus)
+
+  // The form and the thank-you panel replace each other, which removes the
+  // focused element. Move focus to what replaced it so screen readers announce
+  // the result and keyboard users keep their place (Issue #549).
+  useEffect(() => {
+    const previous = previousStatusRef.current
+    previousStatusRef.current = submitStatus
+    if (submitStatus === 'success') {
+      thankYouRef.current?.focus()
+    } else if (previous === 'success') {
+      document.getElementById('field-name')?.focus()
+    }
+  }, [submitStatus])
 
   return (
     <>
@@ -55,6 +70,8 @@ export default function ContactPage() {
                   }}
                 >
                   <h3
+                    ref={thankYouRef}
+                    tabIndex={-1}
                     className="nordic-h3 nordic-spacing-md"
                     style={{ color: '#2d5a52' }}
                   >
@@ -79,6 +96,7 @@ export default function ContactPage() {
                 <>
                   {submitStatus === 'error' && (
                     <div
+                      role="alert"
                       style={{
                         padding: 'var(--spacing-lg)',
                         background: '#fef9f9',

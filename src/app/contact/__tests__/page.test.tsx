@@ -2,11 +2,28 @@
 
 import React from 'react'
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import ContactPage from '../page'
 
 jest.mock('@/components/adaptive/Forms', () => ({
   __esModule: true,
-  default: () => <form data-testid="contact-form" />,
+  default: ({
+    onSuccess,
+    onError,
+  }: {
+    onSuccess?: () => void
+    onError?: (error: string) => void
+  }) => (
+    <form data-testid="contact-form">
+      <input id="field-name" aria-label="Name" />
+      <button type="button" onClick={() => onSuccess?.()}>
+        mock send ok
+      </button>
+      <button type="button" onClick={() => onError?.('Failed to send message')}>
+        mock send fails
+      </button>
+    </form>
+  ),
 }))
 
 jest.mock('@/components/shared/EmailReveal/EmailRevealButton', () => ({
@@ -60,5 +77,54 @@ describe('ContactPage', () => {
       screen.getByTestId('contact-form').compareDocumentPosition(link) &
         Node.DOCUMENT_POSITION_FOLLOWING
     ).toBeTruthy()
+  })
+
+  // Issue #549: the form is replaced on success, so focus would drop to <body>
+  // and nothing would be announced
+  describe('submission results', () => {
+    beforeEach(() => {
+      jest.spyOn(console, 'log').mockImplementation(() => {})
+      jest.spyOn(console, 'error').mockImplementation(() => {})
+    })
+
+    afterEach(() => {
+      jest.restoreAllMocks()
+    })
+
+    it('moves focus to the thank-you heading after a successful send', async () => {
+      const user = userEvent.setup()
+      render(<ContactPage />)
+
+      await user.click(screen.getByRole('button', { name: 'mock send ok' }))
+
+      const heading = screen.getByRole('heading', { name: 'Thank You' })
+      expect(heading).toHaveFocus()
+      expect(heading).toHaveAttribute('tabindex', '-1')
+    })
+
+    it('returns focus to the name field after "Send Another Message"', async () => {
+      const user = userEvent.setup()
+      render(<ContactPage />)
+
+      await user.click(screen.getByRole('button', { name: 'mock send ok' }))
+      await user.click(
+        screen.getByRole('button', { name: 'Send Another Message' })
+      )
+
+      expect(screen.getByRole('textbox', { name: 'Name' })).toHaveFocus()
+    })
+
+    it('announces a failed send as an alert', async () => {
+      const user = userEvent.setup()
+      render(<ContactPage />)
+
+      expect(screen.queryByRole('alert')).not.toBeInTheDocument()
+
+      await user.click(screen.getByRole('button', { name: 'mock send fails' }))
+
+      expect(screen.getByRole('alert')).toHaveTextContent(
+        'Something went wrong'
+      )
+    })
   })
 })
