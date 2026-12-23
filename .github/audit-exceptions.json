@@ -1,12 +1,12 @@
 [
   {
     "advisory": "GHSA-42h4-gpjh-8xhf",
-    "reason": "domutils <=4.0.2 (3.2.2 here); the fix is only in ESM-only 4.1.x, which breaks css-select 5 (critters throws adapter.isTag is not a function), so no override. Not reachable with untrusted input: critters runs only from the Pages Router renderer (all pages are App Router; production HTML has no critters output); resend loads @react-email/render and html-to-text only for a react payload, and /api/contact sends a prebuilt escaped html string; @sanity/cli-build is the Sanity CLI studio build, never run on the server. Revisit when critters/Next or html-to-text move to a fixed domutils.",
+    "reason": "domutils <=4.0.2 (3.2.2 here); the fix is only in ESM-only 4.1.x, and overriding it made css-select 5 fail under critters (#535), so no override. Not reachable with untrusted input: resend loads @react-email/render and html-to-text only for a react payload, and /api/contact sends a prebuilt escaped html string; @sanity/cli-build (node-html-parser) is the Sanity CLI studio build, never run on the server. critters was removed in #537. Revisit when resend 6.2+ or @sanity/cli-build 7.7.4+ is adopted (npm audit lists both as outside the vulnerable ranges).",
     "expires": "2027-01-22"
   },
   {
     "advisory": "GHSA-67qx-9g9r-35qr",
-    "reason": "domutils <=4.0.2 (3.2.2 here); the fix is only in ESM-only 4.1.x, which breaks css-select 5 (critters throws adapter.isTag is not a function), so no override. Not reachable with untrusted input: critters runs only from the Pages Router renderer (all pages are App Router; production HTML has no critters output); resend loads @react-email/render and html-to-text only for a react payload, and /api/contact sends a prebuilt escaped html string; @sanity/cli-build is the Sanity CLI studio build, never run on the server. Revisit when critters/Next or html-to-text move to a fixed domutils.",
+    "reason": "domutils <=4.0.2 (3.2.2 here); the fix is only in ESM-only 4.1.x, and overriding it made css-select 5 fail under critters (#535), so no override. Not reachable with untrusted input: resend loads @react-email/render and html-to-text only for a react payload, and /api/contact sends a prebuilt escaped html string; @sanity/cli-build (node-html-parser) is the Sanity CLI studio build, never run on the server. critters was removed in #537. Revisit when resend 6.2+ or @sanity/cli-build 7.7.4+ is adopted (npm audit lists both as outside the vulnerable ranges).",
     "expires": "2027-01-22"
   }
 ]
