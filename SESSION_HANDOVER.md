@@ -1,13 +1,26 @@
-# Session Handoff: #545 dead header tree removed (draft PR #546)
+# Session Handoff: #545 merged and deployed (PR #546, `0e3c227`)
 
 **Date**: 2026-12-23
-**Issue**: #545 open (closes with #546)
-**PR**: #546 draft (`79c0f3b` removal, `8ac733d` CLAUDE.md fix, plus this handover)
-**Branch**: chore/issue-545-remove-dead-header-code
+**Issue**: #545 closed
+**PR**: #546 merged (squash `0e3c227`); this handover is a draft
+**Branch**: docs/handoff-545-merged
 
 ---
 
-## 🔄 #545: unused adaptive header tree and unreachable modules removed (draft PR #546, 2026-12-23)
+## ✅ #546 merged and deployed (2026-12-23)
+
+- **CI on #546** (`6e1c609`): all checks green, including Lighthouse audit + budgets (desktop, mobile), Jest, E2E
+  (Desktop Chrome, Mobile Chrome, Safari Smoke), Umami isolation, and the session-handoff check.
+- **Merge mechanics**: `gh pr ready 546` worked (no Projects-classic error). Marking ready does not run PR Validation, so
+  the handoff check stayed "skipped" until a no-op body edit (`gh api -X PATCH …/pulls/546 -F body=@file`, trailing
+  newline). `gh pr merge 546 --squash --delete-branch` then worked.
+- **Deploy**: run 51388567130, all 5 jobs green (17:00–17:03:45Z).
+- **Production (GET only)**: `/`, `/about`, `/contact`, `/projects`, `/api/health` all 200. The CSS on `/` is
+  56,285 bytes, the same as the local branch build. `.mobile-header`, `.desktop-header`, `.hamburger-line`,
+  `.mobile-menu-panel` and `.mobile-gallery-year` are gone; `.header__menu-button` and `.mobile-menu` are still there.
+  At 390px the phone menu opens (`mobile-menu mobile-menu--open`) with 3 visible links.
+
+## ✅ #545: unused adaptive header tree and unreachable modules removed (PR #546, 2026-12-23)
 
 - **Removed**: `components/adaptive/Header` (imported by nothing), which was the only user of
   `components/desktop/Header`, `components/mobile/Header`, `hooks/desktop/useHeaderScrollEffects.ts`,
@@ -672,9 +685,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1514 passed / 16 skipped on the #546 branch (1606 on master); `npm audit` 0 including dev
-**Branch**: 🔄 chore/issue-545-remove-dead-header-code pushed, draft PR #546; master at `d52406f`. Also open: vps-infra #12
-**CI/CD**: ✅ production on `b8519e4`, healthy (deploy run 51338176873); #546 CI pending
+**Tests**: ✅ Jest 1514 passed / 16 skipped on master; `npm audit` 0 including dev
+**Branch**: ✅ master clean at `0e3c227`. Open: this handover's draft PR; vps-infra #12
+**CI/CD**: ✅ production on `0e3c227`, healthy (deploy run 51388567130)
 
 ### Agent Validation Status
 
@@ -682,8 +695,7 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Check #546's CI, mark it ready, merge, and watch the Production Deploy. Then GET `/`, `/about`, `/contact` and open
-   the phone menu on production.
+1. Merge this handover PR.
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
 3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
@@ -694,14 +706,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #545 (🔄 draft PR #546: dead header tree removed, 5.9 KB less global CSS, screenshots identical).
+Read CLAUDE.md to understand our workflow, then continue from #545 (✅ merged as `0e3c227` and deployed: dead header tree removed, 5.9 KB less global CSS).
 
-**Immediate priority**: get #546 green, merge it, and verify the deploy (1 hour)
-**Context**: no other open issues; production on `b8519e4` and healthy; `npm audit` 0 including dev
-**Reference docs**: SESSION_HANDOVER.md (#545 section), issue #545 (list of further unreached modules)
-**Ready state**: branch chore/issue-545-remove-dead-header-code clean and pushed; never POST to /api/contact on production
+**Immediate priority**: merge the handover PR, then open the next issue: remaining unreached modules from #545, or in-range dependency updates (1–2 hours)
+**Context**: no open issues; production on `0e3c227` and healthy; `npm audit` 0 including dev
+**Reference docs**: SESSION_HANDOVER.md (#545 sections), issue #545 (list of further unreached modules)
+**Ready state**: master clean at `0e3c227`; only the handover draft PR open; never POST to /api/contact on production
 
-**Expected scope**: #546 merged and deployed, #545 closed; next dead-code or dependency issue opened if Doctor Hubert agrees
+**Expected scope**: handover merged; one follow-up issue opened and started, as Doctor Hubert chooses
 
 ## 🔍 Security review prompt
 
