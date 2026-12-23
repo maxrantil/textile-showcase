@@ -1,13 +1,37 @@
-# Session Handoff: critters removed (#538); domutils exception retired (#541); audit triage
+# Session Handoff: #538 and #541 merged and verified in production
 
 **Date**: 2026-12-23
-**Issues**: #537 (draft PR #538), #540 (draft PR #541, stacked on #538), #532 (draft PR #539); #534 closed
-**PRs**: #538, #539, #541 opened as drafts; #536 (this handover) still a draft
-**Branch**: docs/handoff-528-529-verified (from master `2e04c4e`)
+**Issues**: #537 and #540 closed (PRs #538, #541 merged); #532 open (draft PR #539)
+**PRs**: #538 merged as `4c7dcbf`, #541 as `88a20f4`; #539 and #536 (this handover) still drafts
+**Branch**: docs/handoff-528-529-verified (rebased onto master `88a20f4`)
 
 ---
 
-## 🔄 #540: resend 6 and @sanity/cli 8.43; domutils exception removed (draft PR #541, 2026-12-23)
+## ✅ #538 and #541 deployed and verified (2026-12-23)
+
+| Deploy | Run | Total | Result |
+| --- | --- | --- | --- |
+| #538 (`4c7dcbf`) | 51307602504 | 4m17s | all 5 jobs green; `npm ci` ran (lockfile changed); `Kept the image cache (4.6M)` |
+| #541 (`88a20f4`) | 51309563860 | 3m54s | all 5 jobs green; `Kept the image cache (4.6M)`; smoke 24 passed (18.8s) |
+
+- **security-scan on `88a20f4`**: `npm audit --omit=dev: 0 total` with `.github/audit-exceptions.json` = `[]`.
+  The VPS `npm ci` also reports `found 0 vulnerabilities`. The 2027-01-22 expiry no longer applies.
+- **Production GETs** after the #541 deploy: `/`, `/contact`, `/studio`, `/about`, `/api/health` all 200. No POST
+  to `/api/contact`; the first real contact message (check Resend's dashboard) is still the end-to-end check of
+  resend 6.
+- **Merge mechanics**: #541 contained #538's commit, so after #538 was squashed the branch was rebased with
+  `git rebase --onto origin/master fb610ce` (tree identical to the old head) and force-pushed with lease. Both
+  PRs were marked ready through the GraphQL `markPullRequestReadyForReview` mutation and merged with
+  `gh api -X PUT …/pulls/N/merge` (squash), since `gh pr ready/merge` hit the Projects-classic error before.
+  The #541 squash body kept only `dd03ac3`'s message; the Resend SDK test commit (`fec82e6`) is described in the PR.
+- **Stale red check on #538/#539**: "Block AI Attribution in PR Body" stayed red after the footer was removed,
+  because the `opened` run (original body) finished after the `edited` runs. A re-run replays the old payload,
+  so the fix was a no-op body edit (trailing newline) via `gh api -X PATCH`, which started a fresh `edited` run.
+- **Dev-only audit**: `production-validation`'s full `npm ci` reports high vulnerabilities, 13 → 12 → 4 across
+  #535/#538/#541. The 4 left are one advisory, parse5 7.0.0–8.1.0 (GHSA-wp8c-jm64-5g84, DoS), via
+  `jest-environment-jsdom → jsdom/@types/jsdom`; `npm audit` lists a fix. Test-only, no issue opened yet.
+
+## ✅ #540: resend 6 and @sanity/cli 8.43; domutils exception removed (PR #541, merged 2026-12-23)
 
 - **Stacked on #538** (contains `fb610ce`). The PR targets master, so it can't be auto-closed like #533. Merge
   #538 first, then #541 (rebase if GitHub shows a conflict after the squash).
@@ -25,7 +49,7 @@
 - **After deploy**: the contact form has not been exercised against the live Resend API (never POST in production).
   The first real message, checked in Resend's dashboard, is the end-to-end check.
 
-## 🔄 #537: optimizeCss and critters removed (draft PR #538, 2026-12-23)
+## ✅ #537: optimizeCss and critters removed (PR #538, merged 2026-12-23)
 
 - **Source check (Next 16.4.6)**: `critters` is only `require`d in `server/post-process.js`, called from the Pages
   Router renderer (`server/render.js`, `export/routes/pages.js`). Nothing in `server/app-render` refers to it.
@@ -564,11 +588,9 @@
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1604 passed / 16 skipped on #541; audit 0 vulnerabilities on #541 (master still has the
-domutils exception, expiring 2027-01-22)
-**Branch**: ✅ master clean at `2e04c4e`. Open drafts: #536 (this handover), #538 (critters), #539 (sandbox
-lifetime), #541 (resend/Sanity CLI, stacked on #538); vps-infra #12
-**CI/CD**: ✅ production on `2e04c4e`, healthy (deploy run 51260997455)
+**Tests**: ✅ all #541 CI green (Jest 1604 passed / 16 skipped); production audit 0 vulnerabilities, no exceptions
+**Branch**: ✅ master clean at `88a20f4`. Open drafts: #536 (this handover), #539 (sandbox lifetime); vps-infra #12
+**CI/CD**: ✅ production on `88a20f4`, healthy (deploy run 51309563860, smoke 24 passed)
 
 ### Agent Validation Status
 
@@ -576,22 +598,23 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Doctor Hubert**: merge #538, then #541 (before 2027-01-22, when the exception on master expires and blocks
-   deploys). Confirm both deploys are green and the first real contact message arrives.
+1. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard); resend 6
+   has not been exercised against the live API.
 2. **Doctor Hubert**: review #539 (audit sandbox; needs root and cgroup v1 to run for real).
 3. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
+4. Optional: bump jsdom / jest-environment-jsdom to clear the dev-only parse5 advisory (GHSA-wp8c-jm64-5g84).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #540 (✅ resend 6 + @sanity/cli 8.43 remove domutils; draft PR #541 stacked on #538).
+Read CLAUDE.md to understand our workflow, then continue from the #538/#541 deploy verification (✅ both live, production audit 0 with no exceptions).
 
-**Immediate priority**: once #538 and #541 are merged, verify both deploys (security-scan green with an empty exceptions file, `/contact` and `/studio` 200, image cache kept) (1 hour)
-**Context**: production deps audit at 0 vulnerabilities on #541; master's domutils exception expires 2027-01-22
-**Reference docs**: SESSION_HANDOVER.md, PR #541 description
-**Ready state**: production healthy on `2e04c4e`; drafts #538, #539, #541 open; never POST to /api/contact on production
+**Immediate priority**: #532 / draft PR #539 (audit sandbox lifetime): address review feedback once Doctor Hubert has reviewed (1-2 hours)
+**Context**: production on `88a20f4`, image cache kept across both deploys, `/contact` and `/studio` 200
+**Reference docs**: SESSION_HANDOVER.md, PR #539 description, issue #532
+**Ready state**: master clean at `88a20f4`; drafts #536 (handover) and #539 open; never POST to /api/contact on production
 
-**Expected scope**: deploys verified, handover updated; then pick up #539 review feedback if any
+**Expected scope**: #539 ready for merge; optionally clear the dev-only parse5 advisory (jsdom bump) in its own issue
 
 ## 🔍 Security review prompt
 
