@@ -1,11 +1,30 @@
-# Session Handoff: #543 (jsdom 29) and #539 (audit sandbox lifetime) merged and deployed
+# Session Handoff: #429 closed after local Lighthouse investigation; #543, #539, #536 merged
 
 **Date**: 2026-12-23
-**Issues**: #542 and #532 closed
-**PRs**: #543 merged (`133a1ae`), #539 merged (`7432d90`); #536 (this handover) is a draft
-**Branch**: docs/handoff-528-529-verified
+**Issues**: #429, #542 and #532 closed; no open issues
+**PRs**: #543 (`133a1ae`), #539 (`7432d90`), #536 (`b8519e4`) merged; this handover is a draft
+**Branch**: docs/handoff-429-closed
 
 ---
+
+## ✅ #429 closed: home LCP in CI Lighthouse (2026-12-23)
+
+Findings are in the closing comment on #429. In short:
+
+- Local build of `b8519e4` without Umami, CI Lighthouse settings, 5 runs: `/` simulated LCP 2.9–4.4s (observed
+  0.39–0.47s); project page 2.7–4.1s (observed 0.31–0.63s). LCP element: second desktop gallery image on `/`,
+  first project image on the project page.
+- Lighthouse 10 simulates LCP from everything started before the observed LCP: ~390KB on `/` (158KB JS, 167KB
+  images, 32KB font, ~29KB HTML/CSS). At 1.6 Mbps that is ~2s of bytes; the spread comes from pre-LCP CPU work x4.
+- Options not taken: drop the font preload; lazy-load the 3 low-priority in-view images; less framework JS.
+- **How to rerun**: `npx -y @lhci/cli@0.12 collect` with a config that spreads `lighthouserc.js`'s `collect`,
+  removes `startServerCommand`, points at :3111 and sets `chromePath` to Playwright's Chromium. Never bare
+  `npx lhci`: that fetches an unrelated squatted npm package. Build with `NEXT_PUBLIC_UMAMI_URL=` and
+  `NEXT_PUBLIC_UMAMI_WEBSITE_ID=` empty (they are inlined at build time). In LH 10.1 the
+  `largest-contentful-paint-element` details are a table: `details.items[0].node`.
+- This machine's benchmark index is ~450 (GitHub runners ~1500–2000), so local TBT and spread are worse than CI.
+- The disk filled during the first build (ENOSPC); `.next` and the npm cache were cleared, and the volume now
+  has 12G free of 36G.
 
 ## ✅ #543 and #539 merged and deployed (2026-12-23)
 
@@ -627,8 +646,8 @@ Doctor Hubert approved merging both without review comments (none were posted on
 ## 🎯 Current Project State
 
 **Tests**: ✅ Jest 1606 passed / 16 skipped (CI on jsdom 29); `npm audit` 0 including dev, no exceptions
-**Branch**: ✅ master clean at `7432d90`. Open drafts: #536 (this handover); vps-infra #12
-**CI/CD**: ✅ production on `7432d90`, healthy (deploy run 51333686886)
+**Branch**: ✅ master clean at `b8519e4`. Open: this handover's draft PR; vps-infra #12
+**CI/CD**: ✅ production on `b8519e4`, healthy (deploy run 51338176873)
 
 ### Agent Validation Status
 
@@ -638,22 +657,21 @@ The named validation agents are not available in this environment and were not r
 
 1. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
-2. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard); resend 6
-   has not been exercised against the live API.
+2. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
 3. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-4. Merge this handover (#536), or pick the next open issue.
+4. Merge this handover PR. No open issues remain; next work comes from Doctor Hubert or the next nightly audit.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #543 and #539 (✅ both merged and deployed, production on `7432d90`).
+Read CLAUDE.md to understand our workflow, then continue from #429 (✅ closed: CI LCP explained as the 1.6 Mbps simulation; real LCP < 0.7s).
 
-**Immediate priority**: merge handover PR #536, then pick the next open issue with Doctor Hubert (1-2 hours)
-**Context**: `npm audit` is 0 including dev; the audit sandbox now holds its deadline as root and dies with its wrapper
-**Reference docs**: SESSION_HANDOVER.md, scripts/security-audit/README.md
-**Ready state**: master clean at `7432d90`; only draft #536 open; never POST to /api/contact on production
+**Immediate priority**: merge the handover PR, then triage the next nightly audit run or new work from Doctor Hubert (1 hour)
+**Context**: no open issues; production on `b8519e4` and healthy; `npm audit` 0 including dev
+**Reference docs**: SESSION_HANDOVER.md, issue #429 closing comment
+**Ready state**: master clean at `b8519e4`; only the handover draft PR open; never POST to /api/contact on production
 
-**Expected scope**: #536 merged; audit host on `7432d90` confirmed by Doctor Hubert; next issue scoped
+**Expected scope**: handover merged; audit host on `7432d90` confirmed by Doctor Hubert; next issue opened if any
 
 ## 🔍 Security review prompt
 
