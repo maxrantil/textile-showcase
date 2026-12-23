@@ -103,11 +103,4 @@ export const UmamiEvents = {
       direction,
       project: projectTitle,
     }),
-
-  // Mobile menu interactions
-  mobileMenuOpen: () => trackEvent('mobile-menu-open'),
-  mobileMenuClose: (method: 'click' | 'backdrop' | 'keyboard') =>
-    trackEvent('mobile-menu-close', { method }),
-  mobileMenuToggle: (action: 'open' | 'close') =>
-    trackEvent('mobile-menu-toggle', { action }),
 }
