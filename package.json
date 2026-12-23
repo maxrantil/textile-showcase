@@ -26,7 +26,7 @@
     "deploy:production": "./scripts/deploy-production.sh"
   },
   "dependencies": {
-    "@sanity/cli": "^8.28.0",
+    "@sanity/cli": "^8.43.1",
     "@sanity/client": "^7.3.0",
     "@sanity/icons": "^5.2.3",
     "@sanity/image-url": "^2.1.1",
@@ -36,7 +36,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-is": "^19.3.1",
-    "resend": "^4.5.2",
+    "resend": "^6.51.0",
     "sanity": "^6.22.0",
     "sharp": "^0.35.5",
     "styled-components": "^6.1.18",
@@ -111,9 +111,6 @@
     },
     "@oclif/core": {
       "minimatch": "^11.0.19"
-    },
-    "css-select": {
-      "css-what": "^8.1.0"
     }
   },
   "engineStrict": true

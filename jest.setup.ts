@@ -30,6 +30,14 @@ jest.mock('next/navigation', () => ({
 // Note: We avoid mocking actual business logic per CLAUDE.md guidance
 // Only mock essential browser APIs that JSDOM doesn't support
 
+// JSDOM has no TextEncoder/TextDecoder; resend 6 (postal-mime) needs them when it
+// loads. Node's own implementations, not mocks (Issue #540)
+if (typeof globalThis.TextEncoder === 'undefined') {
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+  const { TextEncoder, TextDecoder } = require('util')
+  Object.assign(globalThis, { TextEncoder, TextDecoder })
+}
+
 // Essential browser API mocks
 Object.defineProperty(window, 'scrollBy', { value: jest.fn(), writable: true })
 Object.defineProperty(window, 'scrollTo', { value: jest.fn(), writable: true })
