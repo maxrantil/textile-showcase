@@ -1,13 +1,47 @@
-# Session Handoff: #548 remaining unreachable modules removed (draft PR, see below)
+# Session Handoff: #549 contact form announcements (draft PR); #550 merged and deployed
 
 **Date**: 2026-12-23
-**Issues**: #548 open (closes with the PR); #549 open (contact form announcements, not started); #545 closed
-**PR**: #547 merged (`a0af506`, handover); #548's PR is a draft
-**Branch**: chore/issue-548-remove-unreachable-modules
+**Issues**: #549 open (closes with its PR); #548 closed
+**PR**: #550 merged (`17f6e1e`); #549's PR is a draft
+**Branch**: fix/issue-549-contact-form-announcements
 
 ---
 
-## 🔄 #548: remaining unreachable modules removed (draft PR, 2026-12-23)
+## 🔄 #549: contact form errors and submit results announced (draft PR, 2026-12-23)
+
+- **Fields** (`shared/Forms/BaseFormField.tsx`): every error is `role="alert"`. Before, desktop had no role and mobile
+  opted in through `errorRole`, which is now removed. A field with an error gets `aria-invalid="true"` and
+  `aria-describedby="field-<name>-error"` (the error span's id). Errors appear while typing (validation runs on each
+  change), and submit stays disabled until the form is valid, so this is how errors reach people.
+- **`/contact`** (`app/contact/page.tsx`): the thank-you panel replaces the form, so the focused submit button vanished
+  and focus fell to `<body>`. Focus now moves to the "Thank You" `h3` (`tabIndex={-1}`), and to `#field-name` after "Send
+  Another Message". The failure panel is `role="alert"`.
+- **Not done, on purpose**: no `role="status"` on the thank-you panel. It is inserted together with its text, which
+  screen readers often skip for live regions, and moving focus already announces it; both would risk reading it twice.
+  The mobile `.mobile-form-success` block is left as is: on `/contact` the form unmounts on success, so it never
+  shows.
+- **Tests**: 8 unit tests failed before the fix (BaseFormField, a new DesktopFormField test, ContactPage focus/alert).
+  E2E `contact-form.spec.ts`: "Validation errors are announced to screen readers" used to check only `validity.valid`;
+  it now checks role, `aria-invalid` and `aria-describedby`. The mocked success test checks focus on the heading, and
+  network failure checks the alert. With the 3 source files stashed, those 3 tests fail on Desktop Chrome and Mobile
+  Chrome (6 failures); with the fix, the whole spec passes 26/26. Jest 1376 passed / 16 skipped / 0 failed; `tsc`
+  clean; lint 0 errors.
+- **E2E pitfall**: `getByRole('alert')` also matches Next's `#__next-route-announcer__` (empty, `role="alert"`), so filter
+  by text.
+- **`next dev` writes `AGENTS.md`** (Next 16, `node_modules/next/dist/server/lib/generate-agent-files.js`) and restores
+  it while the dev server runs. Doctor Hubert chose to ignore it: `/AGENTS.md` is in `.gitignore` (separate commit on
+  #551's branch).
+- **Not checked**: what VoiceOver/NVDA actually read. Keyboard users see the global `*:focus-visible` ring on the heading
+  after sending.
+
+## ✅ #550 merged and deployed (2026-12-23)
+
+- All checks green, including E2E ×3 and the handoff check. These finished while api.github.com was unreachable from
+  here for ~10 min; `gh` calls now use `timeout 20`. Merged as `17f6e1e`; #548 closed.
+- Deploy run 51411798400: all 5 jobs green. Production (GET only): `/`, `/about`, `/contact`, `/projects`, `/studio`,
+  a project page and `/api/health` all 200; CSS 56,285 bytes; the phone menu opens with 3 links.
+
+## ✅ #548: remaining unreachable modules removed (PR #550, 2026-12-23)
 
 - **Method**: a resolved import walk from the app entry points (pages, layouts, routes, proxy, `globals.css` imports,
   `sanity.config.ts`, `next.config.ts`) listed 48 unreached `src/` modules. A reverse importer graph across
@@ -720,10 +754,10 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1367 passed / 16 skipped on the #548 branch (1514 on master); `npm audit` 0 including dev
-**Branch**: 🔄 chore/issue-548-remove-unreachable-modules pushed, draft PR open; master clean at `a0af506`. Also
+**Tests**: ✅ Jest 1376 passed / 16 skipped on the #549 branch (1367 on master); `npm audit` 0 including dev
+**Branch**: 🔄 fix/issue-549-contact-form-announcements pushed, draft PR open; master clean at `17f6e1e`. Also
 open: vps-infra #12
-**CI/CD**: ✅ production on `a0af506`, healthy (deploy run 51394708321)
+**CI/CD**: ✅ production on `17f6e1e`, healthy (deploy run 51411798400)
 
 ### Agent Validation Status
 
@@ -731,10 +765,9 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. #548's PR: check CI, mark it ready, do a no-op body edit so the handoff check runs, merge, then watch the deploy.
-   Production check (GET only): pages 200; the phone menu opens.
-2. #549 (contact form screen-reader announcements), test first. Never POST to `/api/contact` on production; for E2E,
-   submit the empty form for client-side validation only.
+1. #549's PR: check CI, mark it ready, do a no-op body edit so the handoff check runs, merge, then watch the deploy.
+   Production check (GET only): `/contact` 200. Never POST to `/api/contact` on production.
+2. `AGENTS.md` (written by `next dev`) is in `.gitignore` as of #551, per Doctor Hubert.
 3. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
 4. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
@@ -745,14 +778,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #548 (🔄 draft PR: 45 unreachable modules removed, −8.5k lines, screenshots identical).
+Read CLAUDE.md to understand our workflow, then continue from #549 (🔄 draft PR: contact form errors are alerts linked to their fields; focus moves to the result after sending).
 
-**Immediate priority**: merge #548's PR and verify the deploy, then start #549 (contact form announcements) test first (2–3 hours)
-**Context**: production on `a0af506` and healthy; open issues #548 (PR ready to land) and #549
-**Reference docs**: SESSION_HANDOVER.md (#548 section), issues #548 and #549
-**Ready state**: branch chore/issue-548-remove-unreachable-modules clean and pushed; never POST to /api/contact on production
+**Immediate priority**: merge #549's PR and verify the deploy, then the unused-CSS audit or the in-range dependency updates (1–2 hours)
+**Context**: production on `17f6e1e` and healthy; #549 is the only open issue
+**Reference docs**: SESSION_HANDOVER.md (#549 section), issue #549
+**Ready state**: branch fix/issue-549-contact-form-announcements clean and pushed; never POST to /api/contact on production
 
-**Expected scope**: #548 merged and deployed; #549 implemented in a draft PR with role/attribute tests and an E2E check
+**Expected scope**: #549 merged and deployed; next issue opened as Doctor Hubert chooses
 
 ## 🔍 Security review prompt
 

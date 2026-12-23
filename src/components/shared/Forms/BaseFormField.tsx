@@ -1,4 +1,5 @@
 // ABOUTME: Shared form field structure used by mobile and desktop variants via classPrefix
+// ABOUTME: An error is announced (role="alert") and linked to its field via aria-invalid/aria-describedby
 'use client'
 
 import { forwardRef, ForwardedRef } from 'react'
@@ -13,7 +14,6 @@ interface BaseFormFieldProps {
   placeholder?: string
   rows?: number
   classPrefix: 'mobile' | 'desktop'
-  errorRole?: 'alert'
   extraInputProps?: React.InputHTMLAttributes<HTMLInputElement>
   extraTextareaProps?: React.TextareaHTMLAttributes<HTMLTextAreaElement>
 }
@@ -32,12 +32,15 @@ function BaseFormFieldComponent(
     placeholder = '',
     rows = 8,
     classPrefix,
-    errorRole,
     extraInputProps,
     extraTextareaProps,
   } = props
 
   const fieldId = `field-${label.toLowerCase().replace(/\s+/g, '-')}`
+  const errorId = `${fieldId}-error`
+  const errorProps = error
+    ? { 'aria-invalid': true, 'aria-describedby': errorId }
+    : {}
 
   return (
     <div className={`${classPrefix}-form-field`}>
@@ -56,6 +59,7 @@ function BaseFormFieldComponent(
           placeholder={placeholder}
           required={required}
           rows={rows}
+          {...errorProps}
           {...extraTextareaProps}
         />
       ) : (
@@ -68,12 +72,13 @@ function BaseFormFieldComponent(
           onChange={(e) => onChange?.(e.target.value)}
           placeholder={placeholder}
           required={required}
+          {...errorProps}
           {...extraInputProps}
         />
       )}
 
       {error && (
-        <span className={`${classPrefix}-form-error`} role={errorRole}>
+        <span id={errorId} className={`${classPrefix}-form-error`} role="alert">
           {error}
         </span>
       )}

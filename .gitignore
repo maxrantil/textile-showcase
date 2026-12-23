@@ -16,6 +16,8 @@
 # next.js
 /.next/
 /out/
+# Written and restored by `next dev` (Next 16 agent rules); not project docs
+/AGENTS.md
 
 # production
 /build

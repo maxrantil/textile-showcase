@@ -129,24 +129,25 @@ test.describe('Contact Form E2E Workflows', () => {
       const contactPage = new ContactPage(page)
       await contactPage.goto()
 
-      // Fill with invalid data
-      await contactPage.nameInput.fill('')
+      // Invalid input shows an error while typing; nothing is submitted
       await contactPage.emailInput.fill('invalid-email')
       await contactPage.messageTextarea.fill('x') // Too short
-
-      // Submit button is disabled when form is invalid — check validity via DOM API directly
       await expect(contactPage.submitButton).toBeDisabled()
 
-      // Check that validation occurs (at least one field should be invalid)
-      const nameValidity = await contactPage.nameInput.evaluate(
-        (el: HTMLInputElement) => el.validity.valid
-      )
-      const emailValidity = await contactPage.emailInput.evaluate(
-        (el: HTMLInputElement) => el.validity.valid
-      )
+      // Issue #549: each error is an alert and is linked to its field, on both layouts
+      for (const [field, id] of [
+        [contactPage.emailInput, 'field-email-error'],
+        [contactPage.messageTextarea, 'field-message-error'],
+      ] as const) {
+        const error = page.locator(`#${id}`)
+        await expect(error).toHaveAttribute('role', 'alert')
+        await expect(error).not.toBeEmpty()
+        await expect(field).toHaveAttribute('aria-invalid', 'true')
+        await expect(field).toHaveAttribute('aria-describedby', id)
+      }
 
-      // At least one should be invalid
-      expect(nameValidity || emailValidity).toBe(false)
+      // A valid field is not marked invalid
+      await expect(contactPage.nameInput).not.toHaveAttribute('aria-invalid')
     })
   })
 
@@ -223,7 +224,8 @@ test.describe('Contact Form E2E Workflows', () => {
       // Verify success message is visible
       await expect(contactPage.successMessage).toBeVisible()
 
-      // Verify success message contains expected text
+      // Issue #549: the form is replaced, so focus moves to the thank-you heading
+      await expect(contactPage.successMessage).toBeFocused()
       const successText = await contactPage.successMessage.textContent()
       expect(successText).toContain('Thank')
 
@@ -289,6 +291,11 @@ test.describe('Contact Form E2E Workflows', () => {
 
       // Verify error message is visible
       await expect(contactPage.errorMessage).toBeVisible()
+
+      // Issue #549: the failure is announced (Next's route announcer is also an alert)
+      await expect(
+        page.getByRole('alert').filter({ hasText: 'Something went wrong' })
+      ).toBeVisible()
 
       // Verify error message contains helpful text
       const errorText = await contactPage.errorMessage.textContent()
