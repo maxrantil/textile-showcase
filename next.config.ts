@@ -47,8 +47,8 @@ const nextConfig = {
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
   },
   experimental: {
-    // PHASE 2C: Critical CSS extraction and optimization
-    optimizeCss: true,
+    // No optimizeCss: Next runs critters only for Pages Router pages, so it
+    // changed no HTML here (Issue #537)
 
     // PHASE 2C: Advanced package optimization for TTI improvement
     optimizePackageImports: ['styled-components'],
