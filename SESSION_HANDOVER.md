@@ -1,13 +1,26 @@
-# Session Handoff: #549 contact form announcements (draft PR); #550 merged and deployed
+# Session Handoff: #549 merged and deployed (PR #551, `97e1304`)
 
 **Date**: 2026-12-23
-**Issues**: #549 open (closes with its PR); #548 closed
-**PR**: #550 merged (`17f6e1e`); #549's PR is a draft
-**Branch**: fix/issue-549-contact-form-announcements
+**Issues**: #549 and #548 closed; no open issues
+**PR**: #551 merged (`97e1304`); this handover is a draft
+**Branch**: docs/handoff-549-merged
 
 ---
 
-## 🔄 #549: contact form errors and submit results announced (draft PR, 2026-12-23)
+## ✅ #551 merged and deployed (2026-12-23)
+
+- All checks green. Desktop Chrome E2E took ~15 min (4 min of it installing browsers on a slow runner; the job limit is
+  40). Merged as `97e1304`; #549 closed.
+- Deploy run 51421060289: all 5 jobs green (19:38–19:41:46Z).
+- **Production (GET + client-side only, no POST; a route guard refused any `/api/contact` POST)**: `/`, `/about`,
+  `/contact`, `/projects`, `/privacy`, `/api/health` 200; CSS 56,285 bytes; the phone menu opens. On `/contact`,
+  typing `not-an-email` gives `#field-email-error` `role="alert"`, `aria-invalid="true"` and
+  `aria-describedby="field-email-error"` on the field, the name field is not marked, and submit stays disabled. Checked on
+  desktop (1280) and on Playwright's `devices['Pixel 5']`, which got the mobile form.
+- **Pitfall**: a 390px viewport alone still renders the **desktop** form, because the layout switch keys on more than
+  width. Use a device profile (`devices['Pixel 5']`) to exercise the mobile layout.
+
+## ✅ #549: contact form errors and submit results announced (PR #551, 2026-12-23)
 
 - **Fields** (`shared/Forms/BaseFormField.tsx`): every error is `role="alert"`. Before, desktop had no role and mobile
   opted in through `errorRole`, which is now removed. A field with an error gets `aria-invalid="true"` and
@@ -754,10 +767,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1376 passed / 16 skipped on the #549 branch (1367 on master); `npm audit` 0 including dev
-**Branch**: 🔄 fix/issue-549-contact-form-announcements pushed, draft PR open; master clean at `17f6e1e`. Also
-open: vps-infra #12
-**CI/CD**: ✅ production on `17f6e1e`, healthy (deploy run 51411798400)
+**Tests**: ✅ Jest 1376 passed / 16 skipped on master; `npm audit` 0 including dev
+**Branch**: ✅ master clean at `97e1304`. Open: this handover's draft PR; vps-infra #12
+**CI/CD**: ✅ production on `97e1304`, healthy (deploy run 51421060289)
 
 ### Agent Validation Status
 
@@ -765,27 +777,26 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. #549's PR: check CI, mark it ready, do a no-op body edit so the handoff check runs, merge, then watch the deploy.
-   Production check (GET only): `/contact` 200. Never POST to `/api/contact` on production.
-2. `AGENTS.md` (written by `next dev`) is in `.gitignore` as of #551, per Doctor Hubert.
-3. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
+1. Merge this handover PR.
+2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
-4. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
-5. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
+4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-6. Later: unused-CSS audit (start with the `.form-*` rules in `mobile/forms.css`), and the in-range updates (`next`
-   16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28).
+5. Next candidates: unused-CSS audit (start with the `.form-*` rules in `mobile/forms.css`), and the in-range updates
+   (`next` 16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28). Optional: check the contact
+   form with VoiceOver/NVDA.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #549 (🔄 draft PR: contact form errors are alerts linked to their fields; focus moves to the result after sending).
+Read CLAUDE.md to understand our workflow, then continue from #549 (✅ merged as `97e1304` and deployed: contact form errors are alerts linked to their fields; focus moves to the result after sending).
 
-**Immediate priority**: merge #549's PR and verify the deploy, then the unused-CSS audit or the in-range dependency updates (1–2 hours)
-**Context**: production on `17f6e1e` and healthy; #549 is the only open issue
-**Reference docs**: SESSION_HANDOVER.md (#549 section), issue #549
-**Ready state**: branch fix/issue-549-contact-form-announcements clean and pushed; never POST to /api/contact on production
+**Immediate priority**: merge the handover PR, then open the next issue: unused-CSS audit or in-range dependency updates (1–2 hours)
+**Context**: no open issues; production on `97e1304` and healthy; `npm audit` 0 including dev
+**Reference docs**: SESSION_HANDOVER.md (#549/#551 sections)
+**Ready state**: master clean at `97e1304`; only the handover draft PR open; never POST to /api/contact on production
 
-**Expected scope**: #549 merged and deployed; next issue opened as Doctor Hubert chooses
+**Expected scope**: handover merged; one follow-up issue opened and started, as Doctor Hubert chooses
 
 ## 🔍 Security review prompt
 
