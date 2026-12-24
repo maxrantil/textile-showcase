@@ -66,22 +66,32 @@ test.describe('Skip Navigation - WCAG 2.4.1', () => {
     const skipLink = page.locator('a[href="#main-content"]')
     await expect(skipLink).toBeFocused()
 
-    // Verify skip link is visible when focused (not hidden)
-    await expect(skipLink).toBeVisible()
-
     // Verify skip link has correct text content
     const textContent = await skipLink.textContent()
     expect(textContent).toBe('Skip to main content')
 
-    // Verify skip link has been taken out of sr-only state when focused
-    const position = await skipLink.evaluate((el) =>
-      window.getComputedStyle(el).position
-    )
-    expect(position).toBe('absolute')
+    // Issue #553: toBeVisible() also passes for the 1x1px clipped sr-only box,
+    // so check real size, no clipping, a visible background, and that it is on top
+    const box = await skipLink.boundingBox()
+    expect(box).not.toBeNull()
+    expect(box!.width).toBeGreaterThanOrEqual(100)
+    expect(box!.height).toBeGreaterThanOrEqual(24)
+    expect(box!.y).toBeGreaterThanOrEqual(0)
 
-    // Verify the link has a bounding box (is rendered in DOM)
-    const boundingBox = await skipLink.boundingBox()
-    expect(boundingBox).not.toBeNull()
+    const style = await skipLink.evaluate((el) => {
+      const cs = window.getComputedStyle(el)
+      return { clip: cs.clip, bg: cs.backgroundColor, overflow: cs.overflow }
+    })
+    expect(style.clip).not.toMatch(/rect\(0(px)?,? 0(px)?/)
+    expect(style.bg).not.toBe('rgba(0, 0, 0, 0)')
+    expect(style.overflow).not.toBe('hidden')
+
+    const onTop = await skipLink.evaluate((el) => {
+      const r = el.getBoundingClientRect()
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      return hit === el || el.contains(hit)
+    })
+    expect(onTop).toBe(true)
   })
 
   test('skip link has proper ARIA attributes', async ({ page }) => {

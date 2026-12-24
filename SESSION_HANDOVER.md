@@ -1,13 +1,42 @@
-# Session Handoff: #554 unused global CSS removed (PR #555); #553 skip link fixed (next PR)
+# Session Handoff: #553 skip link visible on focus (PR open); #555 merged and deployed
 
-**Date**: 2026-12-23
-**Issues**: #554 open (closes with #555); #553 open (skip link, fix committed on `fix/issue-553-skip-link`)
-**PR**: #552 merged (`6fb4a47`, handover); #555 in review
-**Branch**: chore/issue-554-remove-unused-css
+**Date**: 2026-12-24
+**Issues**: #553 open (closes with its PR); #554 closed
+**PR**: #555 merged (`c9d1123`); #553's PR in review
+**Branch**: fix/issue-553-skip-link
 
 ---
 
-## 🔄 #554: unused global CSS removed (PR #555, 2026-12-23)
+## 🔄 #553: skip link shown when focused (PR, 2026-12-24)
+
+- **Cause**: `SkipNavigation` (`src/app/components/skip-navigation.tsx`) relied on Tailwind `focus:not-sr-only` etc.
+  Tailwind is installed but never processed (no PostCSS config, no `@import "tailwindcss"`), so on production the
+  focused link was a clipped 1×1 px box.
+- **Fix**: `className="sr-only skip-link"` plus `.skip-link:focus` in `utilities/accessibility.css`. That rule undoes
+  the clipping and shows a white box with a 2px black border at top 1rem / left 1rem, `z-index: 100` (the fixed
+  header is 50). `sr-only` stays because it is also in the inlined critical CSS, which keeps the link hidden before the
+  main stylesheet loads. Focused: 191×44 px, clip auto.
+- **Tests**: the E2E "sufficient visibility" test passed on the broken link, because `toBeVisible()` accepts a 1×1 box.
+  It now checks ≥100×24 px, no clip, an opaque background, and that the link is the topmost element at its centre
+  (`elementFromPoint`). It fails without the fix on Desktop Chrome and Mobile Chrome (width 1); the spec passes 8/8.
+  `tests/unit/no-tailwind-variant-classes.test.ts` fails on any `className` using `focus:`/`hover:`/`md:` etc.; the
+  skip link was the only one. Jest 1398 passed with #555 included.
+- **Doctor Hubert decides**: remove the unused `tailwindcss`, `@tailwindcss/postcss`, `prettier-plugin-tailwindcss`,
+  `tailwind.config.ts`, and the no-op `bg-white font-sans antialiased` on `<body>`? `postcss` is now its own
+  devDependency, so the CSS guard test does not depend on Tailwind.
+
+## ✅ #555 merged and deployed (2026-12-24)
+
+- All checks green. Two runs (Bundle Size, Lighthouse Budget) were cancelled by the ready-for-review race; each has a
+  later success. Merged as `c9d1123`; #554 closed.
+- Deploy run 51522544760: all 5 jobs green. Production (GET only): `/`, `/about`, `/contact`, `/projects`, `/privacy`,
+  `/studio`, `/api/health` 200. Bundled CSS on `/` 38,631 B and `deferred.css` 2,486 B, matching the local build. The
+  phone menu opens; mobile form errors are still `role="alert"` + `aria-invalid` (no POST).
+- **Seen during #552's docs-only deploy** (run 51521156025): `/api/health` returned 502 once, at 05:51:5x, inside the
+  deploy step's PM2 restart; 200 from the next request on. The release swap has a short window where requests fail.
+  Worth an issue if it matters (zero-downtime reload: `pm2 reload` or start-then-swap).
+
+## ✅ #554: unused global CSS removed (PR #555, 2026-12-23)
 
 - **Method**: (1) static: every global stylesheet (`globals.css` `@import` graph + `critical.css` + both `deferred.css`
   copies) parsed with PostCSS. A class is used if it is a token in non-test `src/` code. `${p}-x`/`${classPrefix}-x`
@@ -27,14 +56,6 @@
   loading on one side only; identical once all images had loaded.
 - **Adding a class from now on**: the guard test fails if a global stylesheet styles a class that no `src/` file
   mentions. Write the class name literally in code, or build it as `${p}-x` / `${classPrefix}-x`.
-
-## 🔄 #553: skip link invisible when focused (fix committed, PR follows #555)
-
-- Cause: the link relied on Tailwind `focus:` utilities, and Tailwind is never processed (no PostCSS config, no
-  `@import "tailwindcss"`). Production had a 1×1 px clipped box when focused. Fix: `sr-only skip-link` plus a plain
-  `.skip-link:focus` rule in `utilities/accessibility.css`. Details are in that PR's handover entry.
-- Doctor Hubert decides: remove the unused `tailwindcss`, `@tailwindcss/postcss`, `prettier-plugin-tailwindcss` and
-  `tailwind.config.ts`, and the no-op `bg-white font-sans antialiased` on `<body>`?
 
 ## ✅ #552 merged (2026-12-23)
 
@@ -804,10 +825,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1396 passed / 16 skipped on the #555 branch (1376 on master); `npm audit` 0 including dev
-**Branch**: 🔄 #555 in review; `fix/issue-553-skip-link` committed locally (`8dea1b4`), PR follows. Master at `6fb4a47`.
-Also open: vps-infra #12
-**CI/CD**: ✅ production on `97e1304` code, healthy (deploy run 51421060289; `6fb4a47` is docs only)
+**Tests**: ✅ Jest 1398 passed / 16 skipped on the #553 branch; `npm audit` 0 including dev
+**Branch**: 🔄 #553's PR in review; master at `c9d1123`. Also open: vps-infra #12
+**CI/CD**: ✅ production on `c9d1123`, healthy (deploy run 51522544760)
 
 ### Agent Validation Status
 
@@ -815,28 +835,27 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #555 and verify the deploy (GET only: pages 200; CSS on `/` about 38.6 KB; the phone menu opens).
-2. #553: rebase `fix/issue-553-skip-link` on master, add its handover entry, PR, merge, and check on production that
-   Tab shows the skip link.
-3. **Doctor Hubert**: decide on removing the unused Tailwind packages and config (see #553 entry above).
-4. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
+1. Merge #553's PR and verify on production: press Tab on `/` and the skip link appears top-left (≥100×24 px).
+2. **Doctor Hubert**: decide on removing the unused Tailwind packages and config (see #553 entry above).
+3. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
-5. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
-6. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+4. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
+5. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-7. Next candidates: style `desktop-form-error` (desktop field errors render unstyled, see #553), and the in-range
-   updates (`next` 16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28).
+6. Next candidates: style `desktop-form-error` (desktop field errors render unstyled), a zero-downtime release swap
+   (the 502 seen during a deploy, see #555 entry), and the in-range updates (`next` 16.5.3, Playwright 1.66.1 with the
+   container tag and digest, Sanity 6.28).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #554 (🔄 PR #555: 143 unused global CSS classes removed, CSS on `/` −31%, screenshots identical) and #553 (skip link fix committed).
+Read CLAUDE.md to understand our workflow, then continue from #553 (🔄 PR: skip link visible on focus; #555's CSS cleanup is merged and deployed, CSS on `/` −31%).
 
-**Immediate priority**: merge #555 and the #553 skip-link PR, verifying each deploy (1–2 hours)
-**Context**: production healthy on `97e1304` code; open issues #554 and #553
-**Reference docs**: SESSION_HANDOVER.md (#554/#553 sections), issues #553 and #554
-**Ready state**: #555 pushed; `fix/issue-553-skip-link` local and unpushed; never POST to /api/contact on production
+**Immediate priority**: merge #553's PR and verify the skip link on production (30 min), then the next candidate Doctor Hubert picks
+**Context**: production healthy on `c9d1123`; #553 is the only open issue
+**Reference docs**: SESSION_HANDOVER.md (#553/#555 sections), issue #553
+**Ready state**: branch fix/issue-553-skip-link pushed; never POST to /api/contact on production
 
-**Expected scope**: both merged and deployed; Tailwind removal decided by Doctor Hubert
+**Expected scope**: #553 merged and deployed; Tailwind removal decided by Doctor Hubert
 
 ## 🔍 Security review prompt
 

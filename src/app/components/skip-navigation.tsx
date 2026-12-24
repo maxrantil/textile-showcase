@@ -1,9 +1,8 @@
+// ABOUTME: "Skip to main content" link: hidden with sr-only until focused, then shown by .skip-link:focus
+// ABOUTME: (utilities/accessibility.css). Plain CSS, because Tailwind is not processed in this project (Issue #553)
 export function SkipNavigation() {
   return (
-    <a
-      href="#main-content"
-      className="sr-only focus:not-sr-only focus:absolute focus:top-4 focus:left-4 bg-white text-black px-4 py-2 rounded border-2 border-black z-50"
-    >
+    <a href="#main-content" className="sr-only skip-link">
       Skip to main content
     </a>
   )
