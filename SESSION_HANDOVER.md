@@ -1,13 +1,13 @@
-# Session Handoff: #558 Tailwind removed (PR in review); #557 merged
+# Session Handoff: #559 merged; #561 desktop form errors in review
 
 **Date**: 2026-12-24
-**Issues**: #558 open (closes with its PR); #553 and #554 closed
-**PR**: #557 merged (`ab28f0e`, handover); #558's PR in review
-**Branch**: chore/issue-558-remove-tailwind
+**Issues**: #558 closed with #559; #560 (closes with #561) and #553/#554 closed
+**PR**: #557 merged (`ab28f0e`, handover); #559 merged (`4ad9a42`, deploy all green); #561 in review
+**Branch**: fix/desktop-form-error-style
 
 ---
 
-## 🔄 #558: unused Tailwind removed (PR, 2026-12-24)
+## ✅ #558: unused Tailwind removed (PR #559, merged 2026-12-24)
 
 - Doctor Hubert decided to remove it. Tailwind never ran: no PostCSS config, no `@import "tailwindcss"`.
 - `npm uninstall tailwindcss @tailwindcss/postcss prettier-plugin-tailwindcss`. The lockfile drops only their tree (25
@@ -20,6 +20,9 @@
   the `<body>` tag; 12 viewport screenshots (desktop and Pixel 5) match production pixel for pixel. Jest 1401 passed;
   `tsc` clean; lint 0 errors; `npm audit` 0. `no-tailwind-variant-classes.test.ts` now also fails on Tailwind
   packages, a `tailwind.config.*`, or those body classes (3 new cases, red before).
+- Merged as `4ad9a42` (#559), all checks green (the cancelled Bundle Size / Lighthouse Budget runs have later
+  successes), deploy run green, production on 4ad9a42: `/`, `/about`, `/contact`, `/projects`, `/privacy`, `/api/health`
+  all 200, `<body>` bare. #558 closed.
 - **Prettier is not enforced**: `prettier --check` flags 47 source and test files on master (including files from
   before this session). Only files a PR touches get formatted.
 
@@ -864,26 +867,25 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #558's PR and check the deploy (GET only: pages 200, CSS on `/` still 38,854 B, `<body>` without classes).
+1. Merge #561 when its CI is green, then check the deploy (GET only: pages 200; the `/contact` desktop field error is styled `#b91c1c` at 16px).
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
 3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
 4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-5. Next candidates: style `desktop-form-error` (desktop field errors render unstyled), a zero-downtime release swap
-   (the 502 seen during a deploy, see #555 entry), and the in-range updates (`next` 16.5.3, Playwright 1.66.1 with the
-   container tag and digest, Sanity 6.28).
+5. Next candidates: a zero-downtime release swap (the 502 seen during a deploy, see #555 entry), and the in-range
+   updates (`next` 16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #558 (🔄 PR: unused Tailwind removed; output byte-identical to production apart from `<body>` classes).
+Read CLAUDE.md to understand our workflow, then continue from #559 (✅ merged and deployed as `4ad9a42`: unused Tailwind removed, output byte-identical to production apart from `<body>` classes).
 
-**Immediate priority**: merge #558's PR and verify the deploy, then the next candidate Doctor Hubert picks (1–2 hours)
-**Context**: production healthy on `e76e5ba` code; #558 is the only open issue
-**Reference docs**: SESSION_HANDOVER.md (#558 section), issue #558
-**Ready state**: branch chore/issue-558-remove-tailwind pushed; never POST to /api/contact on production
+**Immediate priority**: merge #561 (desktop form errors) when its CI is green, then the next candidate Doctor Hubert picks (1–2 hours)
+**Context**: production healthy on `4ad9a42` code; #561's PR is the only open one
+**Reference docs**: SESSION_HANDOVER.md (#559 and #561 sections), issue #560
+**Ready state**: branch fix/desktop-form-error-style pushed; never POST to /api/contact on production
 
-**Expected scope**: #558 merged and deployed; next issue opened as Doctor Hubert chooses
+**Expected scope**: #561 merged and deployed; next issue opened as Doctor Hubert chooses
 
 ## 🔍 Security review prompt
 
