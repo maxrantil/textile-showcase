@@ -62,17 +62,6 @@
   margin: 0;
 }
 
-/* Main Headings */
-.nordic-h1 {
-  font-size: var(--font-size-h1);
-  font-weight: 400;
-  line-height: var(--line-height-normal);
-  letter-spacing: var(--letter-spacing-wide);
-  color: var(--color-text-primary);
-  text-transform: none;
-  margin: 0;
-}
-
 .nordic-h2 {
   font-size: var(--font-size-h2);
   font-weight: 400;
@@ -141,52 +130,18 @@
   margin: 0;
 }
 
-.nordic-label {
-  font-size: var(--font-size-small);
-  font-weight: 500;
-  line-height: var(--line-height-normal);
-  letter-spacing: var(--letter-spacing-ultra);
-  color: var(--color-text-disabled);
-  text-transform: uppercase;
-  margin: 0;
-}
-
-/* Project-specific styles */
-.nordic-project-title {
-  font-size: 28px;
-  font-weight: 400;
-  line-height: var(--line-height-normal);
-  letter-spacing: var(--letter-spacing-wide);
-  color: var(--color-text-primary);
-  text-transform: uppercase;
-  margin: 0;
-}
-
-.nordic-project-year {
-  font-size: 14px;
-  font-weight: 400;
-  line-height: var(--line-height-normal);
-  letter-spacing: var(--letter-spacing-wider);
-  color: var(--color-text-caption);
-  margin: 0;
-}
-
 /* ==========================================================================
    Text Quality and Rendering
    ========================================================================== */
 
 .nordic-display,
-.nordic-h1,
 .nordic-h2,
 .nordic-h3,
 .nordic-section-title,
 .nordic-body-large,
 .nordic-body,
 .nordic-body-small,
-.nordic-caption,
-.nordic-label,
-.nordic-project-title,
-.nordic-project-year {
+.nordic-caption {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -201,10 +156,6 @@
    ========================================================================== */
 
 @media (max-width: 768px) {
-  .nordic-project-title {
-    font-size: 22px;
-    letter-spacing: 0.3px;
-  }
 
   .nordic-section-title {
     font-size: 16px;
@@ -227,40 +178,6 @@
   line-height: var(--line-height-tight);
   letter-spacing: var(--letter-spacing-tight);
   color: var(--color-text-primary);
-  text-transform: uppercase;
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  hyphens: auto;
-  max-width: 100%;
-}
-
-.text-h1-mobile {
-  font-size: var(--font-size-h1);
-  font-weight: 400;
-  line-height: var(--line-height-normal);
-  letter-spacing: var(--letter-spacing-wide);
-  color: var(--color-text-primary);
-  text-transform: uppercase;
-  margin: 0;
-  -webkit-font-smoothing: antialiased;
-  -moz-osx-font-smoothing: grayscale;
-  text-rendering: optimizeLegibility;
-  word-wrap: break-word;
-  overflow-wrap: break-word;
-  hyphens: auto;
-  max-width: 100%;
-}
-
-.text-h2-mobile {
-  font-size: var(--font-size-h2);
-  font-weight: 400;
-  line-height: var(--line-height-normal);
-  letter-spacing: var(--letter-spacing-wide);
-  color: var(--color-text-secondary);
   text-transform: uppercase;
   margin: 0;
   -webkit-font-smoothing: antialiased;

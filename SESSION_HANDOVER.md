@@ -1,11 +1,48 @@
-# Session Handoff: #549 merged and deployed (PR #551, `97e1304`)
+# Session Handoff: #554 unused global CSS removed (PR #555); #553 skip link fixed (next PR)
 
 **Date**: 2026-12-23
-**Issues**: #549 and #548 closed; no open issues
-**PR**: #551 merged (`97e1304`); this handover is a draft
-**Branch**: docs/handoff-549-merged
+**Issues**: #554 open (closes with #555); #553 open (skip link, fix committed on `fix/issue-553-skip-link`)
+**PR**: #552 merged (`6fb4a47`, handover); #555 in review
+**Branch**: chore/issue-554-remove-unused-css
 
 ---
+
+## 🔄 #554: unused global CSS removed (PR #555, 2026-12-23)
+
+- **Method**: (1) static: every global stylesheet (`globals.css` `@import` graph + `critical.css` + both `deferred.css`
+  copies) parsed with PostCSS. A class is used if it is a token in non-test `src/` code. `${p}-x`/`${classPrefix}-x`
+  render both `mobile-x` and `desktop-x`, which keeps CMS-dependent `-info-list`, `-info-item`, `-care-instructions`
+  (all current projects leave those fields empty, so no crawl can see them). (2) Runtime: a MutationObserver crawl of a
+  local production build, covering 12 pages × 5 profiles plus menu, carousel, form and email-reveal states, found 185
+  classes. The only runtime classes missing from source are CSS-module hashes and Tailwind `focus:*` names, so the
+  static rule is safe. Scripts in the scratch dir: `css-audit.mjs`, `class-crawl.mjs`, `css-prune.mjs`.
+- **Removed**: 143 classes, about 30.9 KB of 94.3 KB of source CSS. Bundled CSS on `/` 56,285 → 38,631 B;
+  `deferred.css` 5,723 → 2,486 B. `debug.css` and `dark-mode.css` were empty afterwards and were deleted with their
+  `@import`s. The empty dark-mode placeholder in `globals.css` stays (it was not part of this removal).
+- **Tests**: `tests/unit/global-css-no-unused-classes.test.ts` fails on any styled class no source renders and keeps
+  the two `deferred.css` copies identical; it failed in 23 stylesheets on master. `mobile-forms-css.test.tsx` (dead
+  `.form-*` rules only) was deleted. `fcp-validation` now checks `deferred.css` for the type scale, not >3 KB plus `.btn`.
+  `postcss` is an explicit devDependency (lockfile +1 line). Jest 1396 passed.
+- **Visual**: 70 before/after screenshots pixel-identical. The one iPad project-page difference was a lazy image
+  loading on one side only; identical once all images had loaded.
+- **Adding a class from now on**: the guard test fails if a global stylesheet styles a class that no `src/` file
+  mentions. Write the class name literally in code, or build it as `${p}-x` / `${classPrefix}-x`.
+
+## 🔄 #553: skip link invisible when focused (fix committed, PR follows #555)
+
+- Cause: the link relied on Tailwind `focus:` utilities, and Tailwind is never processed (no PostCSS config, no
+  `@import "tailwindcss"`). Production had a 1×1 px clipped box when focused. Fix: `sr-only skip-link` plus a plain
+  `.skip-link:focus` rule in `utilities/accessibility.css`. Details are in that PR's handover entry.
+- Doctor Hubert decides: remove the unused `tailwindcss`, `@tailwindcss/postcss`, `prettier-plugin-tailwindcss` and
+  `tailwind.config.ts`, and the no-op `bg-white font-sans antialiased` on `<body>`?
+
+## ✅ #552 merged (2026-12-23)
+
+- Handover for #551. Safari Smoke E2E hung on "Install Playwright browsers" (webkit `--with-deps`) twice, for 20 min
+  and 20+ min. The first run was cancelled (`gh api -X POST …/runs/<id>/cancel`) and re-run
+  (`…/rerun-failed-jobs`); the re-run then passed. Merged as `6fb4a47`.
+- A merge started from a background-notification turn is blocked by Hermes (needs the user present, or
+  `approvals.unattended_mode: approve`).
 
 ## ✅ #551 merged and deployed (2026-12-23)
 
@@ -767,9 +804,10 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1376 passed / 16 skipped on master; `npm audit` 0 including dev
-**Branch**: ✅ master clean at `97e1304`. Open: this handover's draft PR; vps-infra #12
-**CI/CD**: ✅ production on `97e1304`, healthy (deploy run 51421060289)
+**Tests**: ✅ Jest 1396 passed / 16 skipped on the #555 branch (1376 on master); `npm audit` 0 including dev
+**Branch**: 🔄 #555 in review; `fix/issue-553-skip-link` committed locally (`8dea1b4`), PR follows. Master at `6fb4a47`.
+Also open: vps-infra #12
+**CI/CD**: ✅ production on `97e1304` code, healthy (deploy run 51421060289; `6fb4a47` is docs only)
 
 ### Agent Validation Status
 
@@ -777,26 +815,28 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge this handover PR.
-2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
+1. Merge #555 and verify the deploy (GET only: pages 200; CSS on `/` about 38.6 KB; the phone menu opens).
+2. #553: rebase `fix/issue-553-skip-link` on master, add its handover entry, PR, merge, and check on production that
+   Tab shows the skip link.
+3. **Doctor Hubert**: decide on removing the unused Tailwind packages and config (see #553 entry above).
+4. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
-3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
-4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+5. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
+6. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-5. Next candidates: unused-CSS audit (start with the `.form-*` rules in `mobile/forms.css`), and the in-range updates
-   (`next` 16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28). Optional: check the contact
-   form with VoiceOver/NVDA.
+7. Next candidates: style `desktop-form-error` (desktop field errors render unstyled, see #553), and the in-range
+   updates (`next` 16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #549 (✅ merged as `97e1304` and deployed: contact form errors are alerts linked to their fields; focus moves to the result after sending).
+Read CLAUDE.md to understand our workflow, then continue from #554 (🔄 PR #555: 143 unused global CSS classes removed, CSS on `/` −31%, screenshots identical) and #553 (skip link fix committed).
 
-**Immediate priority**: merge the handover PR, then open the next issue: unused-CSS audit or in-range dependency updates (1–2 hours)
-**Context**: no open issues; production on `97e1304` and healthy; `npm audit` 0 including dev
-**Reference docs**: SESSION_HANDOVER.md (#549/#551 sections)
-**Ready state**: master clean at `97e1304`; only the handover draft PR open; never POST to /api/contact on production
+**Immediate priority**: merge #555 and the #553 skip-link PR, verifying each deploy (1–2 hours)
+**Context**: production healthy on `97e1304` code; open issues #554 and #553
+**Reference docs**: SESSION_HANDOVER.md (#554/#553 sections), issues #553 and #554
+**Ready state**: #555 pushed; `fix/issue-553-skip-link` local and unpushed; never POST to /api/contact on production
 
-**Expected scope**: handover merged; one follow-up issue opened and started, as Doctor Hubert chooses
+**Expected scope**: both merged and deployed; Tailwind removal decided by Doctor Hubert
 
 ## 🔍 Security review prompt
 

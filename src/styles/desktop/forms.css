@@ -17,12 +17,6 @@
   gap: 24px;
 }
 
-.desktop-form-single-column {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 24px;
-}
-
 /* Form fields */
 .desktop-form-field {
   width: 100%;
@@ -83,21 +77,6 @@
   box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.1) !important;
 }
 
-/* Helper text */
-.desktop-form-help-text {
-  font-size: 16px;
-  color: #666;
-  margin: 4px 0 0 0;
-  line-height: 1.4;
-}
-
-.desktop-form-error-text {
-  font-size: 16px;
-  color: #ef4444;
-  margin: 4px 0 0 0;
-  line-height: 1.4;
-}
-
 .text-required {
   color: inherit;
 }
@@ -107,47 +86,6 @@
   display: flex;
   justify-content: flex-start;
   margin-top: 32px;
-}
-
-/* Message components */
-.desktop-form-message {
-  padding: 20px;
-  border-radius: 8px;
-  margin-top: 24px;
-  text-align: center;
-  width: 100%;
-}
-
-.desktop-form-message-success {
-  background: #f0f9ff;
-  border: 1px solid #bae6fd;
-  color: #0369a1;
-}
-
-.desktop-form-message-error {
-  background: #fef2f2;
-  border: 1px solid #fecaca;
-  color: #dc2626;
-}
-
-.desktop-form-message-title {
-  margin: 0 0 8px 0;
-  font-weight: 400;
-  font-size: 16px;
-}
-
-.desktop-form-message-text {
-  margin: 0 0 16px 0;
-  font-size: 16px;
-  line-height: 1.5;
-}
-
-.desktop-form-message-text:last-child {
-  margin-bottom: 0;
-}
-
-.desktop-form-retry-button {
-  margin-top: 12px;
 }
 
 /* Placeholder styling */

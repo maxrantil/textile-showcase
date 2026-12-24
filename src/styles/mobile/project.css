@@ -158,32 +158,6 @@
   line-height: 1.4;
 }
 
-/* Mobile Next Project CTA */
-.mobile-next-project-cta {
-  margin: 2rem 0;
-  padding: 1.5rem;
-  background: #fff;
-  border-radius: 8px;
-  border: 1px solid #e5e5e5;
-  text-align: center;
-}
-
-.mobile-next-project-label {
-  font-size: 16px;
-  color: #5a5a5a;
-  margin-bottom: 0.75rem;
-  text-transform: none;
-  letter-spacing: normal;
-  font-weight: 400;
-}
-
-.mobile-next-project-button {
-  width: 100%;
-  padding: 1rem;
-  font-size: 1rem;
-  font-weight: 400;
-}
-
 /* Mobile Project Navigation - Simple 3 Buttons */
 .mobile-project-navigation {
   margin-top: 2rem;
