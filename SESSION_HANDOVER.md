@@ -1,11 +1,32 @@
-# Session Handoff: #553 merged and deployed (PR #556, `e76e5ba`)
+# Session Handoff: #558 Tailwind removed (PR in review); #557 merged
 
 **Date**: 2026-12-24
-**Issues**: #553 and #554 closed; no open issues
-**PR**: #556 merged (`e76e5ba`); this handover is a draft
-**Branch**: docs/handoff-553-merged
+**Issues**: #558 open (closes with its PR); #553 and #554 closed
+**PR**: #557 merged (`ab28f0e`, handover); #558's PR in review
+**Branch**: chore/issue-558-remove-tailwind
 
 ---
+
+## 🔄 #558: unused Tailwind removed (PR, 2026-12-24)
+
+- Doctor Hubert decided to remove it. Tailwind never ran: no PostCSS config, no `@import "tailwindcss"`.
+- `npm uninstall tailwindcss @tailwindcss/postcss prettier-plugin-tailwindcss`. The lockfile drops only their tree (25
+  entries, including private deps `@alloc/quick-lru` and `magic-string`); nothing added, no version changes. `postcss`
+  8.5.35 stays as its own devDependency (the CSS guard test uses it). `.prettierrc` never loaded the plugin.
+- `tailwind.config.ts` deleted. `<body>` lost `bg-white font-sans antialiased` (no CSS rule for any of them; no
+  stylesheet selects body by class). LICENSE third-party list, CONTRIBUTING and README tech stacks, and README
+  "Styling System" now say plain CSS. Historical `docs/implementation/*` were left as written.
+- **Verified**: the local production build serves CSS byte-identical to production on 6 pages; the HTML differs only in
+  the `<body>` tag; 12 viewport screenshots (desktop and Pixel 5) match production pixel for pixel. Jest 1401 passed;
+  `tsc` clean; lint 0 errors; `npm audit` 0. `no-tailwind-variant-classes.test.ts` now also fails on Tailwind
+  packages, a `tailwind.config.*`, or those body classes (3 new cases, red before).
+- **Prettier is not enforced**: `prettier --check` flags 47 source and test files on master (including files from
+  before this session). Only files a PR touches get formatted.
+
+## ✅ #557 merged (2026-12-24)
+
+- Handover for #556; all checks green (the cancelled Bundle Size / Lighthouse Budget runs have later successes).
+  Merged as `ab28f0e` (docs only).
 
 ## ✅ #556 merged and deployed (2026-12-24)
 
@@ -833,9 +854,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1398 passed / 16 skipped on master; `npm audit` 0 including dev
-**Branch**: ✅ master clean at `e76e5ba`. Open: this handover's draft PR; vps-infra #12
-**CI/CD**: ✅ production on `e76e5ba`, healthy (deploy run 51525060924)
+**Tests**: ✅ Jest 1401 passed / 16 skipped on the #558 branch (1398 on master); `npm audit` 0 including dev
+**Branch**: 🔄 #558's PR in review; master at `ab28f0e`. Also open: vps-infra #12
+**CI/CD**: ✅ production on `e76e5ba` code, healthy (deploy run 51525060924; `ab28f0e` is docs only)
 
 ### Agent Validation Status
 
@@ -843,27 +864,26 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge this handover PR.
-2. **Doctor Hubert**: decide on removing the unused Tailwind packages and config (see #553 entry above).
-3. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
+1. Merge #558's PR and check the deploy (GET only: pages 200, CSS on `/` still 38,854 B, `<body>` without classes).
+2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
-4. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
-5. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
+4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-6. Next candidates: style `desktop-form-error` (desktop field errors render unstyled), a zero-downtime release swap
+5. Next candidates: style `desktop-form-error` (desktop field errors render unstyled), a zero-downtime release swap
    (the 502 seen during a deploy, see #555 entry), and the in-range updates (`next` 16.5.3, Playwright 1.66.1 with the
    container tag and digest, Sanity 6.28).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #553 (✅ merged as `e76e5ba` and deployed: skip link visible on focus; #555's CSS cleanup cut CSS on `/` by 31%).
+Read CLAUDE.md to understand our workflow, then continue from #558 (🔄 PR: unused Tailwind removed; output byte-identical to production apart from `<body>` classes).
 
-**Immediate priority**: merge the handover PR, then the next candidate Doctor Hubert picks (desktop error styling, zero-downtime deploys, or dependency updates) (1–2 hours)
-**Context**: no open issues; production on `e76e5ba` and healthy; `npm audit` 0 including dev
-**Reference docs**: SESSION_HANDOVER.md (#553/#555/#554 sections)
-**Ready state**: master clean at `e76e5ba`; only the handover draft PR open; never POST to /api/contact on production
+**Immediate priority**: merge #558's PR and verify the deploy, then the next candidate Doctor Hubert picks (1–2 hours)
+**Context**: production healthy on `e76e5ba` code; #558 is the only open issue
+**Reference docs**: SESSION_HANDOVER.md (#558 section), issue #558
+**Ready state**: branch chore/issue-558-remove-tailwind pushed; never POST to /api/contact on production
 
-**Expected scope**: handover merged; one follow-up issue opened and started; Tailwind removal decided by Doctor Hubert
+**Expected scope**: #558 merged and deployed; next issue opened as Doctor Hubert chooses
 
 ## 🔍 Security review prompt
 

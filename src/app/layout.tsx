@@ -102,7 +102,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
         {generateStructuredDataScript(websiteStructuredData, nonce)}
       </head>
 
-      <body className="bg-white font-sans antialiased">
+      <body>
         <CriticalCSS>
           {/* Issue #41: FontPreloader removed - server-side preload links sufficient */}
           <AnalyticsProvider nonce={nonce}>
