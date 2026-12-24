@@ -67,7 +67,7 @@ A high-performance, SEO-optimized Next.js 15 portfolio website showcasing contem
 ### Tech Stack
 
 - **Framework**: Next.js 15 with App Router
-- **Styling**: Tailwind CSS for responsive design
+- **Styling**: Plain CSS: global stylesheets in `src/styles` and CSS modules
 - **Content Management**: Sanity CMS for easy content updates
 - **Images**: Sanity image URLs built in `src/utils/gallery-images.ts` and `src/utils/image-helpers.ts`
 - **Type Safety**: TypeScript throughout
@@ -539,7 +539,8 @@ npm run start
 
 ### Styling System
 
-The site uses Tailwind CSS with custom design tokens:
+The site uses plain CSS with custom properties as design tokens (`src/styles`, imported through
+`src/app/globals.css`):
 
 ```css
 :root {
@@ -550,6 +551,9 @@ The site uses Tailwind CSS with custom design tokens:
   --transition-normal: 0.3s ease;
 }
 ```
+
+`tests/unit/global-css-no-unused-classes.test.ts` fails if a global stylesheet styles a class that no component
+renders.
 
 ### Content Management
 

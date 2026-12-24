@@ -192,7 +192,7 @@ Pre-commit hooks run automatically before each commit:
 ### Tech Stack
 
 - **Framework**: Next.js 15 with App Router
-- **Styling**: Tailwind CSS
+- **Styling**: Plain CSS (global stylesheets in `src/styles`, CSS modules)
 - **CMS**: Sanity
 - **Testing**: Jest, React Testing Library, Playwright
 - **Type Safety**: TypeScript

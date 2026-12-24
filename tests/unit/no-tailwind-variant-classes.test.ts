@@ -1,5 +1,6 @@
-// ABOUTME: Fails when a className uses a Tailwind variant (focus:, hover:, md: ...), which nothing generates (Issue #553)
-// Tailwind is installed but not processed (no PostCSS config, no @import "tailwindcss"), so such classes do nothing
+// ABOUTME: Guards against Tailwind creeping back: no Tailwind packages or config (Issue #558), and no className
+// ABOUTME: using a Tailwind variant (focus:, hover:, md: ...) that nothing would generate (Issue #553)
+// All styling is plain CSS (src/styles/**, CSS modules); Tailwind was installed but never processed, then removed
 
 import fs from 'node:fs'
 import path from 'node:path'
@@ -21,7 +22,9 @@ const VARIANT =
 
 function classNameValues(code: string): string[] {
   const values: string[] = []
-  for (const m of code.matchAll(/className=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\}|\{'([^']*)'\}|\{"([^"]*)"\})/g)) {
+  for (const m of code.matchAll(
+    /className=(?:"([^"]*)"|'([^']*)'|\{`([^`]*)`\}|\{'([^']*)'\}|\{"([^"]*)"\})/g
+  )) {
     values.push(m[1] ?? m[2] ?? m[3] ?? m[4] ?? m[5] ?? '')
   }
   return values
@@ -44,5 +47,37 @@ describe('Tailwind variant classes (Issue #553)', () => {
       }
     }
     expect(offenders).toEqual([])
+  })
+})
+
+describe('Tailwind is not installed (Issue #558)', () => {
+  const pkg = JSON.parse(
+    fs.readFileSync(path.join(root, 'package.json'), 'utf8')
+  ) as {
+    dependencies?: Record<string, string>
+    devDependencies?: Record<string, string>
+  }
+  const deps = { ...pkg.dependencies, ...pkg.devDependencies }
+
+  it('package.json lists no Tailwind package', () => {
+    expect(Object.keys(deps).filter((name) => /tailwind/i.test(name))).toEqual(
+      []
+    )
+  })
+
+  it('there is no tailwind.config file', () => {
+    const configs = fs
+      .readdirSync(root)
+      .filter((name) => /^tailwind\.config\./.test(name))
+    expect(configs).toEqual([])
+  })
+
+  it('<body> carries none of the Tailwind utilities that had no CSS', () => {
+    const layout = fs.readFileSync(
+      path.join(root, 'src/app/layout.tsx'),
+      'utf8'
+    )
+    const body = layout.match(/<body[^>]*>/)?.[0] ?? ''
+    expect(body).not.toMatch(/\b(bg-white|font-sans|antialiased)\b/)
   })
 })
