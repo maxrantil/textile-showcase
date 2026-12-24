@@ -149,6 +149,64 @@ test.describe('Contact Form E2E Workflows', () => {
       // A valid field is not marked invalid
       await expect(contactPage.nameInput).not.toHaveAttribute('aria-invalid')
     })
+
+    // Issue #560: desktop errors were unstyled. On mobile the old red is
+    // also low contrast; that change needs Doctor Hubert's go-ahead.
+    test('Desktop errors are styled, readable and WCAG AA contrast', async ({
+      page,
+    }) => {
+      if ((page.viewportSize()?.width ?? 0) < 768) test.skip()
+
+      const contactPage = new ContactPage(page)
+      await contactPage.goto()
+
+      await contactPage.emailInput.fill('invalid-email', { timeout: 5000 })
+      const error = page.locator('#field-email-error')
+      await error.waitFor({ timeout: 5000 })
+
+      const style = await error.evaluate((el) => {
+        const cs = window.getComputedStyle(el)
+        // Walk up to the first opaque background: the error sits on a form, not necessarily on white
+        let node: HTMLElement | null = el as HTMLElement
+        let bg = cs.backgroundColor
+        while (bg === 'rgba(0, 0, 0, 0)' && node.parentElement) {
+          node = node.parentElement
+          bg = window.getComputedStyle(node).backgroundColor
+        }
+        return {
+          color: cs.color,
+          bg,
+          fontSize: parseFloat(cs.fontSize),
+          display: cs.display,
+          lineHeight: cs.lineHeight,
+          marginTop: cs.marginTop,
+        }
+      })
+
+      const hexToRgb = (s: string) => s.match(/[\d.]+/g)!.slice(0, 3).map(Number)
+      const luminance = ([r, g, b]: number[]) => {
+        const f = (c: number) => {
+          const v = c / 255
+          return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+        }
+        return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b)
+      }
+      const contrast = (fg: string, bg: string) => {
+        const a = hexToRgb(fg)
+        const b = hexToRgb(bg)
+        const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+        return (hi + 0.05) / (lo + 0.05)
+      }
+
+      expect(style.display).toBe('block')
+      expect(style.fontSize).toBeGreaterThanOrEqual(16)
+      expect(style.lineHeight).toBeTruthy()
+      expect(style.marginTop).toBeTruthy()
+      expect(style.color).not.toContain('rgba(0, 0, 0, 0)')
+      expect(style.color).not.toContain('rgb(0, 0, 0)')
+      expect(style.color).not.toContain('rgb(51, 51, 51)')
+      expect(contrast(style.color, style.bg)).toBeGreaterThanOrEqual(4.5)
+    })
   })
 
   test.describe('Typing Before The Page Is Interactive', () => {
