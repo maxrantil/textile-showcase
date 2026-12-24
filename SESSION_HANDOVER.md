@@ -1,13 +1,21 @@
-# Session Handoff: #553 skip link visible on focus (PR open); #555 merged and deployed
+# Session Handoff: #553 merged and deployed (PR #556, `e76e5ba`)
 
 **Date**: 2026-12-24
-**Issues**: #553 open (closes with its PR); #554 closed
-**PR**: #555 merged (`c9d1123`); #553's PR in review
-**Branch**: fix/issue-553-skip-link
+**Issues**: #553 and #554 closed; no open issues
+**PR**: #556 merged (`e76e5ba`); this handover is a draft
+**Branch**: docs/handoff-553-merged
 
 ---
 
-## 🔄 #553: skip link shown when focused (PR, 2026-12-24)
+## ✅ #556 merged and deployed (2026-12-24)
+
+- All checks green (the cancelled Bundle Size / Lighthouse Budget runs from the ready race each have a later success).
+  Merged as `e76e5ba`; #553 closed.
+- Deploy run 51525060924: all 5 jobs green. Production (GET only): `/`, `/about`, `/contact`, `/projects`,
+  `/api/health` 200; the phone menu opens. Tab on `/about` focuses the skip link: 191×44 px, `clip: auto`, white
+  background, drawn above the header (screenshot checked). Bundled CSS on `/` 38,854 B (+223 B for `.skip-link:focus`).
+
+## ✅ #553: skip link shown when focused (PR #556, 2026-12-24)
 
 - **Cause**: `SkipNavigation` (`src/app/components/skip-navigation.tsx`) relied on Tailwind `focus:not-sr-only` etc.
   Tailwind is installed but never processed (no PostCSS config, no `@import "tailwindcss"`), so on production the
@@ -825,9 +833,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1398 passed / 16 skipped on the #553 branch; `npm audit` 0 including dev
-**Branch**: 🔄 #553's PR in review; master at `c9d1123`. Also open: vps-infra #12
-**CI/CD**: ✅ production on `c9d1123`, healthy (deploy run 51522544760)
+**Tests**: ✅ Jest 1398 passed / 16 skipped on master; `npm audit` 0 including dev
+**Branch**: ✅ master clean at `e76e5ba`. Open: this handover's draft PR; vps-infra #12
+**CI/CD**: ✅ production on `e76e5ba`, healthy (deploy run 51525060924)
 
 ### Agent Validation Status
 
@@ -835,7 +843,7 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #553's PR and verify on production: press Tab on `/` and the skip link appears top-left (≥100×24 px).
+1. Merge this handover PR.
 2. **Doctor Hubert**: decide on removing the unused Tailwind packages and config (see #553 entry above).
 3. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
@@ -848,14 +856,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #553 (🔄 PR: skip link visible on focus; #555's CSS cleanup is merged and deployed, CSS on `/` −31%).
+Read CLAUDE.md to understand our workflow, then continue from #553 (✅ merged as `e76e5ba` and deployed: skip link visible on focus; #555's CSS cleanup cut CSS on `/` by 31%).
 
-**Immediate priority**: merge #553's PR and verify the skip link on production (30 min), then the next candidate Doctor Hubert picks
-**Context**: production healthy on `c9d1123`; #553 is the only open issue
-**Reference docs**: SESSION_HANDOVER.md (#553/#555 sections), issue #553
-**Ready state**: branch fix/issue-553-skip-link pushed; never POST to /api/contact on production
+**Immediate priority**: merge the handover PR, then the next candidate Doctor Hubert picks (desktop error styling, zero-downtime deploys, or dependency updates) (1–2 hours)
+**Context**: no open issues; production on `e76e5ba` and healthy; `npm audit` 0 including dev
+**Reference docs**: SESSION_HANDOVER.md (#553/#555/#554 sections)
+**Ready state**: master clean at `e76e5ba`; only the handover draft PR open; never POST to /api/contact on production
 
-**Expected scope**: #553 merged and deployed; Tailwind removal decided by Doctor Hubert
+**Expected scope**: handover merged; one follow-up issue opened and started; Tailwind removal decided by Doctor Hubert
 
 ## 🔍 Security review prompt
 
