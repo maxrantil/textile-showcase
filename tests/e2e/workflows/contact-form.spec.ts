@@ -150,13 +150,11 @@ test.describe('Contact Form E2E Workflows', () => {
       await expect(contactPage.nameInput).not.toHaveAttribute('aria-invalid')
     })
 
-    // Issue #560: desktop errors were unstyled. On mobile the old red is
-    // also low contrast; that change needs Doctor Hubert's go-ahead.
-    test('Desktop errors are styled, readable and WCAG AA contrast', async ({
+    // Issues #560/#562: desktop errors were unstyled and mobile errors used
+    // #ef4444 (3.76:1). Both layouts must render readable, AA-contrast errors.
+    test('Field errors are styled, readable and WCAG AA contrast', async ({
       page,
     }) => {
-      if ((page.viewportSize()?.width ?? 0) < 768) test.skip()
-
       const contactPage = new ContactPage(page)
       await contactPage.goto()
 
