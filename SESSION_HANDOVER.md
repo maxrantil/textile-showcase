@@ -1,11 +1,33 @@
-# Session Handoff: #559 merged; #561 desktop form errors in review
+# Session Handoff: #561 merged and deployed; #562 mobile error contrast in review
 
 **Date**: 2026-12-24
-**Issues**: #558 closed with #559; #560 (closes with #561) and #553/#554 closed
-**PR**: #557 merged (`ab28f0e`, handover); #559 merged (`4ad9a42`, deploy all green); #561 in review
-**Branch**: fix/desktop-form-error-style
+**Issues**: #562 open (closes with its PR); #558 and #560 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #562's PR in review
+**Branch**: fix/mobile-form-error-contrast
 
 ---
+
+## 🔄 #562: mobile form errors get AA contrast (PR, 2026-12-24)
+
+- `.mobile-form-error` used `#ef4444` (3.76:1 on white, below AA's 4.5:1 for 16px text). Now `#b91c1c`, the same
+  as desktop: 6.47:1 on white, 5.91:1 on the `#fef2f2` error field background. Doctor Hubert approved the visual change.
+- Invalid-field borders (`#ef4444`, `#dc2626` on focus, both layouts) unchanged: as non-text UI they need 3:1 and
+  have 3.76:1 / 4.83:1.
+- **Tests (red first)**: `tests/unit/desktop-form-error-styles.test.ts` renamed to `form-error-styles.test.ts` and
+  checks both layouts (mobile failed at 3.76). The contact-form E2E error-style test no longer skips mobile (failed on
+  Mobile Chrome at 3.76). All 28 contact-form E2E pass on Desktop and Mobile Chrome; Jest 1403 passed; `tsc` clean;
+  lint 0 errors.
+
+## ✅ #560: desktop form errors styled (PR #561, merged and deployed 2026-12-24)
+
+- `BaseFormField` renders `.desktop-form-error`, but `desktop/forms.css` only had `.desktop-form-error-text` (a class
+  nothing rendered, removed as dead in #555), so desktop errors were plain body text.
+- Added `.desktop-form-error`: block, 16px, line-height 1.4, 4px top margin, `#b91c1c`.
+- Unit test on the rule's contrast; E2E checks block, 16px, not body text, and 4.5:1 against the first opaque
+  ancestor. Both failed with the rule removed (E2E: `display` was `inline`). An earlier "revert" via
+  `git stash push -- <file>` stashed nothing because the fix was already committed; to prove red on committed code,
+  edit the working tree instead.
+- Merged as `89d9284`; all checks green; deploy green; production `/contact` CSS contains the new rule.
 
 ## ✅ #558: unused Tailwind removed (PR #559, merged 2026-12-24)
 
@@ -857,9 +879,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1401 passed / 16 skipped on the #558 branch (1398 on master); `npm audit` 0 including dev
-**Branch**: 🔄 #558's PR in review; master at `ab28f0e`. Also open: vps-infra #12
-**CI/CD**: ✅ production on `e76e5ba` code, healthy (deploy run 51525060924; `ab28f0e` is docs only)
+**Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch; `npm audit` 0 including dev
+**Branch**: 🔄 #562's PR in review; master at `89d9284`. Also open: vps-infra #12
+**CI/CD**: ✅ production on `89d9284`, healthy (#559 and #561 deploys green)
 
 ### Agent Validation Status
 
@@ -867,7 +889,8 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #561 when its CI is green, then check the deploy (GET only: pages 200; the `/contact` desktop field error is styled `#b91c1c` at 16px).
+1. Merge #562's PR when its CI is green, then check the deploy (GET only: pages 200; production CSS has
+   `.mobile-form-error` with `#b91c1c`).
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
 3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
@@ -878,14 +901,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #559 (✅ merged and deployed as `4ad9a42`: unused Tailwind removed, output byte-identical to production apart from `<body>` classes).
+Read CLAUDE.md to understand our workflow, then continue from #562 (🔄 PR: mobile form error text to `#b91c1c` for AA contrast; #561 desktop errors merged and deployed as `89d9284`).
 
-**Immediate priority**: merge #561 (desktop form errors) when its CI is green, then the next candidate Doctor Hubert picks (1–2 hours)
-**Context**: production healthy on `4ad9a42` code; #561's PR is the only open one
-**Reference docs**: SESSION_HANDOVER.md (#559 and #561 sections), issue #560
-**Ready state**: branch fix/desktop-form-error-style pushed; never POST to /api/contact on production
+**Immediate priority**: merge #562's PR when its CI is green and verify the deploy, then the next candidate Doctor Hubert picks (1–2 hours)
+**Context**: production healthy on `89d9284`; #562 is the only open issue
+**Reference docs**: SESSION_HANDOVER.md (#562 and #560 sections), issue #562
+**Ready state**: branch fix/mobile-form-error-contrast pushed; never POST to /api/contact on production
 
-**Expected scope**: #561 merged and deployed; next issue opened as Doctor Hubert chooses
+**Expected scope**: #562 merged and deployed; next issue opened as Doctor Hubert chooses
 
 ## 🔍 Security review prompt
 
