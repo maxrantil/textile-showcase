@@ -62,7 +62,10 @@ else
   rm -rf "$INSTALL_DIR"
   mkdir "$INSTALL_DIR"
   cp package.json package-lock.json "$INSTALL_DIR/"
-  if ! (cd "$INSTALL_DIR" && npm ci --omit=dev); then
+  # A throwaway cache: npm streams what it downloads (about 0.6 GB at peak) but
+  # reads cached packages into memory (about 1.5 GB), too much for the 2 GB VPS
+  # while the site is running (Issue #570)
+  if ! (cd "$INSTALL_DIR" && npm ci --omit=dev --cache .npm-cache); then
     echo "❌ npm ci failed, the current build keeps running"
     rm -rf "$INSTALL_DIR"
     exit 1

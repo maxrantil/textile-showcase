@@ -67,11 +67,20 @@ const nextConfig = {
   // the Studio (Issue #389). scripts/route-js-budget.mjs keeps them off public routes.
   webpack: (
     config: {
+      module: { rules: unknown[] }
       optimization?: Record<string, unknown>
       resolve?: Record<string, unknown>
     },
     { dev, isServer }: { dev: boolean; isServer: boolean }
   ) => {
+    // sanity >= 6.25 calls React.captureOwnerStack?.(), which only React's
+    // development build exports. The call is guarded, but webpack fails the
+    // build on the missing export; make it a warning for that package only (Issue #570)
+    config.module.rules.push({
+      test: /[\\/]node_modules[\\/]sanity[\\/]/,
+      parser: { exportsPresence: 'warn' },
+    })
+
     if (!dev && !isServer) {
       // ENHANCED: Advanced module resolution optimizations
       config.resolve = {

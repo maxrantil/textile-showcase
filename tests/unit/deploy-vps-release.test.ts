@@ -92,6 +92,9 @@ function makeSite(opts: { lock?: string } = {}): Site {
   }
 }
 
+// The throwaway cache keeps npm's peak memory at about 0.6 GB; with a filled
+// cache it reads packages into memory and needs about 1.5 GB (Issue #570)
+const INSTALL = 'npm ci --omit=dev --cache .npm-cache'
 const DESCRIBE = 'pm2 describe idaromme-website'
 const RELOAD = 'pm2 reload ecosystem.config.js --only idaromme-website'
 const START = 'pm2 start ecosystem.config.js --only idaromme-website'
@@ -106,7 +109,7 @@ describe('VPS release script (Issue #467)', () => {
     const site = makeSite()
     const r = site.run()
     expect(r.status).toBe(0)
-    expect(site.calls()).toContain('npm ci --omit=dev')
+    expect(site.calls()).toContain(INSTALL)
     expect(read(site, '.next/BUILD_ID')).toBe('new')
     expect(exists(site, '.next.incoming')).toBe(false)
     expect(exists(site, '.next.backup')).toBe(false)
@@ -173,7 +176,7 @@ describe('VPS release script (Issue #467)', () => {
 
     const r = site.run()
     expect(r.status).toBe(0)
-    expect(site.calls()).not.toContain('npm ci --omit=dev')
+    expect(site.calls()).not.toContain(INSTALL)
     expect(site.calls()).toContain(RELOAD)
     expect(read(site, '.next/BUILD_ID')).toBe('newer')
     expect(exists(site, 'node_modules/installed')).toBe(true)
@@ -187,7 +190,7 @@ describe('VPS release script (Issue #467)', () => {
     fs.writeFileSync(path.join(site.dir, '.calls'), '')
 
     expect(site.run().status).toBe(0)
-    expect(site.calls()).toContain('npm ci --omit=dev')
+    expect(site.calls()).toContain(INSTALL)
   })
 
   it('reinstalls when the Node version changed (native modules such as sharp)', () => {
@@ -197,14 +200,14 @@ describe('VPS release script (Issue #467)', () => {
     fs.writeFileSync(path.join(site.dir, '.calls'), '')
 
     expect(site.run({ STUB_NODE_VERSION: 'v24.1.0' }).status).toBe(0)
-    expect(site.calls()).toContain('npm ci --omit=dev')
+    expect(site.calls()).toContain(INSTALL)
   })
 
   it('reinstalls when node_modules has no stamp from an earlier install', () => {
     const site = makeSite()
     fs.mkdirSync(path.join(site.dir, 'node_modules'))
     expect(site.run().status).toBe(0)
-    expect(site.calls()).toContain('npm ci --omit=dev')
+    expect(site.calls()).toContain(INSTALL)
   })
 
   it('keeps the running build and leaves PM2 alone when npm ci fails', () => {
@@ -213,7 +216,7 @@ describe('VPS release script (Issue #467)', () => {
     expect(r.status).not.toBe(0)
     expect(read(site, '.next/BUILD_ID')).toBe('old')
     expect(exists(site, 'node_modules/.deploy-lock-hash')).toBe(false)
-    expect(site.calls()).toEqual(['npm ci --omit=dev'])
+    expect(site.calls()).toEqual([INSTALL])
   })
 
   // Issue #494: npm ci used to run after rm -rf node_modules, so a failed
@@ -251,7 +254,7 @@ describe('VPS release script (Issue #467)', () => {
       fs.writeFileSync(path.join(site.dir, '.calls'), '')
 
       expect(site.run().status).toBe(0)
-      expect(site.calls()).toContain('npm ci --omit=dev')
+      expect(site.calls()).toContain(INSTALL)
       expect(read(site, 'node_modules/next/dist/bin/next').trim()).toBe('new')
       expect(read(site, '.next/BUILD_ID')).toBe('newer')
     })
@@ -306,7 +309,7 @@ describe('VPS release script (Issue #467)', () => {
     expect(read(site, '.next/BUILD_ID')).toBe('old')
     // Recreated, not reloaded: the failed reload may have left a broken process
     expect(site.calls()).toEqual([
-      'npm ci --omit=dev',
+      INSTALL,
       DESCRIBE,
       RELOAD,
       'pm2 delete idaromme-website',
@@ -332,7 +335,7 @@ describe('VPS release script (Issue #467)', () => {
       expect(read(site, '.next/BUILD_ID')).toBe('new')
       expect(read(site, 'node_modules/next/dist/bin/next').trim()).toBe('old')
       expect(site.calls()).toEqual([
-        'npm ci --omit=dev',
+        INSTALL,
         'live node_modules present during npm ci',
         DESCRIBE,
         RELOAD,
