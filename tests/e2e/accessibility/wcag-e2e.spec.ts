@@ -168,7 +168,9 @@ test.describe('WCAG 2.1 AA E2E Accessibility Tests', () => {
 
       // Test keyboard navigation — scoped to visible gallery to avoid strict mode violation
       // Both galleries are in the SSR HTML; CSS media queries control visibility (Issue #348)
-      const firstItem = page.locator(`${gallerySelector} [data-testid="gallery-item-0"]`)
+      const firstItem = page.locator(
+        `${gallerySelector} [data-testid="gallery-item-0"]`
+      )
       await firstItem.focus()
 
       // Check focus is on first item

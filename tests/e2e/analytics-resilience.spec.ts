@@ -161,8 +161,7 @@ test.describe('Umami failure isolation - Issue #263', () => {
         await nextButton.click()
         await page.waitForURL(
           (url) =>
-            url.pathname.startsWith('/project/') &&
-            url.pathname !== projectPath
+            url.pathname.startsWith('/project/') && url.pathname !== projectPath
         )
 
         expect(await isSameDocument(page)).toBe(true)

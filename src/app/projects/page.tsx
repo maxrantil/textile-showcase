@@ -7,7 +7,8 @@ import { safeJsonLd } from '@/lib/safeJsonLd'
 
 // Enhanced metadata for projects page - optimized for portfolio discovery
 export const metadata: Metadata = {
-  title: 'Textile Art Portfolio | Scandinavian Hand Weaving Projects - Ida Romme',
+  title:
+    'Textile Art Portfolio | Scandinavian Hand Weaving Projects - Ida Romme',
   description:
     'Browse the complete portfolio of Scandinavian textile artist Ida Romme. Contemporary hand-woven pieces exploring color theory, sustainable materials, and traditional Scandinavian weaving techniques.',
   keywords: [
@@ -32,7 +33,8 @@ export const metadata: Metadata = {
     'traditional weaving contemporary',
   ],
   openGraph: {
-    title: 'Textile Art Portfolio | Scandinavian Hand Weaving Projects - Ida Romme',
+    title:
+      'Textile Art Portfolio | Scandinavian Hand Weaving Projects - Ida Romme',
     description:
       'Complete portfolio of Scandinavian textile artist Ida Romme. Contemporary hand-woven pieces exploring color theory.',
     type: 'website',
@@ -42,7 +44,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Textile Art Portfolio | Scandinavian Hand Weaving Projects - Ida Romme',
+    title:
+      'Textile Art Portfolio | Scandinavian Hand Weaving Projects - Ida Romme',
     description:
       'Complete portfolio of Scandinavian textile artist Ida Romme. Contemporary hand-woven pieces.',
     creator: '@idaromme',
@@ -83,7 +86,10 @@ async function getDesigns(): Promise<TextileDesign[]> {
     )
     return designs || []
   } catch (error) {
-    console.error('❌ Server: Failed to fetch designs for /projects SSR:', error)
+    console.error(
+      '❌ Server: Failed to fetch designs for /projects SSR:',
+      error
+    )
     return []
   }
 }

@@ -181,7 +181,11 @@ test.describe('Contact Form E2E Workflows', () => {
         }
       })
 
-      const hexToRgb = (s: string) => s.match(/[\d.]+/g)!.slice(0, 3).map(Number)
+      const hexToRgb = (s: string) =>
+        s
+          .match(/[\d.]+/g)!
+          .slice(0, 3)
+          .map(Number)
       const luminance = ([r, g, b]: number[]) => {
         const f = (c: number) => {
           const v = c / 255

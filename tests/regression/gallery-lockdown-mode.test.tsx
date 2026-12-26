@@ -48,7 +48,8 @@ describe('Gallery Lockdown Mode Regression Tests - Issue #259', () => {
     let MobileGallery: React.ComponentType<{ designs: typeof mockDesigns }>
 
     beforeAll(async () => {
-      const mobileModule = await import('@/components/mobile/Gallery/MobileGallery')
+      const mobileModule =
+        await import('@/components/mobile/Gallery/MobileGallery')
       MobileGallery = mobileModule.default
     })
 
@@ -63,7 +64,9 @@ describe('Gallery Lockdown Mode Regression Tests - Issue #259', () => {
 
       // Verify each design has a corresponding link
       mockDesigns.forEach((design) => {
-        const link = screen.getByRole('link', { name: new RegExp(design.title) })
+        const link = screen.getByRole('link', {
+          name: new RegExp(design.title),
+        })
         expect(link).toBeInTheDocument()
       })
     })
@@ -93,7 +96,9 @@ describe('Gallery Lockdown Mode Regression Tests - Issue #259', () => {
     it('REGRESSION: Mobile gallery items MUST work without JavaScript (href-based navigation)', () => {
       render(<MobileGallery designs={mockDesigns} />)
 
-      const firstLink = screen.getByRole('link', { name: new RegExp(mockDesigns[0].title) })
+      const firstLink = screen.getByRole('link', {
+        name: new RegExp(mockDesigns[0].title),
+      })
       const href = firstLink.getAttribute('href')
 
       // The href must point to the correct project route
@@ -122,7 +127,9 @@ describe('Gallery Lockdown Mode Regression Tests - Issue #259', () => {
 
       // Verify each design has a corresponding link
       mockDesigns.forEach((design) => {
-        const link = screen.getByRole('link', { name: new RegExp(design.title) })
+        const link = screen.getByRole('link', {
+          name: new RegExp(design.title),
+        })
         expect(link).toBeInTheDocument()
       })
     })
@@ -145,14 +152,18 @@ describe('Gallery Lockdown Mode Regression Tests - Issue #259', () => {
 
       // Divs with role="button" are what caused the strict browser security issue
       // This test ensures we never revert to that pattern
-      const divButtons = document.querySelectorAll('div[role="button"][data-testid^="gallery-item"]')
+      const divButtons = document.querySelectorAll(
+        'div[role="button"][data-testid^="gallery-item"]'
+      )
       expect(divButtons.length).toBe(0)
     })
 
     it('REGRESSION: Desktop gallery items MUST work without JavaScript (href-based navigation)', () => {
       render(<DesktopGallery designs={mockDesigns} />)
 
-      const firstLink = screen.getByRole('link', { name: new RegExp(mockDesigns[0].title) })
+      const firstLink = screen.getByRole('link', {
+        name: new RegExp(mockDesigns[0].title),
+      })
       const href = firstLink.getAttribute('href')
 
       // The href must point to the correct project route
@@ -181,15 +192,23 @@ describe('Gallery Lockdown Mode Regression Tests - Issue #259', () => {
 
   describe('Cross-Platform Compatibility', () => {
     it('REGRESSION: Both mobile and desktop galleries MUST use the same Link-based pattern', async () => {
-      const MobileGallery = (await import('@/components/mobile/Gallery/MobileGallery')).default
-      const DesktopGallery = (await import('@/components/desktop/Gallery/Gallery')).default
+      const MobileGallery = (
+        await import('@/components/mobile/Gallery/MobileGallery')
+      ).default
+      const DesktopGallery = (
+        await import('@/components/desktop/Gallery/Gallery')
+      ).default
 
-      const { unmount: unmountMobile } = render(<MobileGallery designs={mockDesigns} />)
+      const { unmount: unmountMobile } = render(
+        <MobileGallery designs={mockDesigns} />
+      )
       const mobileLinks = screen.getAllByRole('link')
       const mobileHasLinks = mobileLinks.length >= mockDesigns.length
       unmountMobile()
 
-      const { unmount: unmountDesktop } = render(<DesktopGallery designs={mockDesigns} />)
+      const { unmount: unmountDesktop } = render(
+        <DesktopGallery designs={mockDesigns} />
+      )
       const desktopLinks = screen.getAllByRole('link')
       const desktopHasLinks = desktopLinks.length >= mockDesigns.length
       unmountDesktop()
@@ -202,7 +221,9 @@ describe('Gallery Lockdown Mode Regression Tests - Issue #259', () => {
 
   describe('Lockdown Mode Simulation', () => {
     it('REGRESSION: Gallery items MUST be navigable using href alone (no JavaScript required)', async () => {
-      const MobileGallery = (await import('@/components/mobile/Gallery/MobileGallery')).default
+      const MobileGallery = (
+        await import('@/components/mobile/Gallery/MobileGallery')
+      ).default
 
       render(<MobileGallery designs={mockDesigns} />)
 

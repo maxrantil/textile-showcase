@@ -16,9 +16,10 @@ export class GalleryPage {
   // Both galleries are in the SSR DOM simultaneously; CSS media queries control visibility (Issue #348)
   get galleryContainer(): Locator {
     const viewport = this.page.viewportSize()
-    const selector = !viewport || viewport.width < 768
-      ? '[data-testid="mobile-gallery"]'
-      : '[data-testid="desktop-gallery"]'
+    const selector =
+      !viewport || viewport.width < 768
+        ? '[data-testid="mobile-gallery"]'
+        : '[data-testid="desktop-gallery"]'
     return this.page.locator(selector)
   }
 
@@ -43,10 +44,13 @@ export class GalleryPage {
 
     // Wait for gallery loading skeleton to disappear (ensures gallery is fully hydrated)
     try {
-      await this.page.waitForSelector('[data-testid="gallery-loading-skeleton"]', {
-        state: 'detached',
-        timeout: 10000
-      })
+      await this.page.waitForSelector(
+        '[data-testid="gallery-loading-skeleton"]',
+        {
+          state: 'detached',
+          timeout: 10000,
+        }
+      )
     } catch {
       // Skeleton might not exist if gallery loads very quickly, continue
     }
@@ -65,7 +69,8 @@ export class GalleryPage {
 
     // Determine which gallery is visible to scope the active-item check
     const vp = this.page.viewportSize()
-    const galleryTestId = !vp || vp.width < 768 ? 'mobile-gallery' : 'desktop-gallery'
+    const galleryTestId =
+      !vp || vp.width < 768 ? 'mobile-gallery' : 'desktop-gallery'
 
     await this.page.keyboard.press('ArrowRight')
 
@@ -97,7 +102,8 @@ export class GalleryPage {
 
     // Determine which gallery is visible to scope the active-item check
     const vp = this.page.viewportSize()
-    const galleryTestId = !vp || vp.width < 768 ? 'mobile-gallery' : 'desktop-gallery'
+    const galleryTestId =
+      !vp || vp.width < 768 ? 'mobile-gallery' : 'desktop-gallery'
 
     await this.page.keyboard.press('ArrowLeft')
 

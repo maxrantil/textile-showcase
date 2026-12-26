@@ -111,7 +111,9 @@ describe('validators', () => {
 
   describe('pattern', () => {
     it('returns valid when value matches pattern', () => {
-      expect(validators.pattern('abc123', /^[a-z0-9]+$/, 'Invalid').isValid).toBe(true)
+      expect(
+        validators.pattern('abc123', /^[a-z0-9]+$/, 'Invalid').isValid
+      ).toBe(true)
     })
 
     it('returns invalid when value does not match pattern', () => {
@@ -191,7 +193,10 @@ describe('validators', () => {
 
     it('returns the result of the validator function', () => {
       const fn = () => ({ isValid: false, error: 'Custom error' })
-      expect(validators.custom('x', fn)).toEqual({ isValid: false, error: 'Custom error' })
+      expect(validators.custom('x', fn)).toEqual({
+        isValid: false,
+        error: 'Custom error',
+      })
     })
   })
 })

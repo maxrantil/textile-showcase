@@ -13,9 +13,15 @@ test.describe('Gallery Browsing Complete Workflows', () => {
   })
 
   test.describe('Desktop Gallery Navigation', () => {
-    test('Complete keyboard navigation workflow', async ({ page, browserName }, testInfo) => {
+    test('Complete keyboard navigation workflow', async ({
+      page,
+      browserName,
+    }, testInfo) => {
       // Skip on mobile browsers - they use vertical gallery without arrow navigation
-      test.skip(testInfo.project.name.includes('Mobile'), 'Desktop-only test - mobile uses different gallery')
+      test.skip(
+        testInfo.project.name.includes('Mobile'),
+        'Desktop-only test - mobile uses different gallery'
+      )
 
       // Validate initial gallery state
       await galleryPage.validateGalleryStructure()
@@ -47,7 +53,10 @@ test.describe('Gallery Browsing Complete Workflows', () => {
 
     test('Gallery performance and loading', async ({}, testInfo) => {
       // Skip on mobile browsers - they use vertical gallery
-      test.skip(testInfo.project.name.includes('Mobile'), 'Desktop-only test - mobile uses different gallery')
+      test.skip(
+        testInfo.project.name.includes('Mobile'),
+        'Desktop-only test - mobile uses different gallery'
+      )
 
       const startTime = Date.now()
       await galleryPage.goto()
@@ -78,7 +87,10 @@ test.describe('Gallery Browsing Complete Workflows', () => {
       let retries = 0
       const maxRetries = 10
 
-      while ((!boundingBox || boundingBox.width === 0 || boundingBox.height === 0) && retries < maxRetries) {
+      while (
+        (!boundingBox || boundingBox.width === 0 || boundingBox.height === 0) &&
+        retries < maxRetries
+      ) {
         await page.waitForTimeout(100)
         boundingBox = await firstItem.boundingBox()
         retries++

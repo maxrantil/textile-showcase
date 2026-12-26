@@ -73,8 +73,7 @@ function makeSite(opts: { lock?: string } = {}): Site {
 
   return {
     dir,
-    calls: () =>
-      fs.readFileSync(callsFile, 'utf8').split('\n').filter(Boolean),
+    calls: () => fs.readFileSync(callsFile, 'utf8').split('\n').filter(Boolean),
     run: (env = {}) => {
       const r = spawnSync('bash', [releaseScript], {
         cwd: dir,
@@ -101,8 +100,7 @@ const START = 'pm2 start ecosystem.config.js --only idaromme-website'
 
 const read = (site: Site, f: string) =>
   fs.readFileSync(path.join(site.dir, f), 'utf8')
-const exists = (site: Site, f: string) =>
-  fs.existsSync(path.join(site.dir, f))
+const exists = (site: Site, f: string) => fs.existsSync(path.join(site.dir, f))
 
 describe('VPS release script (Issue #467)', () => {
   it('installs, promotes the new build and restarts on a first deploy', () => {
@@ -452,7 +450,9 @@ describe('production deploy workflow runs the release script (Issue #467)', () =
   // whatever commit was newest on master at deploy time
   it('checks out the commit this run built, and verifies it, before the release', () => {
     const resetAt = sshScript.indexOf('git reset --hard "$EXPECTED_SHA"')
-    const verifyAt = sshScript.indexOf('"$(git rev-parse HEAD)" != "$EXPECTED_SHA"')
+    const verifyAt = sshScript.indexOf(
+      '"$(git rev-parse HEAD)" != "$EXPECTED_SHA"'
+    )
     const envAt = sshScript.indexOf('cat > .env.local')
     const releaseAt = sshScript.indexOf('bash scripts/deploy/vps-release.sh')
 

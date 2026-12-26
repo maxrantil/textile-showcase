@@ -29,7 +29,9 @@ jest.mock('@/utils/image-helpers', () => ({
     (source: { asset: { _ref: string } }, options: { height?: number }) => {
       const [, id, dimensions, format] = source.asset._ref.split('-')
       const base = `https://cdn.sanity.io/images/testproject/testdataset/${id}-${dimensions}.${format}`
-      return options.height ? `${base}?h=700&q=75&fm=webp&fit=crop` : `${base}?w=800&q=80`
+      return options.height
+        ? `${base}?h=700&q=75&fm=webp&fit=crop`
+        : `${base}?w=800&q=80`
     }
   ),
 }))
@@ -151,6 +153,8 @@ describe('Home page — direct CDN preload (Issue #363)', () => {
 
   it('does not render FirstImage overlay — removed in Issue #366 (redundant after #363)', async () => {
     const { container } = await renderHome()
-    expect(container.querySelector('[data-first-image]')).not.toBeInTheDocument()
+    expect(
+      container.querySelector('[data-first-image]')
+    ).not.toBeInTheDocument()
   })
 })

@@ -10,8 +10,10 @@ Object.assign(globalThis, { TextEncoder, TextDecoder })
 // patches process-wide globals (timers.setImmediate, console, Date). Those patches
 // outlive this file and break React act() in later test files on the same worker.
 jest.mock('next/dist/server/node-environment', () => ({}))
-// eslint-disable-next-line @typescript-eslint/no-require-imports
-const { getMiddlewareMatchers } = require('next/dist/build/analysis/get-page-static-info')
+const {
+  getMiddlewareMatchers,
+  // eslint-disable-next-line @typescript-eslint/no-require-imports
+} = require('next/dist/build/analysis/get-page-static-info')
 
 const matchers: Array<{ regexp: string }> = getMiddlewareMatchers(
   config.matcher,

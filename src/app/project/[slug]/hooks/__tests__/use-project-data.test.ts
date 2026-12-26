@@ -27,8 +27,17 @@ const mockProject = {
 }
 
 const mockNavigation = {
-  current: { _id: 'abc123', title: 'Test Textile', slug: { current: 'test-textile' }, order: 1 },
-  previous: { _id: 'prev1', title: 'Previous Work', slug: { current: 'previous-work' } },
+  current: {
+    _id: 'abc123',
+    title: 'Test Textile',
+    slug: { current: 'test-textile' },
+    order: 1,
+  },
+  previous: {
+    _id: 'prev1',
+    title: 'Previous Work',
+    slug: { current: 'previous-work' },
+  },
   next: { _id: 'next1', title: 'Next Work', slug: { current: 'next-work' } },
 }
 
@@ -122,8 +131,14 @@ describe('getProjectWithNavigation', () => {
     const result = await getProjectWithNavigation('test-textile')
 
     expect(result.project).toEqual(mockProject)
-    expect(result.nextProject).toEqual({ slug: 'next-work', title: 'Next Work' })
-    expect(result.previousProject).toEqual({ slug: 'previous-work', title: 'Previous Work' })
+    expect(result.nextProject).toEqual({
+      slug: 'next-work',
+      title: 'Next Work',
+    })
+    expect(result.previousProject).toEqual({
+      slug: 'previous-work',
+      title: 'Previous Work',
+    })
   })
 
   it('returns project without navigation when navigation is null', async () => {
@@ -139,9 +154,7 @@ describe('getProjectWithNavigation', () => {
   })
 
   it('returns { project: null } when project not found', async () => {
-    mockResilientFetch
-      .mockResolvedValueOnce(null)
-      .mockResolvedValueOnce(null)
+    mockResilientFetch.mockResolvedValueOnce(null).mockResolvedValueOnce(null)
 
     const result = await getProjectWithNavigation('nonexistent')
 

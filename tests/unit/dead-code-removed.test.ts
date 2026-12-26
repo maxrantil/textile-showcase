@@ -36,7 +36,9 @@ describe('removed dead code (Issue #545)', () => {
   })
 
   it('UmamiEvents has no mobile menu events', () => {
-    expect(read('src/utils/analytics.ts')).not.toMatch(/mobileMenu(Open|Close|Toggle)/)
+    expect(read('src/utils/analytics.ts')).not.toMatch(
+      /mobileMenu(Open|Close|Toggle)/
+    )
   })
 })
 

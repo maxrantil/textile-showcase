@@ -11,7 +11,11 @@ export function generateProjectStructuredData(
   slug: string
 ) {
   const imageUrl = project.image
-    ? getOptimizedImageUrl(project.image, { width: 1200, height: 800, quality: 85 })
+    ? getOptimizedImageUrl(project.image, {
+        width: 1200,
+        height: 800,
+        quality: 85,
+      })
     : undefined
 
   return {

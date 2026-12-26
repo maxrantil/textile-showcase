@@ -7,7 +7,9 @@ import type { ImageSource } from '@/types/textile'
 
 // Mock image helpers
 jest.mock('@/utils/image-helpers', () => ({
-  getSimpleImageUrl: jest.fn(() => `https://cdn.sanity.io/images/test/simple.jpg`),
+  getSimpleImageUrl: jest.fn(
+    () => `https://cdn.sanity.io/images/test/simple.jpg`
+  ),
 }))
 
 const mockImageSource: ImageSource = {
@@ -34,7 +36,9 @@ describe('LockdownImage Component - Issue #266', () => {
     })
 
     it('renders null when src is null', () => {
-      const { container } = render(<LockdownImage src={null} alt="Test image" />)
+      const { container } = render(
+        <LockdownImage src={null} alt="Test image" />
+      )
       expect(container.firstChild).toBeNull()
     })
 

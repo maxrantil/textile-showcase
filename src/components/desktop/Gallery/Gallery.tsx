@@ -272,15 +272,19 @@ export default function Gallery({ designs }: GalleryProps) {
   }, [designs.length, pathname, scrollToIndex, checkScrollBounds])
 
   // Save position and focus before navigation
-  const handleNavigate = useCallback((clickedIndex?: number) => {
-    // Use clicked index if provided, otherwise use currentIndex (for keyboard navigation)
-    const indexToSave = clickedIndex !== undefined ? clickedIndex : currentIndex
-    scrollManager.saveImmediate(indexToSave, pathname ?? undefined)
-    // Save current focused element index for restoration
-    if (typeof window !== 'undefined') {
-      sessionStorage.setItem('galleryFocusIndex', indexToSave.toString())
-    }
-  }, [pathname, currentIndex])
+  const handleNavigate = useCallback(
+    (clickedIndex?: number) => {
+      // Use clicked index if provided, otherwise use currentIndex (for keyboard navigation)
+      const indexToSave =
+        clickedIndex !== undefined ? clickedIndex : currentIndex
+      scrollManager.saveImmediate(indexToSave, pathname ?? undefined)
+      // Save current focused element index for restoration
+      if (typeof window !== 'undefined') {
+        sessionStorage.setItem('galleryFocusIndex', indexToSave.toString())
+      }
+    },
+    [pathname, currentIndex]
+  )
 
   // Keyboard navigation (with vim keybindings)
   useEffect(() => {

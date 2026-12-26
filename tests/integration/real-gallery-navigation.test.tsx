@@ -107,10 +107,15 @@ describe('Gallery Navigation Integration Tests', () => {
       render(<Gallery designs={realTestDesigns} />)
 
       // Find the link element (Link component renders as <a> tag)
-      const firstDesignLink = screen.getByRole('link', { name: /Sustainable Cotton Weave/ })
+      const firstDesignLink = screen.getByRole('link', {
+        name: /Sustainable Cotton Weave/,
+      })
 
       // Should have correct href for navigation
-      expect(firstDesignLink).toHaveAttribute('href', '/project/sustainable-cotton-weave')
+      expect(firstDesignLink).toHaveAttribute(
+        'href',
+        '/project/sustainable-cotton-weave'
+      )
     })
 
     it('should display all designs with real content', () => {
@@ -160,10 +165,15 @@ describe('Gallery Navigation Integration Tests', () => {
       render(<Gallery designs={realTestDesigns} />)
 
       // Find the link element for the second design
-      const secondDesignLink = screen.getByRole('link', { name: /Organic Hemp Fiber/ })
+      const secondDesignLink = screen.getByRole('link', {
+        name: /Organic Hemp Fiber/,
+      })
 
       // Should have correct href for navigation
-      expect(secondDesignLink).toHaveAttribute('href', '/project/organic-hemp-fiber')
+      expect(secondDesignLink).toHaveAttribute(
+        'href',
+        '/project/organic-hemp-fiber'
+      )
     })
 
     it('should render responsive layout', () => {
@@ -197,7 +207,9 @@ describe('Gallery Navigation Integration Tests', () => {
       render(<Gallery designs={designsWithoutSlug} />)
 
       // Find the link element
-      const designLink = screen.getByRole('link', { name: /Sustainable Cotton Weave/ })
+      const designLink = screen.getByRole('link', {
+        name: /Sustainable Cotton Weave/,
+      })
 
       // Should fallback to using _id for navigation in href
       expect(designLink).toHaveAttribute('href', '/project/design-1')
@@ -210,9 +222,18 @@ describe('Gallery Navigation Integration Tests', () => {
 
       const images = screen.getAllByRole('img')
       // Images use descriptive alt text with "Textile design artwork:" prefix (WCAG AA compliance)
-      expect(images[0]).toHaveAttribute('alt', 'Textile design artwork: Sustainable Cotton Weave')
-      expect(images[1]).toHaveAttribute('alt', 'Textile design artwork: Organic Hemp Fiber')
-      expect(images[2]).toHaveAttribute('alt', 'Textile design artwork: Recycled Wool Blend')
+      expect(images[0]).toHaveAttribute(
+        'alt',
+        'Textile design artwork: Sustainable Cotton Weave'
+      )
+      expect(images[1]).toHaveAttribute(
+        'alt',
+        'Textile design artwork: Organic Hemp Fiber'
+      )
+      expect(images[2]).toHaveAttribute(
+        'alt',
+        'Textile design artwork: Recycled Wool Blend'
+      )
     })
 
     it('should handle real Sanity image URLs', () => {

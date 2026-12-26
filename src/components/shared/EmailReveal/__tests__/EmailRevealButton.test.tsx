@@ -175,7 +175,9 @@ describe('EmailRevealButton', () => {
     it('should_render_valid_html_structure', () => {
       const { container } = render(<EmailRevealButton />)
 
-      expect(container.querySelector('.email-reveal-container')).toBeInTheDocument()
+      expect(
+        container.querySelector('.email-reveal-container')
+      ).toBeInTheDocument()
       expect(container.querySelector('button')).toBeInTheDocument()
     })
 

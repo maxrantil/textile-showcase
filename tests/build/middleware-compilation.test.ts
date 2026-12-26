@@ -39,9 +39,7 @@ describe('Middleware Build Artifact Validation', () => {
 
     it('should have compiled proxy in .next/server/proxy.js', () => {
       if (!compiledMiddlewareExists) {
-        console.warn(
-          '⚠️  No compiled proxy found. Run `npm run build` first.'
-        )
+        console.warn('⚠️  No compiled proxy found. Run `npm run build` first.')
         // Skip this test if no build exists (e.g., in CI without build step)
         return
       }
@@ -79,8 +77,7 @@ describe('Middleware Build Artifact Validation', () => {
         return
       }
 
-      const hasOldUmamiDomain =
-        compiledMiddlewareContent.includes('umami.is')
+      const hasOldUmamiDomain = compiledMiddlewareContent.includes('umami.is')
 
       if (hasOldUmamiDomain) {
         throw new Error(

@@ -86,7 +86,9 @@ export class ProjectPage {
    */
   async waitForImages() {
     // Wait for at least one image to be present
-    await this.projectImages.first().waitFor({ state: 'attached', timeout: 10000 })
+    await this.projectImages
+      .first()
+      .waitFor({ state: 'attached', timeout: 10000 })
   }
 
   /**

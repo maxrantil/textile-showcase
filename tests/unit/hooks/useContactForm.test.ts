@@ -123,7 +123,9 @@ describe('useContactForm', () => {
     it('should_set_errors_and_not_call_fetch_when_form_invalid', async () => {
       const { result } = renderHook(() => useContactForm())
 
-      const fakeEvent = { preventDefault: jest.fn() } as unknown as React.FormEvent
+      const fakeEvent = {
+        preventDefault: jest.fn(),
+      } as unknown as React.FormEvent
 
       await act(async () => {
         await result.current.handleSubmit(fakeEvent)
@@ -153,7 +155,9 @@ describe('useContactForm', () => {
       const { result } = renderHook(() => useContactForm())
       fillValidForm(result.current)
 
-      const fakeEvent = { preventDefault: jest.fn() } as unknown as React.FormEvent
+      const fakeEvent = {
+        preventDefault: jest.fn(),
+      } as unknown as React.FormEvent
 
       await act(async () => {
         await result.current.handleSubmit(fakeEvent)

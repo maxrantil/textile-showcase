@@ -9,11 +9,7 @@ describe('BaseFormField', () => {
   describe('Desktop classPrefix', () => {
     it('should_apply_desktop_form_field_wrapper_class', () => {
       const { container } = render(
-        <BaseFormField
-          label="Name"
-          type="text"
-          classPrefix="desktop"
-        />
+        <BaseFormField label="Name" type="text" classPrefix="desktop" />
       )
 
       expect(container.firstChild).toHaveClass('desktop-form-field')
@@ -58,11 +54,7 @@ describe('BaseFormField', () => {
   describe('Mobile classPrefix', () => {
     it('should_apply_mobile_form_field_wrapper_class', () => {
       const { container } = render(
-        <BaseFormField
-          label="Name"
-          type="text"
-          classPrefix="mobile"
-        />
+        <BaseFormField label="Name" type="text" classPrefix="mobile" />
       )
 
       expect(container.firstChild).toHaveClass('mobile-form-field')
@@ -140,15 +132,15 @@ describe('BaseFormField', () => {
     })
 
     it('should_associate_label_with_email_input', () => {
-      render(
-        <BaseFormField label="Email" type="email" classPrefix="desktop" />
-      )
+      render(<BaseFormField label="Email" type="email" classPrefix="desktop" />)
 
       expect(screen.getByLabelText('Email')).toBeInTheDocument()
     })
 
     it('should_generate_id_from_label_text_lowercased', () => {
-      render(<BaseFormField label="My Field" type="text" classPrefix="desktop" />)
+      render(
+        <BaseFormField label="My Field" type="text" classPrefix="desktop" />
+      )
 
       const input = screen.getByRole('textbox')
       expect(input).toHaveAttribute('id', 'field-my-field')
@@ -211,9 +203,7 @@ describe('BaseFormField', () => {
     })
 
     it('should_not_show_error_span_when_no_error', () => {
-      render(
-        <BaseFormField label="Name" type="text" classPrefix="desktop" />
-      )
+      render(<BaseFormField label="Name" type="text" classPrefix="desktop" />)
 
       expect(screen.queryByRole('alert')).not.toBeInTheDocument()
     })
@@ -384,7 +374,12 @@ describe('BaseFormField', () => {
           label="Name"
           type="text"
           classPrefix="desktop"
-          extraInputProps={{ autoComplete: 'name', 'data-testid': 'name-input' } as React.InputHTMLAttributes<HTMLInputElement>}
+          extraInputProps={
+            {
+              autoComplete: 'name',
+              'data-testid': 'name-input',
+            } as React.InputHTMLAttributes<HTMLInputElement>
+          }
         />
       )
 
@@ -398,7 +393,11 @@ describe('BaseFormField', () => {
           label="Message"
           type="textarea"
           classPrefix="desktop"
-          extraTextareaProps={{ 'data-testid': 'msg-textarea' } as React.TextareaHTMLAttributes<HTMLTextAreaElement>}
+          extraTextareaProps={
+            {
+              'data-testid': 'msg-textarea',
+            } as React.TextareaHTMLAttributes<HTMLTextAreaElement>
+          }
         />
       )
 

@@ -21,7 +21,9 @@ const specCode = specText
 
 const smokeCommand = workflowText
   .split('\n')
-  .find((l) => l.includes('npx playwright test tests/e2e/production-smoke.spec.ts'))
+  .find((l) =>
+    l.includes('npx playwright test tests/e2e/production-smoke.spec.ts')
+  )
 
 describe('production smoke tests (Issue #524)', () => {
   it('has no fixed sleeps', () => {
@@ -53,10 +55,14 @@ describe('production smoke tests (Issue #524)', () => {
 // The smoke step, from its name to the next step
 const smokeStep = (() => {
   const lines = workflowText.split('\n')
-  const start = lines.findIndex((l) => /- name: Run production smoke tests/.test(l))
+  const start = lines.findIndex((l) =>
+    /- name: Run production smoke tests/.test(l)
+  )
   const rest = lines.slice(start + 1)
   const end = rest.findIndex((l) => /^\s*- (name|uses):/.test(l))
-  return start < 0 ? '' : lines.slice(start, start + 1 + (end < 0 ? rest.length : end)).join('\n')
+  return start < 0
+    ? ''
+    : lines.slice(start, start + 1 + (end < 0 ? rest.length : end)).join('\n')
 })()
 
 describe('production smoke step base URL (Issue #529)', () => {

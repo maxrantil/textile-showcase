@@ -50,9 +50,11 @@ test.describe('Gallery Performance Optimization E2E Tests', () => {
       }
 
       // Desktop gallery component should be visible (CSS media query shows it on desktop)
-      await expect(page.locator('[data-testid="desktop-gallery"]')).toBeVisible({
-        timeout: 3000,
-      })
+      await expect(page.locator('[data-testid="desktop-gallery"]')).toBeVisible(
+        {
+          timeout: 3000,
+        }
+      )
 
       // Mobile gallery is in DOM but CSS-hidden on desktop (Issue #348: CSS media query approach)
       const mobileGallery = page.locator('[data-testid="mobile-gallery"]')
@@ -90,9 +92,10 @@ test.describe('Gallery Performance Optimization E2E Tests', () => {
 
       // At least one gallery should be immediately visible (SSR rendered)
       // Use viewport-aware selector — both galleries are in SSR HTML but only one is visible via CSS (Issue #348)
-      const gallerySelector = page.viewportSize()!.width < 768
-        ? '[data-testid="mobile-gallery"]'
-        : '[data-testid="desktop-gallery"]'
+      const gallerySelector =
+        page.viewportSize()!.width < 768
+          ? '[data-testid="mobile-gallery"]'
+          : '[data-testid="desktop-gallery"]'
       await expect(page.locator(gallerySelector)).toBeVisible({
         timeout: 3000,
       })
@@ -156,9 +159,10 @@ test.describe('Gallery Performance Optimization E2E Tests', () => {
       // Wait for gallery to fully load
       await page.waitForLoadState('networkidle')
       // Use viewport-aware selector — both galleries are in SSR HTML but only one is visible via CSS (Issue #348)
-      const gallerySelector = page.viewportSize()!.width < 768
-        ? '[data-testid="mobile-gallery"]'
-        : '[data-testid="desktop-gallery"]'
+      const gallerySelector =
+        page.viewportSize()!.width < 768
+          ? '[data-testid="mobile-gallery"]'
+          : '[data-testid="desktop-gallery"]'
       await expect(page.locator(gallerySelector)).toBeVisible()
 
       const loadTime = Date.now() - startTime
@@ -307,10 +311,13 @@ test.describe('Gallery Performance Optimization E2E Tests', () => {
       // Issue #348: Gallery is SSR-rendered — both galleries are in the initial HTML.
       // Aborting DesktopGallery JS requests does not remove the SSR HTML; gallery remains present.
       // Verify the page does not crash and the gallery is present in the DOM.
-      const gallerySelector = page.viewportSize()!.width < 768
-        ? '[data-testid="mobile-gallery"]'
-        : '[data-testid="desktop-gallery"]'
-      await expect(page.locator(gallerySelector)).toBeAttached({ timeout: 5000 })
+      const gallerySelector =
+        page.viewportSize()!.width < 768
+          ? '[data-testid="mobile-gallery"]'
+          : '[data-testid="desktop-gallery"]'
+      await expect(page.locator(gallerySelector)).toBeAttached({
+        timeout: 5000,
+      })
 
       await page.waitForTimeout(2000)
 
@@ -321,7 +328,10 @@ test.describe('Gallery Performance Optimization E2E Tests', () => {
     test('should_provide_fallback_navigation_when_gallery_fails', async ({}, testInfo) => {
       // Skip on mobile - this tests desktop navigation visibility fallback
       // Mobile uses hamburger menu with different UX patterns
-      test.skip(testInfo.project.name.includes('Mobile'), 'Desktop navigation fallback test')
+      test.skip(
+        testInfo.project.name.includes('Mobile'),
+        'Desktop navigation fallback test'
+      )
 
       // Mock all gallery imports to fail
       await page.route('**/Gallery**', (route) => {
@@ -332,7 +342,9 @@ test.describe('Gallery Performance Optimization E2E Tests', () => {
 
       // Navigation should still work
       await expect(page.locator('header')).toBeVisible()
-      await expect(page.locator('nav, [role="navigation"]').first()).toBeVisible()
+      await expect(
+        page.locator('nav, [role="navigation"]').first()
+      ).toBeVisible()
 
       // User should still be able to navigate even when gallery fails
       // Test validates: Navigation works despite gallery component failure
@@ -381,20 +393,28 @@ test.describe('Gallery Performance Optimization E2E Tests', () => {
       // The non-applicable gallery has display:none — check not.toBeVisible() instead of count()==0.
       if (isMobile) {
         // Mobile viewport should show mobile gallery only
-        await expect(page.locator('[data-testid="mobile-gallery"]')).toBeVisible({
+        await expect(
+          page.locator('[data-testid="mobile-gallery"]')
+        ).toBeVisible({
           timeout: 3000,
         })
 
         // Desktop gallery is in DOM but hidden via CSS on mobile
-        await expect(page.locator('[data-testid="desktop-gallery"]')).not.toBeVisible()
+        await expect(
+          page.locator('[data-testid="desktop-gallery"]')
+        ).not.toBeVisible()
       } else {
         // Desktop viewport should show desktop gallery only
-        await expect(page.locator('[data-testid="desktop-gallery"]')).toBeVisible({
+        await expect(
+          page.locator('[data-testid="desktop-gallery"]')
+        ).toBeVisible({
           timeout: 3000,
         })
 
         // Mobile gallery is in DOM but hidden via CSS on desktop
-        await expect(page.locator('[data-testid="mobile-gallery"]')).not.toBeVisible()
+        await expect(
+          page.locator('[data-testid="mobile-gallery"]')
+        ).not.toBeVisible()
       }
 
       // Verify no hydration errors occurred
@@ -449,9 +469,10 @@ test.describe('Gallery Performance Optimization E2E Tests', () => {
       //   - Purpose: Validate graceful degradation on slow networks
       //   - Evidence-based: See PERFORMANCE-BASELINE-INVESTIGATION-2025-11-18.md
       // Use viewport-aware selector — both galleries are in SSR HTML but only one is visible via CSS
-      const gallerySelector = page.viewportSize()!.width < 768
-        ? '[data-testid="mobile-gallery"]'
-        : '[data-testid="desktop-gallery"]'
+      const gallerySelector =
+        page.viewportSize()!.width < 768
+          ? '[data-testid="mobile-gallery"]'
+          : '[data-testid="desktop-gallery"]'
       await expect(page.locator(gallerySelector)).toBeVisible({ timeout: 6000 })
 
       const totalTime = Date.now() - startTime
@@ -471,16 +492,20 @@ test.describe('Gallery Performance Optimization E2E Tests', () => {
       const menuButton = page.locator(
         'button:has-text("Menu"), [aria-label*="menu"]'
       )
-      if ((await menuButton.count()) > 0 && (await menuButton.first().isVisible())) {
+      if (
+        (await menuButton.count()) > 0 &&
+        (await menuButton.first().isVisible())
+      ) {
         await menuButton.first().click()
         // Menu should open (test basic interactivity)
       }
 
       // Gallery should still hydrate properly
       // Use viewport-aware selector — both galleries are in SSR HTML but only one is visible via CSS (Issue #348)
-      const gallerySelector = page.viewportSize()!.width < 768
-        ? '[data-testid="mobile-gallery"]'
-        : '[data-testid="desktop-gallery"]'
+      const gallerySelector =
+        page.viewportSize()!.width < 768
+          ? '[data-testid="mobile-gallery"]'
+          : '[data-testid="desktop-gallery"]'
       await expect(page.locator(gallerySelector)).toBeVisible({ timeout: 3000 })
     })
 

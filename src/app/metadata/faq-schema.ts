@@ -65,7 +65,7 @@ export const portfolioFAQItems: FAQItem[] = [
   {
     question: 'Are the textile pieces for sale?',
     answer:
-      'Select pieces from Ida Romme\'s portfolio are available for purchase. Availability varies by piece. For inquiries about purchasing or commissioning work, please use the contact form on the website.',
+      "Select pieces from Ida Romme's portfolio are available for purchase. Availability varies by piece. For inquiries about purchasing or commissioning work, please use the contact form on the website.",
   },
 ]
 

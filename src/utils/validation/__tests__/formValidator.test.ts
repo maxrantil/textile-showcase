@@ -104,7 +104,9 @@ describe('validateField', () => {
     })
 
     it('returns valid when pattern matches', () => {
-      expect(validateField('abc', { pattern: /^[a-z]+$/ }, 'code').isValid).toBe(true)
+      expect(
+        validateField('abc', { pattern: /^[a-z]+$/ }, 'code').isValid
+      ).toBe(true)
     })
   })
 
@@ -124,7 +126,11 @@ describe('validateField', () => {
 
   describe('valid field returns no error', () => {
     it('returns { isValid: true } with no error for fully valid input', () => {
-      const result = validateField('John', { required: true, minLength: 2, maxLength: 100 })
+      const result = validateField('John', {
+        required: true,
+        minLength: 2,
+        maxLength: 100,
+      })
       expect(result).toEqual({ isValid: true })
     })
   })
@@ -133,7 +139,11 @@ describe('validateField', () => {
 describe('validateForm', () => {
   it('returns isValid true when all fields are valid', () => {
     const result = validateForm(
-      { name: 'John', email: 'john@example.com', message: 'Hello world this is my message' },
+      {
+        name: 'John',
+        email: 'john@example.com',
+        message: 'Hello world this is my message',
+      },
       contactRules
     )
     expect(result.isValid).toBe(true)
@@ -142,7 +152,11 @@ describe('validateForm', () => {
 
   it('returns isValid false when name is missing', () => {
     const result = validateForm(
-      { name: '', email: 'john@example.com', message: 'Valid message content here' },
+      {
+        name: '',
+        email: 'john@example.com',
+        message: 'Valid message content here',
+      },
       contactRules
     )
     expect(result.isValid).toBe(false)
@@ -151,7 +165,11 @@ describe('validateForm', () => {
 
   it('returns isValid false when email is invalid', () => {
     const result = validateForm(
-      { name: 'John', email: 'notanemail', message: 'Valid message content here' },
+      {
+        name: 'John',
+        email: 'notanemail',
+        message: 'Valid message content here',
+      },
       contactRules
     )
     expect(result.isValid).toBe(false)
@@ -194,18 +212,29 @@ describe('createDebouncedValidator', () => {
 
   it('calls onValidation after debounce delay', () => {
     const onValidation = jest.fn()
-    const debouncedValidate = createDebouncedValidator(contactRules, onValidation, 300)
+    const debouncedValidate = createDebouncedValidator(
+      contactRules,
+      onValidation,
+      300
+    )
 
     debouncedValidate('name', 'John')
     expect(onValidation).not.toHaveBeenCalled()
 
     jest.advanceTimersByTime(300)
-    expect(onValidation).toHaveBeenCalledWith('name', expect.objectContaining({ isValid: true }))
+    expect(onValidation).toHaveBeenCalledWith(
+      'name',
+      expect.objectContaining({ isValid: true })
+    )
   })
 
   it('debounces multiple rapid calls — only fires once', () => {
     const onValidation = jest.fn()
-    const debouncedValidate = createDebouncedValidator(contactRules, onValidation, 300)
+    const debouncedValidate = createDebouncedValidator(
+      contactRules,
+      onValidation,
+      300
+    )
 
     debouncedValidate('name', 'J')
     debouncedValidate('name', 'Jo')
@@ -218,7 +247,10 @@ describe('createDebouncedValidator', () => {
 
   it('does not call onValidation for unknown field', () => {
     const onValidation = jest.fn()
-    const debouncedValidate = createDebouncedValidator(contactRules, onValidation)
+    const debouncedValidate = createDebouncedValidator(
+      contactRules,
+      onValidation
+    )
 
     debouncedValidate('unknownField', 'value')
     jest.advanceTimersByTime(500)
@@ -227,7 +259,10 @@ describe('createDebouncedValidator', () => {
 
   it('uses 300ms default debounce when not specified', () => {
     const onValidation = jest.fn()
-    const debouncedValidate = createDebouncedValidator(contactRules, onValidation)
+    const debouncedValidate = createDebouncedValidator(
+      contactRules,
+      onValidation
+    )
 
     debouncedValidate('name', 'John')
     jest.advanceTimersByTime(299)
@@ -284,7 +319,11 @@ describe('FormValidator class', () => {
     })
 
     it('returns isValid false for invalid form data', () => {
-      const result = validator.validateForm({ name: '', email: '', message: '' })
+      const result = validator.validateForm({
+        name: '',
+        email: '',
+        message: '',
+      })
       expect(result.isValid).toBe(false)
     })
 
@@ -331,7 +370,9 @@ describe('FormValidator class', () => {
 
     it('returns error message for invalid field', () => {
       validator.validateField('email', 'notanemail')
-      expect(validator.getFieldError('email')).toBe('Please enter a valid email address')
+      expect(validator.getFieldError('email')).toBe(
+        'Please enter a valid email address'
+      )
     })
   })
 

@@ -17,8 +17,11 @@ export class HomePage {
   // Viewport-aware: scoped to visible gallery (both galleries in SSR DOM after Issue #348)
   get projectCards(): Locator {
     const viewport = this.page.viewportSize()
-    const galleryTestId = !viewport || viewport.width < 768 ? 'mobile-gallery' : 'desktop-gallery'
-    return this.page.locator(`[data-testid="${galleryTestId}"] [data-testid^="gallery-item-"]`)
+    const galleryTestId =
+      !viewport || viewport.width < 768 ? 'mobile-gallery' : 'desktop-gallery'
+    return this.page.locator(
+      `[data-testid="${galleryTestId}"] [data-testid^="gallery-item-"]`
+    )
   }
 
   get firstProject(): Locator {

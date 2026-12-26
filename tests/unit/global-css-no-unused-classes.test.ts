@@ -68,19 +68,34 @@ describe('global CSS (Issue #554)', () => {
     '%s only styles classes that are rendered',
     (rel) => {
       const unused = new Set<string>()
-      postcss.parse(fs.readFileSync(path.join(root, rel), 'utf8')).walkRules((rule) => {
-        if (rule.parent?.type === 'atrule' && /keyframes/i.test((rule.parent as postcss.AtRule).name)) return
-        for (const selector of rule.selectors) {
-          for (const cls of classesIn(selector)) if (!isRendered(cls)) unused.add(cls)
-        }
-      })
+      postcss
+        .parse(fs.readFileSync(path.join(root, rel), 'utf8'))
+        .walkRules((rule) => {
+          if (
+            rule.parent?.type === 'atrule' &&
+            /keyframes/i.test((rule.parent as postcss.AtRule).name)
+          )
+            return
+          for (const selector of rule.selectors) {
+            for (const cls of classesIn(selector))
+              if (!isRendered(cls)) unused.add(cls)
+          }
+        })
       expect([...unused].sort()).toEqual([])
     }
   )
 
   it('keeps the two deferred.css copies identical', () => {
-    expect(fs.readFileSync(path.join(root, 'public/styles/critical/deferred.css'), 'utf8')).toBe(
-      fs.readFileSync(path.join(root, 'src/styles/critical/deferred.css'), 'utf8')
+    expect(
+      fs.readFileSync(
+        path.join(root, 'public/styles/critical/deferred.css'),
+        'utf8'
+      )
+    ).toBe(
+      fs.readFileSync(
+        path.join(root, 'src/styles/critical/deferred.css'),
+        'utf8'
+      )
     )
   })
 })
