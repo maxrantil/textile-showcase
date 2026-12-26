@@ -24,19 +24,20 @@ if [ "$1" = "ci" ]; then
     mkdir -p node_modules && touch node_modules/partial
     exit 1
   fi
+  # npm ci empties node_modules first; the site must not be running from it
+  [ -d "$SITE/node_modules" ] && echo "live node_modules present during npm ci" >> "$CALLS"
   mkdir -p node_modules/next/dist/bin && touch node_modules/installed
   echo "\${STUB_NPM_TREE:-new}" > node_modules/next/dist/bin/next
 fi`,
   pm2: `#!/bin/bash
 echo "pm2 $*" >> "$CALLS"
 case "$1 $2" in
-  "delete "*) [ "\${STUB_PM2_HAS_APP:-1}" = 1 ] || exit 1 ;;
-  "start ecosystem.config.js")
+  "describe "*) echo "│ exec mode │ \${STUB_PM2_MODE:-cluster_mode} │" ;;
+  "reload ecosystem.config.js")
     if [ -n "\${STUB_PM2_START_CHECK:-}" ] && [ -f "$STUB_PM2_START_CHECK" ]; then
       echo "pm2 $* [cache present]" >> "$CALLS"
     fi
-    [ "\${STUB_PM2_START_FAIL:-}" = 1 ] && exit 1 ;;
-  "start idaromme-website") [ -f node_modules/next/dist/bin/next ] || exit 42 ;;
+    [ "\${STUB_PM2_RELOAD_FAIL:-}" = 1 ] && exit 1 ;;
 esac
 exit 0`,
 }
@@ -56,6 +57,7 @@ function makeSite(opts: { lock?: string } = {}): Site {
   }
   const callsFile = path.join(dir, '.calls')
   fs.writeFileSync(callsFile, '')
+  fs.writeFileSync(path.join(dir, 'package.json'), '{}')
   fs.writeFileSync(path.join(dir, 'package-lock.json'), opts.lock ?? 'lock-v1')
   fs.mkdirSync(path.join(dir, '.next'))
   fs.writeFileSync(path.join(dir, '.next/BUILD_ID'), 'old')
@@ -73,6 +75,7 @@ function makeSite(opts: { lock?: string } = {}): Site {
           PATH: `${bin}:/usr/bin:/bin`,
           HOME: dir,
           CALLS: callsFile,
+          SITE: dir,
           ...env,
         } as unknown as NodeJS.ProcessEnv,
         encoding: 'utf8',
@@ -82,6 +85,8 @@ function makeSite(opts: { lock?: string } = {}): Site {
   }
 }
 
+const DESCRIBE = 'pm2 describe idaromme-website'
+const RELOAD = 'pm2 reload ecosystem.config.js --only idaromme-website'
 const START = 'pm2 start ecosystem.config.js --only idaromme-website'
 
 const read = (site: Site, f: string) =>
@@ -98,32 +103,61 @@ describe('VPS release script (Issue #467)', () => {
     expect(read(site, '.next/BUILD_ID')).toBe('new')
     expect(exists(site, '.next.incoming')).toBe(false)
     expect(exists(site, '.next.backup')).toBe(false)
-    expect(site.calls()).toContain(START)
+    expect(site.calls()).toContain(RELOAD)
     expect(site.calls()).toContain('pm2 save')
   })
 
-  it('recreates the PM2 process from ecosystem.config.js so its options apply', () => {
+  // Issue #565: delete + start (or restart) leaves nothing listening on 3001
+  // until the new process is up; reload starts it before stopping the old one
+  it('reloads from ecosystem.config.js and never stops the running process', () => {
     const site = makeSite()
-    site.run()
-    const calls = site.calls()
-    expect(calls).not.toContain('pm2 restart idaromme-website')
-    expect(calls.lastIndexOf('pm2 delete idaromme-website')).toBeGreaterThan(-1)
-    expect(calls.lastIndexOf('pm2 delete idaromme-website')).toBeLessThan(
-      calls.indexOf(START)
-    )
+    expect(site.run().status).toBe(0)
+    expect(site.calls().filter((c) => c.startsWith('pm2 '))).toEqual([
+      DESCRIBE,
+      RELOAD,
+      'pm2 save',
+    ])
   })
 
-  it('stops PM2 before reinstalling dependencies (Issue #302)', () => {
+  // pm2 reload keeps the mode a process was first started in, so a fork-mode
+  // process would never get the overlap (checked with PM2 7.0.4)
+  it('removes a fork-mode process first, so the reload starts it in cluster mode', () => {
     const site = makeSite()
-    site.run()
-    const calls = site.calls()
-    expect(calls.indexOf('pm2 stop idaromme-website')).toBeGreaterThan(-1)
-    expect(calls.indexOf('pm2 stop idaromme-website')).toBeLessThan(
-      calls.indexOf('npm ci --omit=dev')
-    )
+    expect(site.run({ STUB_PM2_MODE: 'fork_mode' }).status).toBe(0)
+    expect(site.calls().filter((c) => c.startsWith('pm2 '))).toEqual([
+      DESCRIBE,
+      'pm2 delete idaromme-website',
+      RELOAD,
+      'pm2 save',
+    ])
   })
 
-  it('skips npm ci and the PM2 stop when the lockfile and Node are unchanged', () => {
+  it('installs beside the live node_modules, which stays in place (Issue #565)', () => {
+    const site = makeSite()
+    fs.mkdirSync(path.join(site.dir, 'node_modules'))
+    fs.writeFileSync(path.join(site.dir, 'node_modules/old'), '')
+    expect(site.run().status).toBe(0)
+    expect(site.calls()).toContain('live node_modules present during npm ci')
+    expect(exists(site, 'node_modules/old')).toBe(false)
+    expect(exists(site, 'node_modules/installed')).toBe(true)
+    expect(exists(site, '.install.incoming')).toBe(false)
+  })
+
+  it('installs from the files of the deployed commit, not a leftover staging directory', () => {
+    const site = makeSite()
+    fs.mkdirSync(path.join(site.dir, '.install.incoming/node_modules'), {
+      recursive: true,
+    })
+    fs.writeFileSync(
+      path.join(site.dir, '.install.incoming/node_modules/stale'),
+      ''
+    )
+    expect(site.run().status).toBe(0)
+    expect(exists(site, 'node_modules/stale')).toBe(false)
+    expect(exists(site, 'node_modules/installed')).toBe(true)
+  })
+
+  it('skips npm ci when the lockfile and Node are unchanged', () => {
     const site = makeSite()
     site.run()
     fs.mkdirSync(path.join(site.dir, '.next.incoming'))
@@ -133,8 +167,7 @@ describe('VPS release script (Issue #467)', () => {
     const r = site.run()
     expect(r.status).toBe(0)
     expect(site.calls()).not.toContain('npm ci --omit=dev')
-    expect(site.calls()).not.toContain('pm2 stop idaromme-website')
-    expect(site.calls()).toContain(START)
+    expect(site.calls()).toContain(RELOAD)
     expect(read(site, '.next/BUILD_ID')).toBe('newer')
     expect(exists(site, 'node_modules/installed')).toBe(true)
   })
@@ -167,13 +200,13 @@ describe('VPS release script (Issue #467)', () => {
     expect(site.calls()).toContain('npm ci --omit=dev')
   })
 
-  it('keeps the running build and restarts PM2 when npm ci fails', () => {
+  it('keeps the running build and leaves PM2 alone when npm ci fails', () => {
     const site = makeSite()
     const r = site.run({ STUB_NPM_FAIL: '1' })
     expect(r.status).not.toBe(0)
     expect(read(site, '.next/BUILD_ID')).toBe('old')
     expect(exists(site, 'node_modules/.deploy-lock-hash')).toBe(false)
-    expect(site.calls()).toContain('pm2 start idaromme-website')
+    expect(site.calls()).toEqual(['npm ci --omit=dev'])
   })
 
   // Issue #494: npm ci used to run after rm -rf node_modules, so a failed
@@ -189,7 +222,7 @@ describe('VPS release script (Issue #467)', () => {
       return site
     }
 
-    it('restores the previous node_modules and restarts the running build', () => {
+    it('keeps the installed node_modules and the running process', () => {
       const site = siteWithPreviousInstall()
       const stamp = read(site, 'node_modules/.deploy-lock-hash')
 
@@ -201,8 +234,7 @@ describe('VPS release script (Issue #467)', () => {
       expect(read(site, 'node_modules/.deploy-lock-hash')).toBe(stamp)
       expect(read(site, '.next/BUILD_ID')).toBe('new')
       expect(read(site, '.next.incoming/BUILD_ID')).toBe('newer')
-      expect(site.calls()).toContain('pm2 start idaromme-website')
-      expect(r.out).not.toContain('Could not restore PM2 process')
+      expect(site.calls().filter((c) => c.startsWith('pm2 '))).toEqual([])
       expect(exists(site, 'node_modules.previous')).toBe(false)
     })
 
@@ -218,14 +250,14 @@ describe('VPS release script (Issue #467)', () => {
     })
   })
 
-  it('restores the previous node_modules with the previous build when the PM2 start fails', () => {
+  it('restores the previous node_modules with the previous build when the PM2 reload fails', () => {
     const site = makeSite()
     expect(site.run({ STUB_NPM_TREE: 'old' }).status).toBe(0)
     fs.mkdirSync(path.join(site.dir, '.next.incoming'))
     fs.writeFileSync(path.join(site.dir, '.next.incoming/BUILD_ID'), 'newer')
     fs.writeFileSync(path.join(site.dir, 'package-lock.json'), 'lock-v2')
 
-    const r = site.run({ STUB_PM2_START_FAIL: '1' })
+    const r = site.run({ STUB_PM2_RELOAD_FAIL: '1' })
 
     expect(r.status).not.toBe(0)
     expect(read(site, '.next/BUILD_ID')).toBe('new')
@@ -241,6 +273,7 @@ describe('VPS release script (Issue #467)', () => {
       path.join(site.dir, 'node_modules.previous')
     )
     fs.mkdirSync(path.join(site.dir, '.next.incoming'))
+    fs.writeFileSync(path.join(site.dir, 'package-lock.json'), 'lock-v2')
 
     const r = site.run({ STUB_NPM_FAIL: '1' })
 
@@ -259,12 +292,19 @@ describe('VPS release script (Issue #467)', () => {
     expect(exists(site, 'node_modules/installed')).toBe(true)
   })
 
-  it('restores the previous build and starts it again when the PM2 start fails', () => {
+  it('restores the previous build and starts it again when the PM2 reload fails', () => {
     const site = makeSite()
-    const r = site.run({ STUB_PM2_START_FAIL: '1' })
+    const r = site.run({ STUB_PM2_RELOAD_FAIL: '1' })
     expect(r.status).not.toBe(0)
     expect(read(site, '.next/BUILD_ID')).toBe('old')
-    expect(site.calls().filter((c) => c === START)).toHaveLength(2)
+    // Recreated, not reloaded: the failed reload may have left a broken process
+    expect(site.calls()).toEqual([
+      'npm ci --omit=dev',
+      DESCRIBE,
+      RELOAD,
+      'pm2 delete idaromme-website',
+      START,
+    ])
   })
 
   it('removes a .next.backup left over from an interrupted deploy', () => {
@@ -303,12 +343,12 @@ describe('VPS release script (Issue #467)', () => {
       expect(read(site, IMG)).toBe('optimised')
     })
 
-    it('copies the cache before PM2 starts the new build', () => {
+    it('copies the cache before PM2 reloads into the new build', () => {
       const site = siteWithImageCache()
       // The stub pm2 records whether the cache is in place when it starts
       const r = site.run({ STUB_PM2_START_CHECK: IMG })
       expect(r.status).toBe(0)
-      expect(site.calls()).toContain(`${START} [cache present]`)
+      expect(site.calls()).toContain(`${RELOAD} [cache present]`)
     })
 
     it('prefers the running server cache over one shipped in the artifact', () => {
@@ -325,7 +365,7 @@ describe('VPS release script (Issue #467)', () => {
 
     it('keeps the cache in the backup, so a rollback restores it', () => {
       const site = siteWithImageCache()
-      expect(site.run({ STUB_PM2_START_FAIL: '1' }).status).not.toBe(0)
+      expect(site.run({ STUB_PM2_RELOAD_FAIL: '1' }).status).not.toBe(0)
       expect(read(site, '.next/BUILD_ID')).toBe('old')
       expect(read(site, IMG)).toBe('optimised')
     })
@@ -347,15 +387,8 @@ describe('VPS release script (Issue #467)', () => {
       expect(r.out).toContain('Could not keep the image cache')
       expect(exists(site, '.next/cache/images')).toBe(false)
       expect(read(site, '.next/BUILD_ID')).toBe('new')
-      expect(site.calls()).toContain(START)
+      expect(site.calls()).toContain(RELOAD)
     })
-  })
-
-  it('starts a new PM2 process when none exists', () => {
-    const site = makeSite()
-    expect(site.run({ STUB_PM2_HAS_APP: '0' }).status).toBe(0)
-    expect(site.calls()).toContain(START)
-    expect(site.calls()).toContain('pm2 save')
   })
 })
 
@@ -404,6 +437,11 @@ describe('ecosystem.config.js for the 2 GB VPS (Issue #467)', () => {
     expect(fs.existsSync(path.join(repoRoot, app.script))).toBe(true)
     expect(app.args).toBe('start -H 127.0.0.1')
     expect(app.env.PORT).toBe(3001)
+  })
+
+  it('runs one cluster-mode instance, which pm2 reload needs to overlap old and new (Issue #565)', () => {
+    expect(app.exec_mode).toBe('cluster')
+    expect(app.instances).toBe(1)
   })
 
   it('listens on loopback only, where nginx proxies to it (triage DS-03)', () => {

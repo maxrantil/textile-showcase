@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# ABOUTME: Promotes the rsync'd build (.next.incoming) on the VPS and restarts PM2, with rollback
+# ABOUTME: Promotes the rsync'd build (.next.incoming) on the VPS and reloads PM2, with rollback
 # ABOUTME: Reinstalls production dependencies only when package-lock.json or the Node version changed
 
 # Run by the "Deploy on VPS" step of production-deploy.yml from the site
@@ -10,6 +10,8 @@ APP=idaromme-website
 STAMP=node_modules/.deploy-lock-hash
 # The installed tree, set aside until the new one runs (Issue #494)
 PREVIOUS_MODULES=node_modules.previous
+# Changed dependencies are installed here while the site keeps running (Issue #565)
+INSTALL_DIR=.install.incoming
 
 restore_previous_modules() {
   if [ -d "$PREVIOUS_MODULES" ]; then
@@ -27,32 +29,29 @@ fi
 # The Node version is part of the hash: native modules (sharp) are built for it
 WANT_HASH=$( { sha256sum package-lock.json; node --version; } | sha256sum | cut -d' ' -f1)
 
+# An interrupted deploy may have left only the set-aside tree; keep it
+if [ ! -d node_modules ] && [ -d "$PREVIOUS_MODULES" ]; then
+  mv "$PREVIOUS_MODULES" node_modules
+fi
+
+NEW_MODULES=false
 if [ -d node_modules ] && [ -f "$STAMP" ] && [ "$(cat "$STAMP")" = "$WANT_HASH" ]; then
   echo "⏭️ package-lock.json and Node $(node --version) unchanged, keeping node_modules"
 else
-  # Stop PM2 before removing node_modules to release file locks (Issue #302)
-  echo "⏹️ Stopping PM2 to release node_modules file locks..."
-  pm2 stop "$APP" 2>/dev/null || echo "⚠️ PM2 process not running (ok for first deploy)"
-
   # Production dependencies only; the build happened on the GHA runner (Issue #320)
-  # Set the installed tree aside rather than deleting it, so a failed
-  # install can put it back (Issue #494)
+  # Installed beside the live node_modules, so the site stays up meanwhile and
+  # a failed install changes nothing (Issues #494, #565)
   echo "📦 Installing production dependencies..."
-  # An interrupted deploy may have left only the set-aside tree; keep it
-  if [ ! -d node_modules ] && [ -d "$PREVIOUS_MODULES" ]; then
-    mv "$PREVIOUS_MODULES" node_modules
-  fi
-  rm -rf "$PREVIOUS_MODULES"
-  if [ -d node_modules ]; then
-    mv node_modules "$PREVIOUS_MODULES"
-  fi
-  if ! npm ci --omit=dev; then
-    echo "❌ npm ci failed, restarting the current build..."
-    restore_previous_modules
-    pm2 start "$APP" 2>/dev/null || echo "⚠️ Could not restore PM2 process"
+  rm -rf "$INSTALL_DIR"
+  mkdir "$INSTALL_DIR"
+  cp package.json package-lock.json "$INSTALL_DIR/"
+  if ! (cd "$INSTALL_DIR" && npm ci --omit=dev); then
+    echo "❌ npm ci failed, the current build keeps running"
+    rm -rf "$INSTALL_DIR"
     exit 1
   fi
-  echo "$WANT_HASH" > "$STAMP"
+  echo "$WANT_HASH" > "$INSTALL_DIR/$STAMP"
+  NEW_MODULES=true
   echo "✅ Production dependencies installed"
 fi
 
@@ -72,9 +71,16 @@ if [ -d ".next/$IMAGE_CACHE" ]; then
   fi
 fi
 
-# Swap builds with renames (instant) right before the restart
+# Swap dependencies and builds with renames (instant) right before the reload
 echo "🔁 Promoting build artifact..."
-rm -rf .next.backup
+rm -rf .next.backup "$PREVIOUS_MODULES"
+if [ "$NEW_MODULES" = true ]; then
+  if [ -d node_modules ]; then
+    mv node_modules "$PREVIOUS_MODULES"
+  fi
+  mv "$INSTALL_DIR/node_modules" node_modules
+  rm -rf "$INSTALL_DIR"
+fi
 HAS_BACKUP=false
 if [ -d .next ]; then
   mv .next .next.backup
@@ -82,17 +88,19 @@ if [ -d .next ]; then
 fi
 mv .next.incoming .next
 
-# Recreate the process from ecosystem.config.js on every deploy: `pm2 restart`
-# keeps the options a process was first started with, so ecosystem changes
-# (memory limits, node_args) would never apply (Issue #467)
-start_app() {
-  pm2 delete "$APP" >/dev/null 2>&1 || echo "ℹ️ No PM2 process to replace"
-  pm2 start ecosystem.config.js --only "$APP"
-}
-
-echo "🔄 Starting application..."
-if ! start_app; then
-  echo "❌ PM2 start failed, rolling back..."
+# In cluster mode (ecosystem.config.js) `pm2 reload` starts the new process
+# before it stops the old one, so requests are always answered (Issue #565).
+# Unlike `pm2 restart` by name, reloading from the file also applies changed
+# ecosystem options (memory limits, node_args; Issue #467).
+echo "🔄 Reloading application..."
+# `pm2 reload` keeps the mode a process was first started in, so a fork-mode
+# process is removed first; that one deploy still has a short gap
+if pm2 describe "$APP" 2>/dev/null | grep -q fork_mode; then
+  echo "ℹ️ Moving $APP from fork to cluster mode"
+  pm2 delete "$APP" >/dev/null
+fi
+if ! pm2 reload ecosystem.config.js --only "$APP"; then
+  echo "❌ PM2 reload failed, rolling back..."
   rm -rf .next
   if [ "$HAS_BACKUP" = true ]; then
     mv .next.backup .next
@@ -100,7 +108,9 @@ if ! start_app; then
     echo "⚠️ No backup to restore"
   fi
   restore_previous_modules
-  start_app || echo "⚠️ Could not restore PM2 process"
+  # Recreate it: the failed reload may have left a broken process behind
+  pm2 delete "$APP" >/dev/null 2>&1 || echo "ℹ️ No PM2 process to replace"
+  pm2 start ecosystem.config.js --only "$APP" || echo "⚠️ Could not restore PM2 process"
   exit 1
 fi
 # Persist the process list for `pm2 resurrect` after a reboot

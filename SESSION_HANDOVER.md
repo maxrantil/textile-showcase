@@ -1,11 +1,32 @@
-# Session Handoff: #563 merged and deployed; no open issues
+# Session Handoff: #565 deploys without downtime, in review
 
 **Date**: 2026-12-26
-**Issues**: none open; #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed
-**Branch**: docs/session-handoff-after-563 (this handover only)
+**Issues**: #565 open (closes with its PR); #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 (for #565) in review
+**Branch**: fix/issue-565-zero-downtime-release
 
 ---
+
+## 🔄 #565: deploys keep the site up (PR, 2026-12-26)
+
+- **Two gaps, not one**: `pm2 delete` + `pm2 start` left nothing on 3001 for a moment on every deploy (the 502 in the #555
+  entry). Worse, the script stopped PM2 before `npm ci`, so a dependency change took the site down for 31-35 s (5 of the last
+  21 successful deploys, from their logs).
+- **Fix** (`scripts/deploy/vps-release.sh`, `ecosystem.config.js`): cluster mode with one instance and `pm2 reload
+  ecosystem.config.js`, which starts the new process before it stops the old one and still applies changed options (the #467
+  reason for delete + start). Changed dependencies are installed in `.install.incoming/` and renamed into place next to the
+  build swap. A failed install never touches PM2.
+- **Pitfall**: `pm2 reload` never moves a fork-mode process to cluster mode, so the script deletes such a process first. The
+  stubbed unit tests passed without this; only a run against real PM2 showed it.
+- **Verified** with the real script, PM2 7.0.4 and two different builds, about 50 requests/s straight to the port (no nginx):
+  0 of 369 and 0 of 379 failed on build swaps, 0 of 1999 across a real `npm ci`. `pm2 save` + `pm2 resurrect` comes back in
+  cluster mode. Jest 1405 passed; `tsc` clean; lint 0 errors.
+- **The first deploy still has one short gap** (fork to cluster; 0.9 s locally). Zero downtime starts with the second.
+- **Memory**: `npm ci` (612 MB peak locally) now runs beside the app (about 220-300 MB), and two app processes overlap briefly.
+  The VPS has 2 GB plus 2 GB swap; not measured there. Watch the first dependency deploy.
+- **Not covered**: `pm2 reload` reports success even if the new build crashes after it starts listening, as `pm2 start` did; only
+  the workflow's production-validation job notices, and nothing rolls back. The previous build's hashed chunks still go at the
+  swap, so an already open page can request a missing chunk.
 
 ## ✅ #562: mobile form errors get AA contrast (PR #563, merged and deployed 2026-12-25)
 
@@ -881,8 +902,8 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch, unit tests green on master; `npm audit` 0 including dev
-**Branch**: ✅ master at `fc97d89`; this handover's docs PR is the only one open here. Also open: vps-infra #12
+**Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch, 1405 passed on the #565 branch; `npm audit` 0 including dev
+**Branch**: 🔄 #566 (for #565) in review; master at `be0756a`. Also open: vps-infra #12
 **CI/CD**: ✅ production on `fc97d89`, healthy (#559, #561 and #563 deploys green)
 
 ### Agent Validation Status
@@ -891,8 +912,10 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Next candidates, none with an issue yet: a zero-downtime release swap (the 502 seen during a deploy, see #555
-   entry), and the in-range updates (`next` 16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28).
+1. Merge #566. The deploy log should say "Moving
+   idaromme-website from fork to cluster mode" once. On the next deploy, poll `/api/health` (GET) and expect no 502.
+   Then candidates: health check with rollback after the reload, and the in-range updates (`next` 16.5.3, Playwright 1.66.1
+   with the container tag and digest, Sanity 6.28); those also exercise the `npm ci` path.
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
 3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
@@ -903,14 +926,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #562 (✅ mobile form error contrast, merged as `fc97d89` in #563 and deployed).
+Read CLAUDE.md to understand our workflow, then continue from #565 (🔄 PR: deploys without downtime, via PM2 cluster reload and a staged `npm ci`).
 
-**Immediate priority**: open an issue for the zero-downtime release swap, or the candidate Doctor Hubert picks instead
-**Context**: production healthy on `fc97d89`; no open issues; `/api/health` returned one 502 during a PM2 restart on deploy
-**Reference docs**: SESSION_HANDOVER.md (#555 entry for the 502, Next Session Priorities)
-**Ready state**: master clean, all workflows green; never POST to /api/contact on production
+**Immediate priority**: merge #566 when Doctor Hubert approves, then verify the deploy
+**Context**: production healthy on `fc97d89`; the first deploy of #565 has one last short gap, later ones should have none
+**Reference docs**: SESSION_HANDOVER.md (#565 section), issue #565
+**Ready state**: branch fix/issue-565-zero-downtime-release pushed; never POST to /api/contact on production
 
-**Expected scope**: the chosen issue opened, with a tested draft PR
+**Expected scope**: #565 deployed and checked with GET polling during the following deploy
 
 ## 🔍 Security review prompt
 

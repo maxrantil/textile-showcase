@@ -9,7 +9,7 @@ module.exports = {
       args: 'start -H 127.0.0.1', // loopback only: nginx proxies to 127.0.0.1:3001
       cwd: '/var/www/idaromme.dk',
       instances: 1, // Single instance - VPS has limited memory
-      exec_mode: 'fork', // Fork mode (not cluster) for Next.js standalone
+      exec_mode: 'cluster', // Lets `pm2 reload` start the new process before stopping the old (Issue #565)
 
       // Environment variables
       env: {
