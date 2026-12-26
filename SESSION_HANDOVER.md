@@ -1,13 +1,13 @@
-# Session Handoff: #561 merged and deployed; #562 mobile error contrast in review
+# Session Handoff: #563 merged and deployed; no open issues
 
-**Date**: 2026-12-24
-**Issues**: #562 open (closes with its PR); #558 and #560 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #562's PR in review
-**Branch**: fix/mobile-form-error-contrast
+**Date**: 2026-12-26
+**Issues**: none open; #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed
+**Branch**: docs/session-handoff-after-563 (this handover only)
 
 ---
 
-## 🔄 #562: mobile form errors get AA contrast (PR, 2026-12-24)
+## ✅ #562: mobile form errors get AA contrast (PR #563, merged and deployed 2026-12-25)
 
 - `.mobile-form-error` used `#ef4444` (3.76:1 on white, below AA's 4.5:1 for 16px text). Now `#b91c1c`, the same
   as desktop: 6.47:1 on white, 5.91:1 on the `#fef2f2` error field background. Doctor Hubert approved the visual change.
@@ -17,8 +17,10 @@
   checks both layouts (mobile failed at 3.76). The contact-form E2E error-style test no longer skips mobile (failed on
   Mobile Chrome at 3.76). All 28 contact-form E2E pass on Desktop and Mobile Chrome; Jest 1403 passed; `tsc` clean;
   lint 0 errors.
+- Merged as `fc97d89`; all seven master workflows green, including the deploy. Checked 2026-12-26 (GET only): `/`,
+  `/contact`, `/projects`, `/api/health` 200; production `/contact` CSS has `.mobile-form-error` with `#b91c1c`.
 
-## ✅ #560: desktop form errors styled (PR #561, merged and deployed 2026-12-24)
+## ✅ #560: desktop form errors styled (PR #561, merged and deployed 2026-12-25)
 
 - `BaseFormField` renders `.desktop-form-error`, but `desktop/forms.css` only had `.desktop-form-error-text` (a class
   nothing rendered, removed as dead in #555), so desktop errors were plain body text.
@@ -879,9 +881,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch; `npm audit` 0 including dev
-**Branch**: 🔄 #562's PR in review; master at `89d9284`. Also open: vps-infra #12
-**CI/CD**: ✅ production on `89d9284`, healthy (#559 and #561 deploys green)
+**Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch, unit tests green on master; `npm audit` 0 including dev
+**Branch**: ✅ master at `fc97d89`; this handover's docs PR is the only one open here. Also open: vps-infra #12
+**CI/CD**: ✅ production on `fc97d89`, healthy (#559, #561 and #563 deploys green)
 
 ### Agent Validation Status
 
@@ -889,26 +891,26 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #562's PR when its CI is green, then check the deploy (GET only: pages 200; production CSS has
-   `.mobile-form-error` with `#b91c1c`).
+1. Next candidates, none with an issue yet: a zero-downtime release swap (the 502 seen during a deploy, see #555
+   entry), and the in-range updates (`next` 16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28).
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
 3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
 4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-5. Next candidates: a zero-downtime release swap (the 502 seen during a deploy, see #555 entry), and the in-range
-   updates (`next` 16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28).
+5. Optional: enforce Prettier (47 files fail `prettier --check`, see #558 entry); clean up old local branches and the
+   `textile-sec08` worktree (its PR #466 is merged).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #562 (🔄 PR: mobile form error text to `#b91c1c` for AA contrast; #561 desktop errors merged and deployed as `89d9284`).
+Read CLAUDE.md to understand our workflow, then continue from #562 (✅ mobile form error contrast, merged as `fc97d89` in #563 and deployed).
 
-**Immediate priority**: merge #562's PR when its CI is green and verify the deploy, then the next candidate Doctor Hubert picks (1–2 hours)
-**Context**: production healthy on `89d9284`; #562 is the only open issue
-**Reference docs**: SESSION_HANDOVER.md (#562 and #560 sections), issue #562
-**Ready state**: branch fix/mobile-form-error-contrast pushed; never POST to /api/contact on production
+**Immediate priority**: open an issue for the zero-downtime release swap, or the candidate Doctor Hubert picks instead
+**Context**: production healthy on `fc97d89`; no open issues; `/api/health` returned one 502 during a PM2 restart on deploy
+**Reference docs**: SESSION_HANDOVER.md (#555 entry for the 502, Next Session Priorities)
+**Ready state**: master clean, all workflows green; never POST to /api/contact on production
 
-**Expected scope**: #562 merged and deployed; next issue opened as Doctor Hubert chooses
+**Expected scope**: the chosen issue opened, with a tested draft PR
 
 ## 🔍 Security review prompt
 
