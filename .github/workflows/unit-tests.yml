@@ -44,6 +44,10 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      # Fix with `npm run format` (Issue #573)
+      - name: Check formatting
+        run: npm run format:check
+
       # High/critical production advisories fail the PR unless
       # .github/audit-exceptions.json covers them (Issue #460, audit SEC-09)
       - name: Audit production dependencies

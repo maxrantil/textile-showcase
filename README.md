@@ -235,6 +235,9 @@ npm run type-check
 
 # Linting
 npm run lint
+
+# Formatting (JS, TS and CSS; `npm run format` fixes it)
+npm run format:check
 ```
 
 ### Quality Assurance

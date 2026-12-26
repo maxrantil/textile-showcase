@@ -1,0 +1,10 @@
+# Vendored
+.claude/
+
+# Generated
+.next/
+coverage/
+playwright-report/
+test-results/
+scripts/compiled/
+next-env.d.ts

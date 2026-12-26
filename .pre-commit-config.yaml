@@ -369,6 +369,16 @@ repos:
                 sys.exit(1)
 
       # -------------------------------------------------------------------------
+      # SOURCE FORMATTING
+      # -------------------------------------------------------------------------
+      - id: prettier
+        name: Check source formatting (fix with `npm run format`)
+        description: Same check as CI, on the staged files, with the locked Prettier version
+        entry: node_modules/.bin/prettier --check --ignore-unknown
+        language: system
+        files: \.(ts|tsx|js|mjs|cjs|css)$
+
+      # -------------------------------------------------------------------------
       # CREDENTIALS/SECRETS DETECTION
       # -------------------------------------------------------------------------
       - id: check-credentials
