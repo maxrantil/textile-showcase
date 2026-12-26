@@ -1,13 +1,13 @@
-# Session Handoff: #570 dependency updates in review
+# Session Handoff: #570 dependency updates merged and deployed; no open issues
 
 **Date**: 2026-12-26
-**Issues**: #570 open (closes with its PR); #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #570's PR in review
-**Branch**: chore/deps-next-playwright-sanity
+**Issues**: none open; #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed
+**Branch**: docs/session-handoff-after-571 (this handover only)
 
 ---
 
-## 🔄 #570: Next.js 16.5.3, Playwright 1.66.1, Sanity 6.28.2 (PR, 2026-12-26)
+## ✅ #570: Next.js 16.5.3, Playwright 1.66.1, Sanity 6.28.2 (PR #571, merged and deployed 2026-12-26)
 
 - Lockfile only (`package.json` ranges unchanged): `next`, `eslint-config-next`, `@next/bundle-analyzer` 16.5.3; `@playwright/test`
   1.66.1 with the production-validation image tag and digest; `sanity`, `@sanity/vision` 6.28.2; `next-sanity` 13.6.1. `sharp`
@@ -22,7 +22,10 @@
 - **Verified locally**: build; route JS 1-2 KB gzip larger, within budget; pages 200; an optimised image has the same size as on
   production; `/studio` shows the login screen without console errors, as on production (use port 3000 locally, Sanity's CORS
   list refuses 3111). Smoke, bundle, image E2E: two tests failed once in a parallel run and passed 3 of 3 alone; CI runs the
-  full suite. Studio was not checked logged in.
+  full suite (green on #571). Studio was not checked logged in.
+- **Deployed** (run 51989823606): the first `npm ci` beside the live app (33 s on the VPS). 360 polls of `/` and `/api/health`, all
+  200; slowest during the install and swap 1.0 s. One 5.4 s `/api/health` came 96 s before the install, so it was not the deploy.
+  Pages 200 and `/studio` login screen without console errors afterwards. Server memory itself was not read.
 - **Pitfall**: a Jest suite that crashes on load has no failing tests, so a filtered summary looked fine with 6 tests missing. Check
   the exit code.
 
@@ -935,8 +938,8 @@ Doctor Hubert approved merging both without review comments (none were posted on
 ## 🎯 Current Project State
 
 **Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch, 1407 passed on the #567 branch; `npm audit` 0 including dev
-**Branch**: 🔄 #570's PR in review; master at `d9738b6`. Also open: vps-infra #12
-**CI/CD**: ✅ production on `d9738b6`, pages and `/api/health` 200
+**Branch**: ✅ master at `0dee049`; this handover's docs PR is the only one open here. Also open: vps-infra #12
+**CI/CD**: ✅ production on `0dee049`, pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -944,9 +947,9 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #570's PR when Doctor Hubert approves. Its deploy is the first to run `npm ci` beside the live app: poll `/api/health`
-   (GET), expect no 502, and check that Studio works logged in. Then candidates: enforce Prettier, or the major updates (Sanity 7,
-   `@sanity/client` 8, ESLint 10, TypeScript 7).
+1. **Doctor Hubert**: log in to `/studio` and make a small edit (Sanity 6.28.2 was only checked up to the login screen).
+   Next candidates, none with an issue yet: enforce Prettier, or the major updates (Sanity 7, `@sanity/client` 8, ESLint 10,
+   TypeScript 7), one at a time.
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
 3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
@@ -957,14 +960,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #570 (🔄 PR: Next.js 16.5.3, Playwright 1.66.1, Sanity 6.28.2).
+Read CLAUDE.md to understand our workflow, then continue from #570 (✅ Next.js 16.5.3, Playwright 1.66.1, Sanity 6.28.2, merged as `0dee049` in #571 and deployed).
 
-**Immediate priority**: merge #570's PR when Doctor Hubert approves, then verify the deploy
-**Context**: production healthy on `d9738b6`; this is the first deploy that installs dependencies beside the live app
-**Reference docs**: SESSION_HANDOVER.md (#570 and #565 sections), issue #570
-**Ready state**: branch chore/deps-next-playwright-sanity pushed; never POST to /api/contact on production
+**Immediate priority**: open an issue for the next candidate Doctor Hubert picks (enforce Prettier, or one major update)
+**Context**: production healthy on `0dee049`; no open issues; deploys have no gap, with or without dependency changes
+**Reference docs**: SESSION_HANDOVER.md (#570 section, Next Session Priorities)
+**Ready state**: master clean; never POST to /api/contact on production
 
-**Expected scope**: #570 deployed with no 502 while polling `/api/health`, Studio checked logged in
+**Expected scope**: the chosen issue opened, with a tested draft PR
 
 ## 🔍 Security review prompt
 
