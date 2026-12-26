@@ -1,13 +1,13 @@
-# Session Handoff: #565 deploys without downtime in review; #567 health check stacked on it
+# Session Handoff: #565 deploys without downtime merged; #567 health check in review
 
 **Date**: 2026-12-26
-**Issues**: #565 and #567 open (each closes with its PR); #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 (for #565) in review
-**Branch**: fix/issue-567-release-health-check (stacked on fix/issue-565-zero-downtime-release)
+**Issues**: #567 open (closes with #568); #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 (for #567) in review
+**Branch**: fix/issue-567-release-health-check
 
 ---
 
-## 🔄 #567: a build that crashes on start is rolled back (draft PR, 2026-12-26)
+## 🔄 #567: a build that crashes on start is rolled back (PR #568, 2026-12-26)
 
 - `next start` opens its port before it loads the build, so PM2 reports success for a build that then crashes; the script then
   deleted the backup. It now requests `/privacy` on `127.0.0.1:3001` up to 15 times, 1 s apart, and uses the existing
@@ -18,7 +18,7 @@
   build answered 200; a good build swapped with 0 of 344 requests failed. During a rollback the site is down, since the
   old process has already been stopped.
 
-## 🔄 #565: deploys keep the site up (PR #566, 2026-12-26)
+## ✅ #565: deploys keep the site up (PR #566, merged 2026-12-26)
 
 - **Two gaps, not one**: `pm2 delete` + `pm2 start` left nothing on 3001 for a moment on every deploy (the 502 in the #555
   entry). Worse, the script stopped PM2 before `npm ci`, so a dependency change took the site down for 31-35 s (5 of the last
@@ -32,7 +32,9 @@
 - **Verified** with the real script, PM2 7.0.4 and two different builds, about 50 requests/s straight to the port (no nginx):
   0 of 369 and 0 of 379 failed on build swaps, 0 of 1999 across a real `npm ci`. `pm2 save` + `pm2 resurrect` comes back in
   cluster mode. Jest 1405 passed; `tsc` clean; lint 0 errors.
-- **The first deploy still has one short gap** (fork to cluster; 0.9 s locally). Zero downtime starts with the second.
+- **Deployed** (run 51983140564): the log shows the move from fork to cluster mode; polling `/api/health` twice a second gave
+  one 502, the expected last gap (the old script gave two on #564's deploy). Pages and `/api/health` 200 afterwards. Zero
+  downtime in production is still to be confirmed: the next deploy is the first that overlaps.
 - **Memory**: `npm ci` (612 MB peak locally) now runs beside the app (about 220-300 MB), and two app processes overlap briefly.
   The VPS has 2 GB plus 2 GB swap; not measured there. Watch the first dependency deploy.
 - **Not covered**: the previous build's hashed chunks still go at the swap, so an already open page can request a missing chunk.
@@ -911,9 +913,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch, 1405 passed on the #565 branch; `npm audit` 0 including dev
-**Branch**: 🔄 #566 (for #565) in review; master at `be0756a`. Also open: vps-infra #12
-**CI/CD**: ✅ production on `fc97d89`, healthy (#559, #561 and #563 deploys green)
+**Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch, 1407 passed on the #567 branch; `npm audit` 0 including dev
+**Branch**: 🔄 #568 (for #567) in review; master at `6cc285b`. Also open: vps-infra #12
+**CI/CD**: ✅ production on `6cc285b`, pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -921,10 +923,9 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #566. The deploy log should say "Moving
-   idaromme-website from fork to cluster mode" once. On the next deploy, poll `/api/health` (GET) and expect no 502.
-   Then merge master into #567's branch, retarget its PR to master and merge it. Then the in-range updates (`next` 16.5.3, Playwright 1.66.1
-   with the container tag and digest, Sanity 6.28); those also exercise the `npm ci` path.
+1. Merge #568 when Doctor Hubert approves, polling `/api/health` (GET) during its deploy: expect no 502.
+   Then the in-range updates (`next` 16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28); those also
+   exercise the `npm ci` path, so watch memory on the VPS.
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
 3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
@@ -935,14 +936,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #565 (🔄 PR: deploys without downtime, via PM2 cluster reload and a staged `npm ci`).
+Read CLAUDE.md to understand our workflow, then continue from #565 (✅ deploys without downtime, merged as `6cc285b` in #566 and deployed).
 
-**Immediate priority**: merge #566 when Doctor Hubert approves, then verify the deploy; #567's stacked PR next
-**Context**: production healthy on `fc97d89`; the first deploy of #565 has one last short gap, later ones should have none
-**Reference docs**: SESSION_HANDOVER.md (#565 section), issue #565
-**Ready state**: branch fix/issue-565-zero-downtime-release pushed; never POST to /api/contact on production
+**Immediate priority**: merge #568 (#567: roll back a build that crashes on start) when Doctor Hubert approves, then verify the deploy
+**Context**: production healthy on `6cc285b` in PM2 cluster mode; #568's deploy is the first that should have no gap
+**Reference docs**: SESSION_HANDOVER.md (#567 and #565 sections), issue #567
+**Ready state**: branch fix/issue-567-release-health-check pushed; never POST to /api/contact on production
 
-**Expected scope**: #565 deployed and checked with GET polling during the following deploy
+**Expected scope**: #568 deployed with no 502 while polling `/api/health`, then the in-range dependency updates
 
 ## 🔍 Security review prompt
 
