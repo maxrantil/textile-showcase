@@ -2,7 +2,7 @@
 
 **Date**: 2026-12-26
 **Issues**: #565 open (closes with its PR); #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) and #565's PR open
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 (for #565) in review
 **Branch**: fix/issue-565-zero-downtime-release
 
 ---
@@ -903,7 +903,7 @@ Doctor Hubert approved merging both without review comments (none were posted on
 ## 🎯 Current Project State
 
 **Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch, 1405 passed on the #565 branch; `npm audit` 0 including dev
-**Branch**: 🔄 #565's PR and #564 (handover for #563) open; master at `fc97d89`. Also open: vps-infra #12
+**Branch**: 🔄 #566 (for #565) in review; master at `be0756a`. Also open: vps-infra #12
 **CI/CD**: ✅ production on `fc97d89`, healthy (#559, #561 and #563 deploys green)
 
 ### Agent Validation Status
@@ -912,7 +912,7 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #564, then #565's PR (resolve SESSION_HANDOVER.md in favour of #565's branch). The deploy log should say "Moving
+1. Merge #566. The deploy log should say "Moving
    idaromme-website from fork to cluster mode" once. On the next deploy, poll `/api/health` (GET) and expect no 502.
    Then candidates: health check with rollback after the reload, and the in-range updates (`next` 16.5.3, Playwright 1.66.1
    with the container tag and digest, Sanity 6.28); those also exercise the `npm ci` path.
@@ -928,7 +928,7 @@ The named validation agents are not available in this environment and were not r
 
 Read CLAUDE.md to understand our workflow, then continue from #565 (🔄 PR: deploys without downtime, via PM2 cluster reload and a staged `npm ci`).
 
-**Immediate priority**: merge #564 and #565's PR when Doctor Hubert approves, then verify the deploy
+**Immediate priority**: merge #566 when Doctor Hubert approves, then verify the deploy
 **Context**: production healthy on `fc97d89`; the first deploy of #565 has one last short gap, later ones should have none
 **Reference docs**: SESSION_HANDOVER.md (#565 section), issue #565
 **Ready state**: branch fix/issue-565-zero-downtime-release pushed; never POST to /api/contact on production
