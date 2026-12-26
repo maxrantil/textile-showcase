@@ -105,6 +105,9 @@ npm run type-check
 
 # Linting
 npm run lint
+
+# Formatting (JS, TS and CSS; `npm run format` fixes it)
+npm run format:check
 ```
 
 ### Coverage Requirements
@@ -123,7 +126,7 @@ npm run lint
 
 ### Code Style
 
-- **Formatting**: Prettier (runs automatically via pre-commit)
+- **Formatting**: Prettier for JS, TS and CSS (`npm run format`; checked by pre-commit and CI)
 - **Linting**: ESLint (runs automatically via pre-commit)
 - **Naming Conventions**:
   - Functions/variables: `camelCase`
@@ -149,7 +152,7 @@ npm run lint
 
 Pre-commit hooks run automatically before each commit:
 
-- **Prettier**: Auto-format code
+- **Prettier**: Check source formatting (fix with `npm run format`)
 - **ESLint**: Check code quality
 - **TypeScript**: Verify types
 - **Test**: Run affected tests
@@ -164,6 +167,7 @@ Pre-commit hooks run automatically before each commit:
    npm test && npm run test:e2e
    npm run type-check
    npm run lint
+   npm run format:check
    ```
 
 2. **Update documentation**

@@ -1,7 +1,10 @@
 // ABOUTME: Test suite for the desktop Gallery captions - title and year under each image
 
 import { render, screen } from '@testing-library/react'
-import { mockDesigns, mockMinimalDesign } from '../../../../../tests/fixtures/designs'
+import {
+  mockDesigns,
+  mockMinimalDesign,
+} from '../../../../../tests/fixtures/designs'
 import Gallery from '../Gallery'
 
 jest.mock('next/navigation', () => ({
@@ -87,7 +90,9 @@ describe('Desktop Gallery images on a phone (Issue #429)', () => {
 
     expect(sources).toHaveLength(2)
     sources.forEach((source) => {
-      expect(source.getAttribute('media')).toBe('not all and (min-width: 768px)')
+      expect(source.getAttribute('media')).toBe(
+        'not all and (min-width: 768px)'
+      )
       expect(source.getAttribute('srcset')).toMatch(/^data:image\/gif/)
       expect(source.nextElementSibling?.getAttribute('loading')).toBe('eager')
     })
@@ -99,7 +104,10 @@ describe('Desktop Gallery image dimensions (Issue #429)', () => {
     const portrait = {
       ...mockDesigns[0],
       image: {
-        asset: { _ref: 'image-abc123-873x1188-jpg', _type: 'reference' as const },
+        asset: {
+          _ref: 'image-abc123-873x1188-jpg',
+          _type: 'reference' as const,
+        },
       },
     }
     render(<Gallery designs={[portrait]} />)

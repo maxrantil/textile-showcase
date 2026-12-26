@@ -85,9 +85,7 @@ export default defineType({
       // The slug becomes a URL path segment and a sitemap <loc> (Issue #492)
       validation: (Rule) =>
         Rule.custom((slug?: { current?: string }) =>
-          !slug?.current || isValidSlug(slug.current)
-            ? true
-            : SLUG_RULE_MESSAGE
+          !slug?.current || isValidSlug(slug.current) ? true : SLUG_RULE_MESSAGE
         ),
     }),
     defineField({

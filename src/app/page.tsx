@@ -32,7 +32,8 @@ export const metadata: Metadata = {
     'award winning textile artist',
   ],
   openGraph: {
-    title: 'Ida Romme - Scandinavian Textile Artist | Contemporary Hand Weaving',
+    title:
+      'Ida Romme - Scandinavian Textile Artist | Contemporary Hand Weaving',
     description:
       'Award-winning Scandinavian textile artist creating contemporary hand-woven art. Swedish School of Textiles graduate. Commissions welcome.',
     type: 'website',
@@ -42,7 +43,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: 'summary_large_image',
-    title: 'Ida Romme - Scandinavian Textile Artist | Contemporary Hand Weaving',
+    title:
+      'Ida Romme - Scandinavian Textile Artist | Contemporary Hand Weaving',
     description:
       'Award-winning Scandinavian textile artist creating contemporary hand-woven art. Commissions welcome.',
     creator: '@idaromme',
@@ -156,8 +158,8 @@ export default async function Home() {
           Visually hidden to maintain existing minimal gallery-first design
           SEO: Keywords include location, profession, and specialty */}
       <h1 className="sr-only">
-        Ida Romme - Scandinavian Textile Artist | Contemporary Hand Weaving &amp;
-        Color Exploration | Gothenburg
+        Ida Romme - Scandinavian Textile Artist | Contemporary Hand Weaving
+        &amp; Color Exploration | Gothenburg
       </h1>
 
       <Gallery designs={designs} />

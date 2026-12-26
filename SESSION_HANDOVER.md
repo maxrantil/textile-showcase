@@ -1,11 +1,23 @@
-# Session Handoff: #570 dependency updates merged and deployed; no open issues
+# Session Handoff: #573 enforce Prettier, in review
 
 **Date**: 2026-12-26
-**Issues**: none open; #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed
-**Branch**: docs/session-handoff-after-571 (this handover only)
+**Issues**: #573 open (closes with its PR); #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #573's PR in review
+**Branch**: chore/issue-573-enforce-prettier
 
 ---
+
+## 🔄 #573: Prettier enforced on JS, TS and CSS (PR, 2026-12-26)
+
+- `npm run format` / `format:check`; the check runs in the unit test workflow after lint and as a pre-commit hook. 54 files
+  formatted once. `.prettierignore` leaves out the vendored `.claude/` and `scripts/compiled/`.
+- Not covered on purpose: Markdown (rumdl), YAML and JSON.
+- **No behaviour change**: production build compared before and after: all 266 client files byte-identical; 264 server files
+  the same apart from the build id, the sitemap timestamp and key order in the client-reference manifests.
+- **Pitfall**: wrapping a line can move code away from its `eslint-disable-next-line` (happened once, in
+  `matcher.test.ts`). Run lint after formatting.
+- **Pre-commit is not installed on the machine used this session** (no `pre-commit` command, no git hooks), so none of this
+  session's commits ran the hooks; CI did. The new hook's command was run by hand, not through pre-commit.
 
 ## ✅ #570: Next.js 16.5.3, Playwright 1.66.1, Sanity 6.28.2 (PR #571, merged and deployed 2026-12-26)
 
@@ -938,8 +950,8 @@ Doctor Hubert approved merging both without review comments (none were posted on
 ## 🎯 Current Project State
 
 **Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch, 1407 passed on the #567 branch; `npm audit` 0 including dev
-**Branch**: ✅ master at `0dee049`; this handover's docs PR is the only one open here. Also open: vps-infra #12
-**CI/CD**: ✅ production on `0dee049`, pages and `/api/health` 200
+**Branch**: 🔄 #573's PR in review; master at `f0a8916`. Also open: vps-infra #12
+**CI/CD**: ✅ production on `f0a8916`, pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -948,26 +960,27 @@ The named validation agents are not available in this environment and were not r
 ## 🚀 Next Session Priorities
 
 1. **Doctor Hubert**: log in to `/studio` and make a small edit (Sanity 6.28.2 was only checked up to the login screen).
-   Next candidates, none with an issue yet: enforce Prettier, or the major updates (Sanity 7, `@sanity/client` 8, ESLint 10,
+   Merge #573's PR; it formats 54 files, so do it before other branches start. Install pre-commit (`pre-commit install &&
+   pre-commit install --hook-type commit-msg`). Next candidates, none with an issue yet: the major updates (Sanity 7, `@sanity/client` 8, ESLint 10,
    TypeScript 7), one at a time.
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
 3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
 4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-5. Optional: enforce Prettier (47 files fail `prettier --check`, see #558 entry); clean up old local branches and the
+5. Optional: clean up old local branches and the
    `textile-sec08` worktree (its PR #466 is merged).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #570 (✅ Next.js 16.5.3, Playwright 1.66.1, Sanity 6.28.2, merged as `0dee049` in #571 and deployed).
+Read CLAUDE.md to understand our workflow, then continue from #573 (🔄 PR: Prettier enforced on JS, TS and CSS).
 
-**Immediate priority**: open an issue for the next candidate Doctor Hubert picks (enforce Prettier, or one major update)
-**Context**: production healthy on `0dee049`; no open issues; deploys have no gap, with or without dependency changes
-**Reference docs**: SESSION_HANDOVER.md (#570 section, Next Session Priorities)
-**Ready state**: master clean; never POST to /api/contact on production
+**Immediate priority**: merge #573's PR when approved, then open an issue for the major update Doctor Hubert picks
+**Context**: production healthy on `f0a8916`; #573 changes formatting only, the client build is byte-identical
+**Reference docs**: SESSION_HANDOVER.md (#573 section, Next Session Priorities)
+**Ready state**: branch chore/issue-573-enforce-prettier pushed; never POST to /api/contact on production
 
-**Expected scope**: the chosen issue opened, with a tested draft PR
+**Expected scope**: #573 merged, and one major update as a tested draft PR
 
 ## 🔍 Security review prompt
 

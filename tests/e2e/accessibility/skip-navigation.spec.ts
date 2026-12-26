@@ -88,7 +88,10 @@ test.describe('Skip Navigation - WCAG 2.4.1', () => {
 
     const onTop = await skipLink.evaluate((el) => {
       const r = el.getBoundingClientRect()
-      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)
+      const hit = document.elementFromPoint(
+        r.left + r.width / 2,
+        r.top + r.height / 2
+      )
       return hit === el || el.contains(hit)
     })
     expect(onTop).toBe(true)

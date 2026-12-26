@@ -37,7 +37,12 @@ export default function PrivacyPage() {
           </h1>
           <p className="nordic-body-small nordic-spacing-md">
             Last updated {LAST_UPDATED_EN} ·{' '}
-            <a href="#dansk" className="nordic-link-inline" hrefLang="da" lang="da">
+            <a
+              href="#dansk"
+              className="nordic-link-inline"
+              hrefLang="da"
+              lang="da"
+            >
               Dansk
             </a>
           </p>
@@ -110,7 +115,12 @@ export default function PrivacyPage() {
           </h2>
           <p className="nordic-body-small nordic-spacing-md">
             Senest opdateret {LAST_UPDATED_DA} ·{' '}
-            <a href="#english" className="nordic-link-inline" hrefLang="en" lang="en">
+            <a
+              href="#english"
+              className="nordic-link-inline"
+              hrefLang="en"
+              lang="en"
+            >
               English
             </a>
           </p>

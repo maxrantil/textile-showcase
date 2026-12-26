@@ -42,7 +42,6 @@ module.exports = {
       watch: false, // Don't watch files in production
       ignore_watch: ['node_modules', '.next', 'logs'],
 
-
       // Environment-specific settings
       env_production: {
         NODE_ENV: 'production',

@@ -21,7 +21,9 @@ test.describe('Gallery Focus Restoration - WCAG 2.4.3', () => {
     await setupTestPage(page)
   })
 
-  test('focus restored when returning to gallery via back navigation', async ({ page }, testInfo) => {
+  test('focus restored when returning to gallery via back navigation', async ({
+    page,
+  }, testInfo) => {
     // Focus restoration now implemented for both Desktop and Mobile galleries
     // Navigate to homepage
     await page.goto('/')
@@ -30,14 +32,19 @@ test.describe('Gallery Focus Restoration - WCAG 2.4.3', () => {
     const gallerySelector = await getGallerySelector(page)
     await page.waitForSelector(gallerySelector, {
       state: 'visible',
-      timeout: 10000
+      timeout: 10000,
     })
 
     // Wait for gallery to fully load (skeleton to disappear)
-    await page.waitForSelector('[data-testid="gallery-loading-skeleton"]', { state: 'detached', timeout: 10000 })
+    await page.waitForSelector('[data-testid="gallery-loading-skeleton"]', {
+      state: 'detached',
+      timeout: 10000,
+    })
 
     // Click on item 3 (index 2) — scoped to visible gallery to avoid strict mode violation
-    const item3 = page.locator(`${gallerySelector} [data-testid="gallery-item-2"]`)
+    const item3 = page.locator(
+      `${gallerySelector} [data-testid="gallery-item-2"]`
+    )
     await item3.click()
 
     // Wait for navigation to project page
@@ -52,7 +59,7 @@ test.describe('Gallery Focus Restoration - WCAG 2.4.3', () => {
     // Wait for gallery to fully re-render (important for focus restoration to complete)
     await page.waitForSelector(gallerySelector, {
       state: 'visible',
-      timeout: 10000
+      timeout: 10000,
     })
 
     // Wait for gallery item to be interactive (CI environments can be slow)
@@ -68,7 +75,9 @@ test.describe('Gallery Focus Restoration - WCAG 2.4.3', () => {
     await expect(item3).toBeFocused({ timeout: 10000 })
   })
 
-  test('focus restoration works consistently across multiple navigations', async ({ page }, testInfo) => {
+  test('focus restoration works consistently across multiple navigations', async ({
+    page,
+  }, testInfo) => {
     // Focus restoration now implemented for both Desktop and Mobile galleries
     // Navigate to homepage
     await page.goto('/')
@@ -77,14 +86,19 @@ test.describe('Gallery Focus Restoration - WCAG 2.4.3', () => {
     const gallerySelector = await getGallerySelector(page)
     await page.waitForSelector(gallerySelector, {
       state: 'visible',
-      timeout: 10000
+      timeout: 10000,
     })
 
     // Wait for gallery to fully load (skeleton to disappear)
-    await page.waitForSelector('[data-testid="gallery-loading-skeleton"]', { state: 'detached', timeout: 10000 })
+    await page.waitForSelector('[data-testid="gallery-loading-skeleton"]', {
+      state: 'detached',
+      timeout: 10000,
+    })
 
     // Click on item 4 (index 3) — scoped to visible gallery to avoid strict mode violation
-    const item4 = page.locator(`${gallerySelector} [data-testid="gallery-item-3"]`)
+    const item4 = page.locator(
+      `${gallerySelector} [data-testid="gallery-item-3"]`
+    )
     await item4.click()
 
     // Wait for navigation to project page
@@ -99,7 +113,7 @@ test.describe('Gallery Focus Restoration - WCAG 2.4.3', () => {
     // Wait for gallery to fully re-render (important for focus restoration to complete)
     await page.waitForSelector(gallerySelector, {
       state: 'visible',
-      timeout: 10000
+      timeout: 10000,
     })
 
     // Wait for gallery item to be interactive (CI environments can be slow)
@@ -114,7 +128,9 @@ test.describe('Gallery Focus Restoration - WCAG 2.4.3', () => {
     await expect(item4).toBeFocused({ timeout: 10000 })
   })
 
-  test('focus restoration does not interfere with scroll restoration', async ({ page }, testInfo) => {
+  test('focus restoration does not interfere with scroll restoration', async ({
+    page,
+  }, testInfo) => {
     // Focus restoration now implemented for both Desktop and Mobile galleries
     // Navigate to homepage
     await page.goto('/')
@@ -123,15 +139,20 @@ test.describe('Gallery Focus Restoration - WCAG 2.4.3', () => {
     const gallerySelector = await getGallerySelector(page)
     await page.waitForSelector(gallerySelector, {
       state: 'visible',
-      timeout: 10000
+      timeout: 10000,
     })
 
     // Wait for gallery to fully load (skeleton to disappear)
-    await page.waitForSelector('[data-testid="gallery-loading-skeleton"]', { state: 'detached', timeout: 10000 })
+    await page.waitForSelector('[data-testid="gallery-loading-skeleton"]', {
+      state: 'detached',
+      timeout: 10000,
+    })
 
     // Click on item 5 (index 4) which might require scrolling
     // Scoped to visible gallery to avoid strict mode violation
-    const item5 = page.locator(`${gallerySelector} [data-testid="gallery-item-4"]`)
+    const item5 = page.locator(
+      `${gallerySelector} [data-testid="gallery-item-4"]`
+    )
     await item5.scrollIntoViewIfNeeded()
     await item5.click()
 
@@ -145,7 +166,7 @@ test.describe('Gallery Focus Restoration - WCAG 2.4.3', () => {
     // Wait for gallery to fully re-render (important for focus restoration to complete)
     await page.waitForSelector(gallerySelector, {
       state: 'visible',
-      timeout: 10000
+      timeout: 10000,
     })
 
     // Wait for gallery item to be interactive (CI environments can be slow)
@@ -163,7 +184,9 @@ test.describe('Gallery Focus Restoration - WCAG 2.4.3', () => {
     await expect(item5).toBeVisible()
   })
 
-  test('focus restoration clears sessionStorage after restoration', async ({ page }, testInfo) => {
+  test('focus restoration clears sessionStorage after restoration', async ({
+    page,
+  }, testInfo) => {
     // Focus restoration now implemented for both Desktop and Mobile galleries
     // Navigate to homepage
     await page.goto('/')
@@ -172,14 +195,19 @@ test.describe('Gallery Focus Restoration - WCAG 2.4.3', () => {
     const gallerySelector = await getGallerySelector(page)
     await page.waitForSelector(gallerySelector, {
       state: 'visible',
-      timeout: 10000
+      timeout: 10000,
     })
 
     // Wait for gallery to fully load (skeleton to disappear)
-    await page.waitForSelector('[data-testid="gallery-loading-skeleton"]', { state: 'detached', timeout: 10000 })
+    await page.waitForSelector('[data-testid="gallery-loading-skeleton"]', {
+      state: 'detached',
+      timeout: 10000,
+    })
 
     // Click on item 2 (index 1) — scoped to visible gallery to avoid strict mode violation
-    const item2 = page.locator(`${gallerySelector} [data-testid="gallery-item-1"]`)
+    const item2 = page.locator(
+      `${gallerySelector} [data-testid="gallery-item-1"]`
+    )
     await item2.click()
 
     // Wait for navigation to project page
@@ -198,7 +226,7 @@ test.describe('Gallery Focus Restoration - WCAG 2.4.3', () => {
     // Wait for gallery to fully re-render (important for focus restoration to complete)
     await page.waitForSelector(gallerySelector, {
       state: 'visible',
-      timeout: 10000
+      timeout: 10000,
     })
 
     // Wait for gallery item to be interactive (CI environments can be slow)

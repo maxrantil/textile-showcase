@@ -140,8 +140,7 @@ test.describe('Umami Analytics Integration E2E', () => {
 
       const headers = response!.headers()
       const cspHeader =
-        headers['content-security-policy'] ||
-        headers['Content-Security-Policy']
+        headers['content-security-policy'] || headers['Content-Security-Policy']
 
       if (cspHeader) {
         // Verify analytics domain is in script-src
@@ -303,17 +302,17 @@ test.describe('Umami Analytics Integration E2E', () => {
       await page.goto('/')
       await page.waitForLoadState('networkidle')
 
-      const initialScriptCount = await page.locator(
-        `script[src="${ANALYTICS_URL}/script.js"]`
-      ).count()
+      const initialScriptCount = await page
+        .locator(`script[src="${ANALYTICS_URL}/script.js"]`)
+        .count()
 
       // Navigate to another page
       await page.goto('/contact')
       await page.waitForLoadState('networkidle')
 
-      const afterNavScriptCount = await page.locator(
-        `script[src="${ANALYTICS_URL}/script.js"]`
-      ).count()
+      const afterNavScriptCount = await page
+        .locator(`script[src="${ANALYTICS_URL}/script.js"]`)
+        .count()
 
       // Both pages should have analytics (if in production)
       if (initialScriptCount > 0) {
@@ -420,7 +419,9 @@ test.describe('Umami Analytics Integration E2E', () => {
       // Measure FCP using getEntriesByName (avoids PerformanceObserver race condition)
       // Reference: https://web.dev/articles/fcp & Playwright best practices
       const fcp = await page.evaluate(() => {
-        const fcpEntry = performance.getEntriesByName('first-contentful-paint')[0]
+        const fcpEntry = performance.getEntriesByName(
+          'first-contentful-paint'
+        )[0]
         return fcpEntry?.startTime || 0
       })
 

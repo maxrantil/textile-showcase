@@ -168,10 +168,7 @@ export async function getProjectWithNavigation(slug: string): Promise<{
       previousProject,
     }
   } catch (error) {
-    console.error(
-      `❌ Failed to fetch project with navigation ${slug}:`,
-      error
-    )
+    console.error(`❌ Failed to fetch project with navigation ${slug}:`, error)
     return { project: null }
   }
 }

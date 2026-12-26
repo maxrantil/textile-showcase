@@ -49,7 +49,8 @@ describe('checkRateLimit', () => {
     it('keeps an exhausted pinned counter when the store fills with live keys', () => {
       jest.useFakeTimers()
       jest.setSystemTime(1_000)
-      for (let i = 0; i < 3; i++) expect(checkRateLimit('global', GLOBAL)).toBe(true)
+      for (let i = 0; i < 3; i++)
+        expect(checkRateLimit('global', GLOBAL)).toBe(true)
       expect(checkRateLimit('global', GLOBAL)).toBe(false)
 
       for (let i = 0; i < RATE_LIMIT_MAX_KEYS + 10; i++) {

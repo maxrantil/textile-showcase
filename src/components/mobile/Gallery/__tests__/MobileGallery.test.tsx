@@ -44,9 +44,8 @@ describe('MobileGallery', () => {
 
   beforeAll(async () => {
     // Dynamic import after mocks are ready
-    const mobileModule = await import(
-      '@/components/mobile/Gallery/MobileGallery'
-    )
+    const mobileModule =
+      await import('@/components/mobile/Gallery/MobileGallery')
     MobileGallery = mobileModule.default
   })
 
@@ -131,7 +130,9 @@ describe('MobileGallery', () => {
 
       const firstDesign = mockDesigns[0]
       // Link component renders as <a> tag with href
-      const designLink = screen.getByRole('link', { name: new RegExp(firstDesign.title) })
+      const designLink = screen.getByRole('link', {
+        name: new RegExp(firstDesign.title),
+      })
 
       expect(designLink).toHaveAttribute(
         'href',
@@ -144,7 +145,9 @@ describe('MobileGallery', () => {
       render(<MobileGallery designs={[designWithoutSlug]} />)
 
       // Link should use _id as fallback in href
-      const designLink = screen.getByRole('link', { name: new RegExp(designWithoutSlug.title) })
+      const designLink = screen.getByRole('link', {
+        name: new RegExp(designWithoutSlug.title),
+      })
 
       expect(designLink).toHaveAttribute(
         'href',

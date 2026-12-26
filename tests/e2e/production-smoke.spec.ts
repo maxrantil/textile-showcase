@@ -44,7 +44,9 @@ async function openAndWaitForAnalytics(
     .catch(() => null)
 
   await page.goto(url)
-  await expect(page.locator(`script[src="${ANALYTICS_SCRIPT_URL}"]`)).toBeAttached({
+  await expect(
+    page.locator(`script[src="${ANALYTICS_SCRIPT_URL}"]`)
+  ).toBeAttached({
     timeout: ANALYTICS_WAIT_MS,
   })
   return scriptResponse
@@ -58,14 +60,15 @@ test.describe('Production Smoke Tests', () => {
   })
 
   test.describe('Production CSP Headers Validation', () => {
-    test('should have correct CSP header on production', async ({ request }) => {
+    test('should have correct CSP header on production', async ({
+      request,
+    }) => {
       const response = await request.get(PRODUCTION_URL)
       expect(response.ok()).toBe(true)
 
       const headers = response.headers()
       const cspHeader =
-        headers['content-security-policy'] ||
-        headers['Content-Security-Policy']
+        headers['content-security-policy'] || headers['Content-Security-Policy']
 
       if (!cspHeader) {
         throw new Error(
@@ -204,7 +207,10 @@ test.describe('Production Smoke Tests', () => {
   })
 
   test.describe('Production Analytics Script Loading', () => {
-    test.skip(!analyticsEnabled, 'Analytics tests not enabled - set ANALYTICS_ENABLED=true to run')
+    test.skip(
+      !analyticsEnabled,
+      'Analytics tests not enabled - set ANALYTICS_ENABLED=true to run'
+    )
 
     test('should load analytics script without CSP violations', async ({
       page,
@@ -341,7 +347,10 @@ test.describe('Production Smoke Tests', () => {
   })
 
   test.describe('Production Analytics Functionality', () => {
-    test.skip(!analyticsEnabled, 'Analytics tests not enabled - set ANALYTICS_ENABLED=true to run')
+    test.skip(
+      !analyticsEnabled,
+      'Analytics tests not enabled - set ANALYTICS_ENABLED=true to run'
+    )
 
     test('should track page views on production', async ({ page }) => {
       // Note: This test verifies analytics loads but doesn't verify dashboard
@@ -350,9 +359,9 @@ test.describe('Production Smoke Tests', () => {
       await openAndWaitForAnalytics(page, PRODUCTION_URL)
 
       // Check that analytics script loaded
-      const scriptExists = await page.locator(
-        `script[src="${ANALYTICS_DOMAIN}/script.js"]`
-      ).count()
+      const scriptExists = await page
+        .locator(`script[src="${ANALYTICS_DOMAIN}/script.js"]`)
+        .count()
 
       expect(scriptExists).toBeGreaterThan(0)
       console.log(
@@ -365,16 +374,16 @@ test.describe('Production Smoke Tests', () => {
     }) => {
       await openAndWaitForAnalytics(page, PRODUCTION_URL)
 
-      const initialScriptCount = await page.locator(
-        `script[src="${ANALYTICS_DOMAIN}/script.js"]`
-      ).count()
+      const initialScriptCount = await page
+        .locator(`script[src="${ANALYTICS_DOMAIN}/script.js"]`)
+        .count()
 
       // Navigate to another page
       await openAndWaitForAnalytics(page, `${PRODUCTION_URL}/contact`)
 
-      const afterNavScriptCount = await page.locator(
-        `script[src="${ANALYTICS_DOMAIN}/script.js"]`
-      ).count()
+      const afterNavScriptCount = await page
+        .locator(`script[src="${ANALYTICS_DOMAIN}/script.js"]`)
+        .count()
 
       // Analytics should be present on both pages
       expect(initialScriptCount).toBeGreaterThan(0)

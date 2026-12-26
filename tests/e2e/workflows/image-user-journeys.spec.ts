@@ -31,7 +31,8 @@ test.describe('OptimizedImage User Journeys', () => {
       // Issue #132 Phase 4: Check for gallery images specifically, not FirstImage
       // Both galleries are in SSR DOM (Issue #348); use viewport-aware selector
       const vp1 = page.viewportSize()
-      const galleryTestId1 = !vp1 || vp1.width < 768 ? 'mobile-gallery' : 'desktop-gallery'
+      const galleryTestId1 =
+        !vp1 || vp1.width < 768 ? 'mobile-gallery' : 'desktop-gallery'
       const galleryContainer = page.locator(`[data-testid="${galleryTestId1}"]`)
       await expect(galleryContainer).toBeVisible({ timeout: 3000 })
 
@@ -115,7 +116,8 @@ test.describe('OptimizedImage User Journeys', () => {
 
       // Verify gallery is present (viewport-aware: both galleries are in SSR DOM, CSS controls visibility)
       const vp = page.viewportSize()
-      const galleryTestId = !vp || vp.width < 768 ? 'mobile-gallery' : 'desktop-gallery'
+      const galleryTestId =
+        !vp || vp.width < 768 ? 'mobile-gallery' : 'desktop-gallery'
       const gallery = page.locator(`[data-testid="${galleryTestId}"]`)
       await expect(gallery).toBeVisible({ timeout: 5000 })
 
@@ -141,7 +143,7 @@ test.describe('OptimizedImage User Journeys', () => {
       // Press Enter to open project at currentIndex - wait for navigation
       await Promise.all([
         page.waitForURL('**/project/**', { timeout: 10000 }),
-        page.keyboard.press('Enter')
+        page.keyboard.press('Enter'),
       ])
 
       // Verify we navigated to a project page
@@ -242,7 +244,8 @@ test.describe('OptimizedImage User Journeys', () => {
       // Phase 2: Verify Gallery images load correctly on slow 3G
       // Scope to visible gallery (both galleries in SSR DOM after Issue #348)
       const vp4 = page.viewportSize()
-      const galleryTestId4 = !vp4 || vp4.width < 768 ? 'mobile-gallery' : 'desktop-gallery'
+      const galleryTestId4 =
+        !vp4 || vp4.width < 768 ? 'mobile-gallery' : 'desktop-gallery'
       const galleryImages = page.locator(
         `[data-testid="${galleryTestId4}"] [data-testid^="gallery-item"] img`
       )
@@ -313,7 +316,7 @@ test.describe('OptimizedImage User Journeys', () => {
       // Click and wait for navigation to occur
       await Promise.all([
         page.waitForURL('**/project/**', { timeout: 10000 }),
-        firstGalleryItem.click()
+        firstGalleryItem.click(),
       ])
 
       // Verify we're on a project page

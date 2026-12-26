@@ -65,13 +65,16 @@ test.describe('OptimizedImage Accessibility', () => {
       // Wait for gallery to fully load (skeleton to disappear)
       await page.waitForSelector('[data-testid="gallery-loading-skeleton"]', {
         state: 'detached',
-        timeout: 10000
+        timeout: 10000,
       })
 
       // Navigate to first project — scoped to visible gallery to avoid strict mode violation
       // Both galleries are in SSR HTML; CSS media queries hide the non-applicable one (Issue #348)
       const gallerySelector = await getGallerySelector(page)
-      const firstProject = page.locator(gallerySelector).locator('[data-testid^="gallery-item-"]').first()
+      const firstProject = page
+        .locator(gallerySelector)
+        .locator('[data-testid^="gallery-item-"]')
+        .first()
       await firstProject.click()
 
       await page.waitForLoadState('networkidle')
@@ -128,12 +131,18 @@ test.describe('OptimizedImage Accessibility', () => {
       // Wait for gallery items to be visible — scoped to visible gallery to avoid strict mode violation
       // Both galleries are in SSR HTML; CSS media queries hide the non-applicable one (Issue #348)
       const gallerySelector = await getGallerySelector(page)
-      await page.locator(gallerySelector).locator('[data-testid^="gallery-item-"]').first().waitFor({ state: 'visible' })
+      await page
+        .locator(gallerySelector)
+        .locator('[data-testid^="gallery-item-"]')
+        .first()
+        .waitFor({ state: 'visible' })
 
       // Gallery items are semantic <a> links (Issue #259 lockdown-mode fix)
       // Both MobileGallery and DesktopGallery use <Link> which renders as <a>
       // Scope to visible gallery to avoid duplicate matches causing strict mode violation
-      const galleryLinks = page.locator(gallerySelector).locator('[data-testid^="gallery-item-"]')
+      const galleryLinks = page
+        .locator(gallerySelector)
+        .locator('[data-testid^="gallery-item-"]')
       const linkCount = await galleryLinks.count()
 
       expect(linkCount).toBeGreaterThan(0)
@@ -144,7 +153,7 @@ test.describe('OptimizedImage Accessibility', () => {
         const link = galleryLinks.nth(i)
 
         // Should be a semantic <a> tag (natively keyboard accessible, no tabIndex needed)
-        const tagName = await link.evaluate(el => el.tagName.toLowerCase())
+        const tagName = await link.evaluate((el) => el.tagName.toLowerCase())
         expect(tagName).toBe('a')
 
         // Should have href pointing to a project page
@@ -203,7 +212,10 @@ test.describe('OptimizedImage Accessibility', () => {
       // Find first gallery item link scoped to visible gallery
       // Both galleries are in SSR HTML; CSS hides the non-applicable one — scope avoids strict mode violation
       const gallerySelector = await getGallerySelector(page)
-      const galleryLink = page.locator(gallerySelector).locator('[data-testid^="gallery-item-"]').first()
+      const galleryLink = page
+        .locator(gallerySelector)
+        .locator('[data-testid^="gallery-item-"]')
+        .first()
       await expect(galleryLink).toBeVisible({ timeout: 5000 })
 
       // Focus the link

@@ -8,7 +8,8 @@ import { setupTestPage } from './helpers/test-setup'
 // useDeviceType is UA-based, so Playwright viewport overrides don't change which
 // gallery component mounts. Both Mobile and Desktop galleries use <Link>/<a> with
 // href="/project/..." — the lockdown mode regression guard applies to both.
-const GALLERY_SELECTOR = '[data-testid="mobile-gallery"], [data-testid="desktop-gallery"]'
+const GALLERY_SELECTOR =
+  '[data-testid="mobile-gallery"], [data-testid="desktop-gallery"]'
 
 // Helper function: Get gallery selector based on viewport size
 // Mobile (<768px) uses mobile-gallery, Desktop (>=768px) uses desktop-gallery
@@ -31,7 +32,10 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
   test.describe('Mobile Gallery - JavaScript Disabled Simulation', () => {
     test.use({ viewport: { width: 375, height: 667 } })
 
-    test('REGRESSION: Mobile gallery items must be clickable Links (not JavaScript-dependent)', async ({ page, context }) => {
+    test('REGRESSION: Mobile gallery items must be clickable Links (not JavaScript-dependent)', async ({
+      page,
+      context,
+    }) => {
       // Navigate to homepage
       await page.goto('/')
 
@@ -41,7 +45,9 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
       // Get all gallery item links scoped to the visible gallery
       // At 375px the mobile gallery is visible; scope to it to avoid picking hidden desktop links
       const gallerySelector = await getGallerySelector(page)
-      const galleryLinks = page.locator(gallerySelector).locator('a[href^="/project/"]')
+      const galleryLinks = page
+        .locator(gallerySelector)
+        .locator('a[href^="/project/"]')
 
       // Verify we have gallery links (not divs/articles with onClick)
       const linkCount = await galleryLinks.count()
@@ -55,7 +61,7 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
       expect(href).toMatch(/^\/project\//)
 
       // CRITICAL: Verify link is actually an <a> tag (not div/article with role="link")
-      const tagName = await firstLink.evaluate(el => el.tagName.toLowerCase())
+      const tagName = await firstLink.evaluate((el) => el.tagName.toLowerCase())
       expect(tagName).toBe('a')
 
       // Verify link is not blocked by pointer-events or z-index
@@ -73,7 +79,9 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
       await expect(page).toHaveURL(/\/project\//)
     })
 
-    test('REGRESSION: Mobile gallery must not use onClick on articles', async ({ page }) => {
+    test('REGRESSION: Mobile gallery must not use onClick on articles', async ({
+      page,
+    }) => {
       await page.goto('/')
       await page.waitForSelector(GALLERY_SELECTOR, { state: 'visible' })
 
@@ -85,13 +93,19 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
       expect(count).toBe(0)
     })
 
-    test('REGRESSION: Mobile gallery links must work without JavaScript execution', async ({ page, context }) => {
+    test('REGRESSION: Mobile gallery links must work without JavaScript execution', async ({
+      page,
+      context,
+    }) => {
       await page.goto('/')
       await page.waitForSelector(GALLERY_SELECTOR, { state: 'visible' })
 
       // Get first gallery link scoped to visible gallery (avoids hidden desktop links)
       const gallerySelector = await getGallerySelector(page)
-      const firstLink = page.locator(gallerySelector).locator('a[href^="/project/"]').first()
+      const firstLink = page
+        .locator(gallerySelector)
+        .locator('a[href^="/project/"]')
+        .first()
 
       // Get the href attribute (this is what makes Lockdown Mode work)
       const href = await firstLink.getAttribute('href')
@@ -106,17 +120,24 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
   })
 
   test.describe('Desktop Gallery - Strict Browser Security Simulation', () => {
-    test('REGRESSION: Desktop gallery items must be clickable Links (not JavaScript-dependent)', async ({ page }) => {
+    test('REGRESSION: Desktop gallery items must be clickable Links (not JavaScript-dependent)', async ({
+      page,
+    }) => {
       // Navigate to homepage
       await page.goto('/')
 
       // Wait for gallery to load (viewport-aware: avoids waiting on hidden gallery)
-      await page.waitForSelector(await getGallerySelector(page), { state: 'visible', timeout: 10000 })
+      await page.waitForSelector(await getGallerySelector(page), {
+        state: 'visible',
+        timeout: 10000,
+      })
 
       // Get all gallery item links scoped to the visible gallery
       // At desktop viewport the desktop gallery is visible; scope to it to avoid hidden mobile links
       const gallerySelector = await getGallerySelector(page)
-      const galleryLinks = page.locator(gallerySelector).locator('a[href^="/project/"]')
+      const galleryLinks = page
+        .locator(gallerySelector)
+        .locator('a[href^="/project/"]')
 
       // Verify we have gallery links (not divs with onClick)
       const linkCount = await galleryLinks.count()
@@ -130,7 +151,7 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
       expect(href).toMatch(/^\/project\//)
 
       // CRITICAL: Verify link is actually an <a> tag (not div with role="button")
-      const tagName = await firstLink.evaluate(el => el.tagName.toLowerCase())
+      const tagName = await firstLink.evaluate((el) => el.tagName.toLowerCase())
       expect(tagName).toBe('a')
 
       // Verify link is not blocked by pointer-events or z-index
@@ -147,25 +168,38 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
       await expect(page).toHaveURL(/\/project\//)
     })
 
-    test('REGRESSION: Desktop gallery must not use onClick on divs', async ({ page }) => {
+    test('REGRESSION: Desktop gallery must not use onClick on divs', async ({
+      page,
+    }) => {
       await page.goto('/')
-      await page.waitForSelector(await getGallerySelector(page), { state: 'visible' })
+      await page.waitForSelector(await getGallerySelector(page), {
+        state: 'visible',
+      })
 
       // Check specifically for gallery items (data-testid starts with "gallery-item-")
       // Navigation arrows are buttons, but gallery items should not be divs with role="button"
-      const galleryItemDivButtons = page.locator('[data-testid^="gallery-item-"][role="button"]')
+      const galleryItemDivButtons = page.locator(
+        '[data-testid^="gallery-item-"][role="button"]'
+      )
       const galleryItemDivButtonCount = await galleryItemDivButtons.count()
 
       expect(galleryItemDivButtonCount).toBe(0)
     })
 
-    test('REGRESSION: Desktop gallery links must work without JavaScript execution', async ({ page }) => {
+    test('REGRESSION: Desktop gallery links must work without JavaScript execution', async ({
+      page,
+    }) => {
       await page.goto('/')
-      await page.waitForSelector(await getGallerySelector(page), { state: 'visible' })
+      await page.waitForSelector(await getGallerySelector(page), {
+        state: 'visible',
+      })
 
       // Get first gallery link scoped to visible gallery (avoids hidden mobile links)
       const gallerySelector = await getGallerySelector(page)
-      const firstLink = page.locator(gallerySelector).locator('a[href^="/project/"]').first()
+      const firstLink = page
+        .locator(gallerySelector)
+        .locator('a[href^="/project/"]')
+        .first()
 
       // Get the href attribute (this is what makes strict browser security work)
       const href = await firstLink.getAttribute('href')
@@ -180,7 +214,9 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
   })
 
   test.describe('Cross-Platform Link Consistency', () => {
-    test('REGRESSION: Both mobile and desktop must use semantic <a> tags for gallery items', async ({ page }) => {
+    test('REGRESSION: Both mobile and desktop must use semantic <a> tags for gallery items', async ({
+      page,
+    }) => {
       // Test at mobile-sized viewport
       await page.setViewportSize({ width: 375, height: 667 })
       await page.goto('/')
@@ -188,33 +224,47 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
 
       // Verify gallery project links exist as <a> tags scoped to visible gallery at this viewport
       const mobileGallerySelector = await getGallerySelector(page)
-      const mobileViewLinks = page.locator(mobileGallerySelector).locator('a[href^="/project/"]')
+      const mobileViewLinks = page
+        .locator(mobileGallerySelector)
+        .locator('a[href^="/project/"]')
       const mobileViewLinkCount = await mobileViewLinks.count()
       expect(mobileViewLinkCount).toBeGreaterThan(0)
 
-      const mobileTagName = await mobileViewLinks.first().evaluate(el => el.tagName.toLowerCase())
+      const mobileTagName = await mobileViewLinks
+        .first()
+        .evaluate((el) => el.tagName.toLowerCase())
       expect(mobileTagName).toBe('a')
 
       // Test at desktop-sized viewport
       await page.setViewportSize({ width: 1920, height: 1080 })
       await page.goto('/')
-      await page.waitForSelector(await getGallerySelector(page), { state: 'visible' })
+      await page.waitForSelector(await getGallerySelector(page), {
+        state: 'visible',
+      })
 
       // Verify gallery project links exist as <a> tags scoped to visible gallery at this viewport
       const desktopGallerySelector = await getGallerySelector(page)
-      const desktopViewLinks = page.locator(desktopGallerySelector).locator('a[href^="/project/"]')
+      const desktopViewLinks = page
+        .locator(desktopGallerySelector)
+        .locator('a[href^="/project/"]')
       const desktopViewLinkCount = await desktopViewLinks.count()
       expect(desktopViewLinkCount).toBeGreaterThan(0)
 
-      const desktopTagName = await desktopViewLinks.first().evaluate(el => el.tagName.toLowerCase())
+      const desktopTagName = await desktopViewLinks
+        .first()
+        .evaluate((el) => el.tagName.toLowerCase())
       expect(desktopTagName).toBe('a')
     })
   })
 
   test.describe('Accessibility - Keyboard Navigation', () => {
-    test('REGRESSION: Gallery links must be keyboard accessible without explicit tabIndex', async ({ page }) => {
+    test('REGRESSION: Gallery links must be keyboard accessible without explicit tabIndex', async ({
+      page,
+    }) => {
       await page.goto('/')
-      await page.waitForSelector(await getGallerySelector(page), { state: 'visible' })
+      await page.waitForSelector(await getGallerySelector(page), {
+        state: 'visible',
+      })
 
       // Links are naturally keyboard accessible
       // Focus first gallery link using keyboard (Tab key)
@@ -227,22 +277,29 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
         return {
           tagName: el?.tagName.toLowerCase(),
           href: el?.getAttribute('href'),
-          dataTestId: el?.getAttribute('data-testid')
+          dataTestId: el?.getAttribute('data-testid'),
         }
       })
 
       // Eventually a gallery link should be focusable
       // (This might take multiple Tab presses in real scenario, but the point is links are in tab order)
-      if (focusedElement.tagName === 'a' && focusedElement.href?.includes('/project/')) {
+      if (
+        focusedElement.tagName === 'a' &&
+        focusedElement.href?.includes('/project/')
+      ) {
         expect(focusedElement.tagName).toBe('a')
       }
     })
   })
 
   test.describe('Lighthouse Performance - Link Usage', () => {
-    test('REGRESSION: Gallery should use proper <a> tags for SEO and crawlability', async ({ page }) => {
+    test('REGRESSION: Gallery should use proper <a> tags for SEO and crawlability', async ({
+      page,
+    }) => {
       await page.goto('/')
-      await page.waitForSelector(await getGallerySelector(page), { state: 'visible' })
+      await page.waitForSelector(await getGallerySelector(page), {
+        state: 'visible',
+      })
 
       // Get all links on the page
       const allLinks = page.locator('a[href]')
@@ -258,7 +315,9 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
 
       // Verify links in the visible gallery have valid href attributes (good for SEO and crawlers)
       const gallerySelector = await getGallerySelector(page)
-      const visibleGalleryLinks = page.locator(gallerySelector).locator('a[href^="/project/"]')
+      const visibleGalleryLinks = page
+        .locator(gallerySelector)
+        .locator('a[href^="/project/"]')
       const visibleLinkCount = await visibleGalleryLinks.count()
       for (let i = 0; i < Math.min(3, visibleLinkCount); i++) {
         const link = visibleGalleryLinks.nth(i)

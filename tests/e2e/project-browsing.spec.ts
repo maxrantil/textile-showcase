@@ -139,7 +139,10 @@ test.describe('Project Browsing', () => {
     expect(altText?.length).toBeGreaterThan(0)
   })
 
-  test('project view adapts to mobile viewport', async ({ page, browserName }) => {
+  test('project view adapts to mobile viewport', async ({
+    page,
+    browserName,
+  }) => {
     // Arrange: Set mobile viewport
     await page.setViewportSize({ width: 375, height: 667 })
 

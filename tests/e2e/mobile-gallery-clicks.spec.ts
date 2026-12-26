@@ -9,7 +9,9 @@ test.describe('Mobile Gallery Item Clicks - Issue #257', () => {
     await page.setViewportSize({ width: 375, height: 667 })
   })
 
-  test('user can click on first mobile gallery item to open project', async ({ page }) => {
+  test('user can click on first mobile gallery item to open project', async ({
+    page,
+  }) => {
     // Arrange: Navigate to homepage with mobile viewport
     await page.goto('/')
 
@@ -17,14 +19,14 @@ test.describe('Mobile Gallery Item Clicks - Issue #257', () => {
     // At 375px mobile-gallery is visible; wait for it specifically to avoid hidden desktop gallery
     await page.waitForSelector('[data-testid="mobile-gallery"]', {
       state: 'visible',
-      timeout: 10000
+      timeout: 10000,
     })
 
     // Wait for gallery skeleton to disappear (ensures hydration complete)
     try {
       await page.waitForSelector('[data-testid="gallery-loading-skeleton"]', {
         state: 'detached',
-        timeout: 5000
+        timeout: 5000,
       })
     } catch {
       // Skeleton might not exist if gallery loads very quickly
@@ -36,7 +38,9 @@ test.describe('Mobile Gallery Item Clicks - Issue #257', () => {
 
     // Get the first gallery item scoped to mobile gallery
     // Both galleries are in SSR HTML; CSS hides desktop at 375px — scope prevents strict mode violation
-    const firstItem = page.locator('[data-testid="mobile-gallery"] [data-testid="gallery-item-0"]')
+    const firstItem = page.locator(
+      '[data-testid="mobile-gallery"] [data-testid="gallery-item-0"]'
+    )
     await firstItem.waitFor({ state: 'visible' })
 
     // Verify the item is actually clickable (not blocked by overlay)
@@ -56,20 +60,24 @@ test.describe('Mobile Gallery Item Clicks - Issue #257', () => {
     expect(newUrl).toContain('/project/')
   })
 
-  test('user can tap on second mobile gallery item to open project', async ({ page }) => {
+  test('user can tap on second mobile gallery item to open project', async ({
+    page,
+  }) => {
     // Arrange: Navigate to homepage
     await page.goto('/')
 
     // Wait for mobile gallery (at 375px mobile-gallery is visible)
     await page.waitForSelector('[data-testid="mobile-gallery"]', {
-      state: 'visible'
+      state: 'visible',
     })
 
     // Wait for hydration complete
     await page.waitForTimeout(3000)
 
     // Scroll to second item — scoped to mobile gallery to avoid strict mode violation
-    const secondItem = page.locator('[data-testid="mobile-gallery"] [data-testid="gallery-item-1"]')
+    const secondItem = page.locator(
+      '[data-testid="mobile-gallery"] [data-testid="gallery-item-1"]'
+    )
     await secondItem.scrollIntoViewIfNeeded()
     await secondItem.waitFor({ state: 'visible' })
 
@@ -87,7 +95,9 @@ test.describe('Mobile Gallery Item Clicks - Issue #257', () => {
     expect(newUrl).toContain('/project/')
   })
 
-  test('FirstImage overlay does not block mobile gallery interactions', async ({ page }) => {
+  test('FirstImage overlay does not block mobile gallery interactions', async ({
+    page,
+  }) => {
     // Arrange: Navigate to homepage
     await page.goto('/')
 
@@ -95,17 +105,17 @@ test.describe('Mobile Gallery Item Clicks - Issue #257', () => {
     const firstImage = page.locator('[data-first-image="true"]')
 
     // Check if FirstImage exists (it should for LCP optimization)
-    const firstImageExists = await firstImage.count() > 0
+    const firstImageExists = (await firstImage.count()) > 0
 
     if (firstImageExists) {
       // Wait for mobile gallery to appear (at 375px mobile-gallery is visible)
       await page.waitForSelector('[data-testid="mobile-gallery"]', {
-        state: 'visible'
+        state: 'visible',
       })
 
       // Critical: FirstImage should have pointer-events: none on mobile
-      const pointerEvents = await firstImage.evaluate((el) =>
-        window.getComputedStyle(el).pointerEvents
+      const pointerEvents = await firstImage.evaluate(
+        (el) => window.getComputedStyle(el).pointerEvents
       )
       expect(pointerEvents).toBe('none')
 
@@ -123,7 +133,9 @@ test.describe('Mobile Gallery Item Clicks - Issue #257', () => {
     }
 
     // Gallery items should be clickable — scoped to mobile gallery
-    const firstItem = page.locator('[data-testid="mobile-gallery"] [data-testid="gallery-item-0"]')
+    const firstItem = page.locator(
+      '[data-testid="mobile-gallery"] [data-testid="gallery-item-0"]'
+    )
     await expect(firstItem).toBeVisible()
 
     // Should be able to click through to project
@@ -138,7 +150,9 @@ test.describe('Mobile Gallery Item Clicks - Issue #257', () => {
     await page.waitForTimeout(3000) // Wait for FirstImage fade
 
     // Get first gallery item scoped to mobile gallery
-    const firstItem = page.locator('[data-testid="mobile-gallery"] [data-testid="gallery-item-0"]')
+    const firstItem = page.locator(
+      '[data-testid="mobile-gallery"] [data-testid="gallery-item-0"]'
+    )
     await firstItem.waitFor({ state: 'visible' })
 
     // Get bounding box
@@ -152,7 +166,9 @@ test.describe('Mobile Gallery Item Clicks - Issue #257', () => {
     }
   })
 
-  test('clicking gallery items works on various mobile viewports', async ({ page }) => {
+  test('clicking gallery items works on various mobile viewports', async ({
+    page,
+  }) => {
     // Test multiple common mobile viewport sizes
     const viewports = [
       { width: 375, height: 667, name: 'iPhone SE' },
@@ -162,7 +178,10 @@ test.describe('Mobile Gallery Item Clicks - Issue #257', () => {
 
     for (const viewport of viewports) {
       // Set viewport
-      await page.setViewportSize({ width: viewport.width, height: viewport.height })
+      await page.setViewportSize({
+        width: viewport.width,
+        height: viewport.height,
+      })
 
       // Navigate
       await page.goto('/')
@@ -170,7 +189,9 @@ test.describe('Mobile Gallery Item Clicks - Issue #257', () => {
       await page.waitForTimeout(3000)
 
       // Try clicking first item — scoped to mobile gallery to avoid strict mode violation
-      const firstItem = page.locator('[data-testid="mobile-gallery"] [data-testid="gallery-item-0"]')
+      const firstItem = page.locator(
+        '[data-testid="mobile-gallery"] [data-testid="gallery-item-0"]'
+      )
       await firstItem.waitFor({ state: 'visible' })
 
       const initialUrl = page.url()

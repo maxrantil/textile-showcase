@@ -11,7 +11,10 @@ test.describe('Gallery Performance & Error Handling', () => {
     // Issue #236: Tests skipped - dynamic imports removed in favor of static imports
     // These tests validated error handling for dynamic import failures (retries, timeouts, fallbacks)
     // With static imports, there's no dynamic import mechanism to fail, so these tests are obsolete
-    test.skip('should handle dynamic import failures gracefully', async ({ page, context }) => {
+    test.skip('should handle dynamic import failures gracefully', async ({
+      page,
+      context,
+    }) => {
       // Simulate network failure by blocking Gallery component imports
       let requestCount = 0
       await context.route('**/*.js', (route) => {
@@ -34,21 +37,31 @@ test.describe('Gallery Performance & Error Handling', () => {
       expect(requestCount).toBeGreaterThan(0)
 
       // Should show error boundary fallback instead of blank screen
-      const errorFallback = page.locator('[data-testid="import-error-fallback"]')
+      const errorFallback = page.locator(
+        '[data-testid="import-error-fallback"]'
+      )
       await expect(errorFallback).toBeVisible({ timeout: 20000 })
 
       // Error message should be user-friendly
       await expect(errorFallback).toContainText('Unable to load gallery')
 
       // Should provide reload option
-      const reloadButton = errorFallback.locator('button:has-text("Reload Page")')
+      const reloadButton = errorFallback.locator(
+        'button:has-text("Reload Page")'
+      )
       await expect(reloadButton).toBeVisible()
     })
 
-    test.skip('should allow navigation even when dynamic imports fail', async ({ page, context }, testInfo) => {
+    test.skip('should allow navigation even when dynamic imports fail', async ({
+      page,
+      context,
+    }, testInfo) => {
       // Skip on mobile - this tests desktop navigation fallback behavior
       // Mobile uses hamburger menu with different UX patterns
-      test.skip(testInfo.project.name.includes('Mobile'), 'Desktop navigation fallback test')
+      test.skip(
+        testInfo.project.name.includes('Mobile'),
+        'Desktop navigation fallback test'
+      )
 
       // Block Gallery component imports
       await context.route('**/*.js', (route) => {
@@ -63,7 +76,9 @@ test.describe('Gallery Performance & Error Handling', () => {
       await page.goto('/')
 
       // Wait for error fallback
-      await page.waitForSelector('[data-testid="import-error-fallback"]', { timeout: 20000 })
+      await page.waitForSelector('[data-testid="import-error-fallback"]', {
+        timeout: 20000,
+      })
 
       // Navigation should still work (header/footer/contact link)
       const contactLink = page.locator('a[href="/contact"]').first()
@@ -78,7 +93,10 @@ test.describe('Gallery Performance & Error Handling', () => {
       await expect(contactHeading).toBeVisible()
     })
 
-    test.skip('should show max retries message after exhausting attempts', async ({ page, context }) => {
+    test.skip('should show max retries message after exhausting attempts', async ({
+      page,
+      context,
+    }) => {
       // Always fail Gallery imports
       await context.route('**/*.js', (route) => {
         const url = route.request().url()
@@ -92,18 +110,25 @@ test.describe('Gallery Performance & Error Handling', () => {
       await page.goto('/')
 
       // Should show final error state after retries exhausted
-      const errorFallback = page.locator('[data-testid="import-error-fallback"]')
+      const errorFallback = page.locator(
+        '[data-testid="import-error-fallback"]'
+      )
       await expect(errorFallback).toBeVisible({ timeout: 20000 })
 
       // Should show reload button
-      const reloadButton = errorFallback.locator('button:has-text("Reload Page")')
+      const reloadButton = errorFallback.locator(
+        'button:has-text("Reload Page")'
+      )
       await expect(reloadButton).toBeVisible()
     })
   })
 
   test.describe('Import Timeout Handling', () => {
     // Issue #236: Test skipped - dynamic import timeout handling removed with static imports
-    test.skip('should timeout slow dynamic imports', async ({ page, context }) => {
+    test.skip('should timeout slow dynamic imports', async ({
+      page,
+      context,
+    }) => {
       // Simulate very slow Gallery loading (>10s)
       await context.route('**/*.js', async (route) => {
         const url = route.request().url()
@@ -119,7 +144,9 @@ test.describe('Gallery Performance & Error Handling', () => {
       await page.goto('/')
 
       // Should timeout and show error fallback (wait for timeout + retries)
-      const errorFallback = page.locator('[data-testid="import-error-fallback"]')
+      const errorFallback = page.locator(
+        '[data-testid="import-error-fallback"]'
+      )
       await expect(errorFallback).toBeVisible({ timeout: 30000 })
     })
   })
@@ -142,7 +169,9 @@ test.describe('Gallery Performance & Error Handling', () => {
       // Use viewport-aware selector — both galleries are in SSR HTML but only one is visible via CSS (Issue #348)
       const isMobile = (page.viewportSize()?.width ?? 1920) < 768
       const galleryTestId = isMobile ? 'mobile-gallery' : 'desktop-gallery'
-      await expect(page.locator(`[data-testid="${galleryTestId}"]`)).toBeVisible({ timeout: 10000 })
+      await expect(
+        page.locator(`[data-testid="${galleryTestId}"]`)
+      ).toBeVisible({ timeout: 10000 })
     })
   })
 })

@@ -118,9 +118,18 @@ describe('Desktop Gallery integration', () => {
 
       // Verify images are rendered with correct alt text (descriptive for WCAG AA compliance)
       const images = screen.getAllByRole('img')
-      expect(images[0]).toHaveAttribute('alt', 'Textile design artwork: Sustainable Cotton Weave')
-      expect(images[1]).toHaveAttribute('alt', 'Textile design artwork: Organic Hemp Fiber')
-      expect(images[2]).toHaveAttribute('alt', 'Textile design artwork: Recycled Wool Blend')
+      expect(images[0]).toHaveAttribute(
+        'alt',
+        'Textile design artwork: Sustainable Cotton Weave'
+      )
+      expect(images[1]).toHaveAttribute(
+        'alt',
+        'Textile design artwork: Organic Hemp Fiber'
+      )
+      expect(images[2]).toHaveAttribute(
+        'alt',
+        'Textile design artwork: Recycled Wool Blend'
+      )
 
       // Verify images have src attributes (image processing working)
       images.forEach((img) => {
@@ -171,7 +180,9 @@ describe('Desktop Gallery integration', () => {
       // Press Enter key on an element inside the scroll container.
       // Gallery.tsx checks scrollContainerRef.current?.contains(e.target) before
       // handling Enter/Space, so the event must originate from within the container.
-      const scrollContainer = document.querySelector('[data-scroll-container="true"]')
+      const scrollContainer = document.querySelector(
+        '[data-scroll-container="true"]'
+      )
       expect(scrollContainer).toBeInTheDocument()
       fireEvent.keyDown(scrollContainer!, { key: 'Enter' })
 

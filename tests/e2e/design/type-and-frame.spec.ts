@@ -126,9 +126,7 @@ test.describe('Frame', () => {
 
     await page.goto('/')
     const header = await page.locator('header.header').boundingBox()
-    const menuButton = await page
-      .locator('.header__menu-button')
-      .boundingBox()
+    const menuButton = await page.locator('.header__menu-button').boundingBox()
 
     expect(header?.height).toBe(64)
     expect(menuButton?.height).toBeGreaterThanOrEqual(40)
