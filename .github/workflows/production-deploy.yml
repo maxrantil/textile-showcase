@@ -243,7 +243,7 @@ jobs:
             chmod 600 .env.local
 
             # Install (only when package-lock.json or Node changed), promote
-            # .next.incoming, restart PM2, roll back on failure (Issue #467).
+            # .next.incoming, reload PM2, roll back on failure (Issues #467, #565).
             # Runs from the checked-out commit, so script changes apply at once.
             bash scripts/deploy/vps-release.sh
 
