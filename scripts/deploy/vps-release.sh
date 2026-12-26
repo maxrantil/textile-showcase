@@ -13,6 +13,23 @@ PREVIOUS_MODULES=node_modules.previous
 # Changed dependencies are installed here while the site keeps running (Issue #565)
 INSTALL_DIR=.install.incoming
 
+# Rendered by the new server on each request and independent of Sanity, unlike
+# /api/health, whose 503 during a Sanity outage would roll back a good build
+CHECK_URL=http://127.0.0.1:3001/privacy
+
+# PM2 reports success once the port is open, before Next.js has loaded the
+# build, so ask the new server for a page (Issue #567)
+new_build_answers() {
+  for _ in $(seq 1 15); do
+    if curl --silent --fail --max-time 5 --output /dev/null "$CHECK_URL"; then
+      return 0
+    fi
+    sleep 1
+  done
+  echo "❌ The new build did not answer on $CHECK_URL"
+  return 1
+}
+
 restore_previous_modules() {
   if [ -d "$PREVIOUS_MODULES" ]; then
     rm -rf node_modules
@@ -99,8 +116,8 @@ if pm2 describe "$APP" 2>/dev/null | grep -q fork_mode; then
   echo "ℹ️ Moving $APP from fork to cluster mode"
   pm2 delete "$APP" >/dev/null
 fi
-if ! pm2 reload ecosystem.config.js --only "$APP"; then
-  echo "❌ PM2 reload failed, rolling back..."
+if ! pm2 reload ecosystem.config.js --only "$APP" || ! new_build_answers; then
+  echo "❌ The new build is not running, rolling back..."
   rm -rf .next
   if [ "$HAS_BACKUP" = true ]; then
     mv .next.backup .next

@@ -29,6 +29,13 @@ if [ "$1" = "ci" ]; then
   mkdir -p node_modules/next/dist/bin && touch node_modules/installed
   echo "\${STUB_NPM_TREE:-new}" > node_modules/next/dist/bin/next
 fi`,
+  // Fails the first $STUB_CURL_FAILS requests; the counter is one line per call
+  curl: `#!/bin/bash
+backup=no; [ -d "$SITE/.next.backup" ] && backup=yes
+echo "\${!#} backup=$backup" >> "$SITE/.curl-calls"
+[ "$(wc -l < "$SITE/.curl-calls")" -gt "\${STUB_CURL_FAILS:-0}" ]`,
+  sleep: `#!/bin/bash
+exit 0`,
   pm2: `#!/bin/bash
 echo "pm2 $*" >> "$CALLS"
 case "$1 $2" in
@@ -305,6 +312,49 @@ describe('VPS release script (Issue #467)', () => {
       'pm2 delete idaromme-website',
       START,
     ])
+  })
+
+  // Issue #567: next start opens its port before it loads the build, so PM2
+  // reports success for a build that then crashes
+  describe('when the new build does not answer after the reload', () => {
+    it('rolls back the build and its node_modules, and fails the deploy', () => {
+      const site = makeSite()
+      expect(site.run({ STUB_NPM_TREE: 'old' }).status).toBe(0)
+      fs.mkdirSync(path.join(site.dir, '.next.incoming'))
+      fs.writeFileSync(path.join(site.dir, '.next.incoming/BUILD_ID'), 'newer')
+      fs.writeFileSync(path.join(site.dir, 'package-lock.json'), 'lock-v2')
+      fs.writeFileSync(path.join(site.dir, '.calls'), '')
+
+      const r = site.run({ STUB_CURL_FAILS: '1000' })
+
+      expect(r.status).not.toBe(0)
+      expect(r.out).toContain('did not answer')
+      expect(read(site, '.next/BUILD_ID')).toBe('new')
+      expect(read(site, 'node_modules/next/dist/bin/next').trim()).toBe('old')
+      expect(site.calls()).toEqual([
+        'npm ci --omit=dev',
+        'live node_modules present during npm ci',
+        DESCRIBE,
+        RELOAD,
+        'pm2 delete idaromme-website',
+        START,
+      ])
+    })
+
+    it('waits for a slow start, keeping the backup until the build has answered', () => {
+      const site = makeSite()
+      const r = site.run({ STUB_CURL_FAILS: '3' })
+      expect(r.status).toBe(0)
+      expect(read(site, '.next/BUILD_ID')).toBe('new')
+      // Not /api/health: it is 503 whenever Sanity is down
+      const { PORT } = jest.requireActual(
+        path.join(repoRoot, 'ecosystem.config.js')
+      ).apps[0].env
+      expect(read(site, '.curl-calls').trim().split('\n')).toEqual(
+        Array(4).fill(`http://127.0.0.1:${PORT}/privacy backup=yes`)
+      )
+      expect(exists(site, '.next.backup')).toBe(false)
+    })
   })
 
   it('removes a .next.backup left over from an interrupted deploy', () => {

@@ -1,13 +1,24 @@
-# Session Handoff: #565 deploys without downtime, in review
+# Session Handoff: #565 deploys without downtime in review; #567 health check stacked on it
 
 **Date**: 2026-12-26
-**Issues**: #565 open (closes with its PR); #558, #560 and #562 closed
+**Issues**: #565 and #567 open (each closes with its PR); #558, #560 and #562 closed
 **PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 (for #565) in review
-**Branch**: fix/issue-565-zero-downtime-release
+**Branch**: fix/issue-567-release-health-check (stacked on fix/issue-565-zero-downtime-release)
 
 ---
 
-## 🔄 #565: deploys keep the site up (PR, 2026-12-26)
+## 🔄 #567: a build that crashes on start is rolled back (draft PR, 2026-12-26)
+
+- `next start` opens its port before it loads the build, so PM2 reports success for a build that then crashes; the script then
+  deleted the backup. It now requests `/privacy` on `127.0.0.1:3001` up to 15 times, 1 s apart, and uses the existing
+  rollback if no request succeeds. The backup is deleted only after a success.
+- **Why `/privacy`**: it is rendered by the server on each request and needs nothing from Sanity. `/api/health` is 503 when
+  Sanity is down, which would roll back a good build.
+- **Verified** with the real script and PM2 7.0.4: a build without `routes-manifest.json` was rolled back in 17 s and the old
+  build answered 200; a good build swapped with 0 of 344 requests failed. During a rollback the site is down, since the
+  old process has already been stopped.
+
+## 🔄 #565: deploys keep the site up (PR #566, 2026-12-26)
 
 - **Two gaps, not one**: `pm2 delete` + `pm2 start` left nothing on 3001 for a moment on every deploy (the 502 in the #555
   entry). Worse, the script stopped PM2 before `npm ci`, so a dependency change took the site down for 31-35 s (5 of the last
@@ -24,9 +35,7 @@
 - **The first deploy still has one short gap** (fork to cluster; 0.9 s locally). Zero downtime starts with the second.
 - **Memory**: `npm ci` (612 MB peak locally) now runs beside the app (about 220-300 MB), and two app processes overlap briefly.
   The VPS has 2 GB plus 2 GB swap; not measured there. Watch the first dependency deploy.
-- **Not covered**: `pm2 reload` reports success even if the new build crashes after it starts listening, as `pm2 start` did; only
-  the workflow's production-validation job notices, and nothing rolls back. The previous build's hashed chunks still go at the
-  swap, so an already open page can request a missing chunk.
+- **Not covered**: the previous build's hashed chunks still go at the swap, so an already open page can request a missing chunk.
 
 ## ✅ #562: mobile form errors get AA contrast (PR #563, merged and deployed 2026-12-25)
 
@@ -914,7 +923,7 @@ The named validation agents are not available in this environment and were not r
 
 1. Merge #566. The deploy log should say "Moving
    idaromme-website from fork to cluster mode" once. On the next deploy, poll `/api/health` (GET) and expect no 502.
-   Then candidates: health check with rollback after the reload, and the in-range updates (`next` 16.5.3, Playwright 1.66.1
+   Then merge master into #567's branch, retarget its PR to master and merge it. Then the in-range updates (`next` 16.5.3, Playwright 1.66.1
    with the container tag and digest, Sanity 6.28); those also exercise the `npm ci` path.
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
@@ -928,7 +937,7 @@ The named validation agents are not available in this environment and were not r
 
 Read CLAUDE.md to understand our workflow, then continue from #565 (🔄 PR: deploys without downtime, via PM2 cluster reload and a staged `npm ci`).
 
-**Immediate priority**: merge #566 when Doctor Hubert approves, then verify the deploy
+**Immediate priority**: merge #566 when Doctor Hubert approves, then verify the deploy; #567's stacked PR next
 **Context**: production healthy on `fc97d89`; the first deploy of #565 has one last short gap, later ones should have none
 **Reference docs**: SESSION_HANDOVER.md (#565 section), issue #565
 **Ready state**: branch fix/issue-565-zero-downtime-release pushed; never POST to /api/contact on production
