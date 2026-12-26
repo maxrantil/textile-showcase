@@ -1,11 +1,30 @@
-# Session Handoff: #565 and #567 merged and deployed; no open issues
+# Session Handoff: #570 dependency updates in review
 
 **Date**: 2026-12-26
-**Issues**: none open; #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`), deployed
-**Branch**: docs/session-handoff-after-568 (this handover only)
+**Issues**: #570 open (closes with its PR); #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #570's PR in review
+**Branch**: chore/deps-next-playwright-sanity
 
 ---
+
+## 🔄 #570: Next.js 16.5.3, Playwright 1.66.1, Sanity 6.28.2 (PR, 2026-12-26)
+
+- Lockfile only (`package.json` ranges unchanged): `next`, `eslint-config-next`, `@next/bundle-analyzer` 16.5.3; `@playwright/test`
+  1.66.1 with the production-validation image tag and digest; `sanity`, `@sanity/vision` 6.28.2; `next-sanity` 13.6.1. `sharp`
+  0.35.6 comes with Next. `npm audit` 0.
+- **Build failure fixed**: `sanity` >= 6.25 calls `React.captureOwnerStack?.()`, which only React's development build exports, and
+  webpack fails the build on that. `next.config.ts` makes the missing-export check a warning for the `sanity` package only.
+  Jest and `tsc` pass without this; only a build shows it.
+- **`npm ci` memory**: the 612 MB in the #565 entry was with a mostly empty npm cache. With a filled cache it peaks at 1.45-1.67 GB (old
+  and new lockfile alike), too much beside the live app on 2 GB. Node heap, socket and thread limits hardly help. The release
+  script now uses a throwaway cache (`--cache .npm-cache`, inside `.install.incoming/`): 643 MB, about 10 s slower, 216 MB of
+  temporary disk.
+- **Verified locally**: build; route JS 1-2 KB gzip larger, within budget; pages 200; an optimised image has the same size as on
+  production; `/studio` shows the login screen without console errors, as on production (use port 3000 locally, Sanity's CORS
+  list refuses 3111). Smoke, bundle, image E2E: two tests failed once in a parallel run and passed 3 of 3 alone; CI runs the
+  full suite. Studio was not checked logged in.
+- **Pitfall**: a Jest suite that crashes on load has no failing tests, so a filtered summary looked fine with 6 tests missing. Check
+  the exit code.
 
 ## ✅ #567: a build that crashes on start is rolled back (PR #568, merged and deployed 2026-12-26)
 
@@ -37,8 +56,8 @@
 - **Deployed** (run 51983140564): the log shows the move from fork to cluster mode; polling `/api/health` twice a second gave
   one 502, the expected last gap (the old script gave two on #564's deploy). Pages and `/api/health` 200 afterwards. #568's
   deploy, the first that overlapped, had none.
-- **Memory**: `npm ci` (612 MB peak locally) now runs beside the app (about 220-300 MB), and two app processes overlap briefly.
-  The VPS has 2 GB plus 2 GB swap; not measured there. Watch the first dependency deploy.
+- **Memory**: `npm ci` now runs beside the app (about 220-300 MB), and two app processes overlap briefly. The VPS has 2 GB plus
+  2 GB swap; not measured there. See #570 for the peak and the cap on it. Watch the first dependency deploy.
 - **Not covered**: the previous build's hashed chunks still go at the swap, so an already open page can request a missing chunk.
 
 ## ✅ #562: mobile form errors get AA contrast (PR #563, merged and deployed 2026-12-25)
@@ -916,8 +935,8 @@ Doctor Hubert approved merging both without review comments (none were posted on
 ## 🎯 Current Project State
 
 **Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch, 1407 passed on the #567 branch; `npm audit` 0 including dev
-**Branch**: ✅ master at `c3694eb`; this handover's docs PR is the only one open here. Also open: vps-infra #12
-**CI/CD**: ✅ production on `c3694eb`, pages and `/api/health` 200
+**Branch**: 🔄 #570's PR in review; master at `d9738b6`. Also open: vps-infra #12
+**CI/CD**: ✅ production on `d9738b6`, pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -925,8 +944,9 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. The in-range updates (`next` 16.5.3, Playwright 1.66.1 with the container tag and digest, Sanity 6.28). Their deploy is the
-   first to run `npm ci` beside the live app: poll `/api/health` (GET) and watch memory on the VPS.
+1. Merge #570's PR when Doctor Hubert approves. Its deploy is the first to run `npm ci` beside the live app: poll `/api/health`
+   (GET), expect no 502, and check that Studio works logged in. Then candidates: enforce Prettier, or the major updates (Sanity 7,
+   `@sanity/client` 8, ESLint 10, TypeScript 7).
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
 3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
@@ -937,14 +957,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #567 (✅ crashing builds are rolled back, merged as `c3694eb` in #568 and deployed; #565 zero-downtime deploys live too).
+Read CLAUDE.md to understand our workflow, then continue from #570 (🔄 PR: Next.js 16.5.3, Playwright 1.66.1, Sanity 6.28.2).
 
-**Immediate priority**: open an issue for the in-range dependency updates (`next`, Playwright, Sanity), or the candidate Doctor Hubert picks instead
-**Context**: production healthy on `c3694eb`; no open issues; build-only deploys have no gap, a dependency deploy is untested on the VPS
-**Reference docs**: SESSION_HANDOVER.md (#567 and #565 sections, Next Session Priorities)
-**Ready state**: master clean; never POST to /api/contact on production
+**Immediate priority**: merge #570's PR when Doctor Hubert approves, then verify the deploy
+**Context**: production healthy on `d9738b6`; this is the first deploy that installs dependencies beside the live app
+**Reference docs**: SESSION_HANDOVER.md (#570 and #565 sections), issue #570
+**Ready state**: branch chore/deps-next-playwright-sanity pushed; never POST to /api/contact on production
 
-**Expected scope**: updates merged, and their deploy polled for 502s and memory
+**Expected scope**: #570 deployed with no 502 while polling `/api/health`, Studio checked logged in
 
 ## 🔍 Security review prompt
 
