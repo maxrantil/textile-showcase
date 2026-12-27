@@ -25,6 +25,7 @@ Everything here runs on the audit host as root. Target code never runs outside `
 - empty read-only tmpfs over `/run`, `/var` (or, when the workdir is under `/var`, its `run`, `tmp`, `lib` and `snap` subdirectories), `/root`, `/mnt`, `/media` and `/srv`, so host unix sockets are not reachable (it refuses to run if any socket outside scratch is still visible);
 - the user `nobody`, with all capabilities dropped and `no_new_privs`;
 - an empty environment;
+- a new session with no terminal: stdin is `/dev/null`, and stdout and stderr are pipes that the wrapper relays;
 - a per-run cgroup capping memory at 3 GiB and processes at 512;
 - CPU, file-size, file-descriptor and wall-clock limits.
 
