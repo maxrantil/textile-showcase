@@ -1,11 +1,24 @@
-# Session Handoff: #578 @sanity/client 8, merged and deployed
+# Session Handoff: #581 Sanity Studio 7, in review
 
 **Date**: 2026-12-26
-**Issues**: #576 open (audit sandbox, draft PR #577, not from this session); #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed
-**Branch**: docs/session-handoff-after-579 (this handover only)
+**Issues**: #581 open (closes with #582); #576 open (audit sandbox, draft PR #577, not from this session); #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 (for #581) in review
+**Branch**: chore/issue-581-sanity-7
 
 ---
+
+## 🔄 #581: Sanity Studio 7 (PR #582, 2026-12-27)
+
+- `sanity`, `@sanity/vision` 7.1.0, `styled-components` 6.7, `engines.node` `>=22.21` (both required by Sanity 7). The
+  `exportsPresence` rule from #570 is gone: 7.1.0 reads `React.captureOwnerStack` only in development.
+- **Studio checked past the login screen without an account**: a Playwright script answers `/users/me` and the `acl` request itself
+  and blocks every write. Version 7 locally and version 6 on production behave the same: project list, 16 fields, title
+  editable, same console errors (the `sanity-cdn.com` CSP error is Studio's update check and is not new).
+- **Not tested**: saving, publishing, image upload. They need Doctor Hubert's account.
+- Public routes +2-3 KB gzip, all in webpack's chunk list. Page sizes equal production with a production-only install.
+  `sanity schema validate` 0 errors; Jest 1407 passed (4 tests went with the rule); 42 E2E passed locally.
+- **Blocked for now**: TypeScript 7 (`eslint-config-next` 16.5.3 wants `<6.1`) and ESLint 10 (`eslint-plugin-react` 7.37.5 declares
+  support up to 9).
 
 ## ✅ #578: `@sanity/client` 8 (PR #579, merged and deployed 2026-12-27)
 
@@ -964,8 +977,8 @@ Doctor Hubert approved merging both without review comments (none were posted on
 ## 🎯 Current Project State
 
 **Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch, 1407 passed on the #567 branch; `npm audit` 0 including dev
-**Branch**: ✅ master at `bf31cef`; open here: this handover's docs PR and draft #577. Also open: vps-infra #12
-**CI/CD**: ✅ production on `bf31cef`, pages and `/api/health` 200
+**Branch**: 🔄 #582 (for #581) in review, draft #577 open too; master at `b7d7528`. Also open: vps-infra #12
+**CI/CD**: ✅ production on `b7d7528`, pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -975,8 +988,8 @@ The named validation agents are not available in this environment and were not r
 
 1. **Doctor Hubert**: log in to `/studio` and make a small edit (Sanity 6.28.2 was only checked up to the login screen).
    Install pre-commit (`pre-commit install &&
-   pre-commit install --hook-type commit-msg`). Next candidates, none with an issue yet: the major updates (Sanity 7, ESLint 10,
-   TypeScript 7), one at a time.
+   pre-commit install --hook-type commit-msg`). Next: merge #582 once a
+   logged-in edit on the current Studio works, then repeat the edit on version 7. TypeScript 7 and ESLint 10 are blocked, see #581.
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
 3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
@@ -987,14 +1000,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #578 (✅ `@sanity/client` 8, merged as `bf31cef` in #579 and deployed).
+Read CLAUDE.md to understand our workflow, then continue from #581 (🔄 PR #582: Sanity Studio 7).
 
-**Immediate priority**: open an issue for the major update Doctor Hubert picks (ESLint 10, Sanity 7 or TypeScript 7)
-**Context**: production healthy on `bf31cef`; #576 / draft PR #577 (audit sandbox) is separate work; Studio needs a logged-in check before Sanity 7
-**Reference docs**: SESSION_HANDOVER.md (#578 and #570 sections, Next Session Priorities)
-**Ready state**: master clean; never POST to /api/contact on production
+**Immediate priority**: merge #582 when Doctor Hubert approves, then verify the deploy
+**Context**: production healthy on `b7d7528` with Studio 6.28.2; saving and publishing in Studio need a logged-in check by Doctor Hubert
+**Reference docs**: SESSION_HANDOVER.md (#581 section), issue #581
+**Ready state**: branch chore/issue-581-sanity-7 pushed; never POST to /api/contact on production
 
-**Expected scope**: the chosen issue opened, with a tested draft PR
+**Expected scope**: #582 deployed with no 502 while polling `/api/health`, Studio edit confirmed
 
 ## 🔍 Security review prompt
 
