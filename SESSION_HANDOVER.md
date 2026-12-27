@@ -1,13 +1,25 @@
-# Session Handoff: #586 sandbox output filter, in review; #584 merged
+# Session Handoff: #588 development and test majors, in review; #586 merged
 
 **Date**: 2026-12-27
-**Issues**: #586 open (closes with PR #587); #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 draft, in review
-**Branch**: feat/issue-586-sandbox-output-filter
+**Issues**: #588 open (closes with PR #590), #589 open; #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 in review
+**Branch**: chore/issue-588-dev-major-updates
 
 ---
 
-## 🔄 #586: audit sandbox output shown as text (draft PR #587, 2026-12-27)
+## 🔄 #588: major versions of development and test packages (PR #590, 2026-12-27)
+
+- `jsdom` 31.3, `@testing-library/jest-dom` 8, `jest-axe` 11, `glob` 15, `webpack-bundle-analyzer` 5.4, `@types/jest` 30, `@types/node` 24
+  (matches production's Node, so not 26). No code changes needed.
+- **Verified**: Jest 1420 passed; `tsc` clean; lint 0 errors; build within budget; E2E 136 passed, 10 skipped; `npm audit` 0.
+- **Production install**: `@sanity/cli` still wants `jsdom` 29 and now brings its own copies, so `npm ci --omit=dev` grows by 23 MB
+  (1006 → 1029 MB) and peaks at 639 MB locally (before: 522 MB; #570 measured 643 MB).
+- **`webpack-bundle-analyzer` is not used directly** by any script or config; `@next/bundle-analyzer` brings its own version 4. It
+  could be removed.
+- **Still blocked**: ESLint 10 (`eslint-plugin-react` 7.37.5 supports up to 9) and TypeScript 7 (`eslint-config-next` 16.5.3 and
+  `typescript-eslint` 8.77 want `<6.1`).
+
+## ✅ #586: audit sandbox output shown as text (PR #587, merged and deployed 2026-12-27)
 
 - **Problem**: the relays from #576 passed escape sequences from target code on to the operator's terminal.
 - **Fix**: an inline Python filter in `run-sandboxed.sh` replaces the two `cat` relays. Control characters (except newline and tab),
@@ -15,6 +27,8 @@
 - **Verified**: Jest 1420 passed; `tsc` clean; lint 0 errors. The real wrapper with real namespaces (cgroup path faked, `find` failure
   tolerated): the new `escape-probe.sh` line shows text, the other lines are refused, exit codes are passed on.
 - **Not tested**: the audit host itself (root, cgroup v1).
+- **Deployed** (run 52144350263): 108 polls of `/` and `/api/health`, all 200, slowest 0.8 s. The audit host does not get the
+  scripts from this deploy.
 - **Remaining**: other invisible characters (zero-width spaces, for example) still pass through.
 - **Pitfall**: `podman unshare` joins one long-lived namespace, so mounts made in it stay (one hid `/home` from podman until it was
   removed). Use `podman unshare unshare --mount`, and keep scratch outside `/tmp`, which the sandbox covers.
@@ -1029,7 +1043,7 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Doctor Hubert**: review #587. After the merge, copy the scripts (#577 and #587) to the audit host and run `escape-probe.sh` there from an
+1. **Doctor Hubert**: copy the sandbox scripts (#577 and #587) to the audit host and run `escape-probe.sh` there from an
    interactive terminal. Install pre-commit (`pre-commit install && pre-commit install --hook-type commit-msg`).
    TypeScript 7 and ESLint 10 are blocked, see #581.
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
@@ -1042,14 +1056,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #586 (🔄 draft PR #587: sandbox output filter).
+Read CLAUDE.md to understand our workflow, then continue from #588 (🔄 PR #590: development and test majors).
 
-**Immediate priority**: merge #587 when Doctor Hubert approves, then the next task they pick
-**Context**: production healthy on `8770835`; after #587 the sandbox scripts have to be copied to the audit host
-**Reference docs**: SESSION_HANDOVER.md (#586 and #576 sections, Next Session Priorities)
-**Ready state**: branch feat/issue-586-sandbox-output-filter pushed; never POST to /api/contact on production
+**Immediate priority**: merge #590 once its checks pass, then #589 (`web-vitals` 6); Doctor Hubert approved both merges
+**Context**: production healthy on `ca98602`; the sandbox scripts still have to be copied to the audit host
+**Reference docs**: SESSION_HANDOVER.md (#588 section, Next Session Priorities)
+**Ready state**: branch chore/issue-588-dev-major-updates pushed; never POST to /api/contact on production
 
-**Expected scope**: #587 merged, and the chosen issue opened with a tested draft PR
+**Expected scope**: #590 and #589 merged and deployed, handover updated
 
 ## 🔍 Security review prompt
 
