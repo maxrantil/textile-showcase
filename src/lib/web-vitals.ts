@@ -40,6 +40,21 @@ function formatMetric(metric: Metric): WebVitalsMetric {
 }
 
 /**
+ * Sends one metric to analytics
+ * CLS is a small unitless score (good is up to 0.1), so it keeps three decimals; the others are whole milliseconds
+ */
+function sendMetric(metric: WebVitalsMetric): void {
+  trackEvent('web-vital', {
+    metric: metric.name,
+    value:
+      metric.name === 'CLS'
+        ? Math.round(metric.value * 1000) / 1000
+        : Math.round(metric.value),
+    rating: metric.rating,
+  })
+}
+
+/**
  * Flushes queued metrics to analytics when available
  */
 function flushMetricsQueue(): void {
@@ -50,11 +65,7 @@ function flushMetricsQueue(): void {
   // Flush all queued metrics
   while (metricsQueue.length > 0) {
     const queuedMetric = metricsQueue.shift()!
-    trackEvent('web-vital', {
-      metric: queuedMetric.name,
-      value: Math.round(queuedMetric.value),
-      rating: queuedMetric.rating,
-    })
+    sendMetric(queuedMetric)
   }
 
   // Clear the interval once queue is flushed
@@ -75,11 +86,7 @@ function reportToAnalytics(metric: WebVitalsMetric): void {
     flushMetricsQueue()
 
     // Report current metric
-    trackEvent('web-vital', {
-      metric: metric.name,
-      value: Math.round(metric.value),
-      rating: metric.rating,
-    })
+    sendMetric(metric)
   } else if (typeof window !== 'undefined') {
     // Issue #41: Queue metric for when analytics loads
     metricsQueue.push(metric)
