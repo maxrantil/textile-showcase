@@ -6,9 +6,6 @@ import nextTypescript from 'eslint-config-next/typescript'
 const eslintConfig = [
   {
     ignores: [
-      'scripts/dist/**',
-      'scripts/dist/**/*',
-      '**/scripts/dist/**',
       // Vendored agent skills (upstream code, see .claude/skills/*/UPSTREAM.md)
       '.claude/**',
     ],
