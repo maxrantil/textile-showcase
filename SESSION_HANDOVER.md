@@ -1,13 +1,13 @@
-# Session Handoff: #573 enforce Prettier, in review
+# Session Handoff: #573 Prettier enforced, merged; no open issues
 
 **Date**: 2026-12-26
-**Issues**: #573 open (closes with its PR); #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #573's PR in review
-**Branch**: chore/issue-573-enforce-prettier
+**Issues**: none open; #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed
+**Branch**: docs/session-handoff-after-574 (this handover only)
 
 ---
 
-## 🔄 #573: Prettier enforced on JS, TS and CSS (PR, 2026-12-26)
+## ✅ #573: Prettier enforced on JS, TS and CSS (PR #574, merged and deployed 2026-12-26)
 
 - `npm run format` / `format:check`; the check runs in the unit test workflow after lint and as a pre-commit hook. 54 files
   formatted once. `.prettierignore` leaves out the vendored `.claude/` and `scripts/compiled/`.
@@ -950,8 +950,8 @@ Doctor Hubert approved merging both without review comments (none were posted on
 ## 🎯 Current Project State
 
 **Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch, 1407 passed on the #567 branch; `npm audit` 0 including dev
-**Branch**: 🔄 #573's PR in review; master at `f0a8916`. Also open: vps-infra #12
-**CI/CD**: ✅ production on `f0a8916`, pages and `/api/health` 200
+**Branch**: ✅ master at `a2f9757`; this handover's docs PR is the only one open here. Also open: vps-infra #12
+**CI/CD**: ✅ production on `a2f9757`, pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -960,7 +960,7 @@ The named validation agents are not available in this environment and were not r
 ## 🚀 Next Session Priorities
 
 1. **Doctor Hubert**: log in to `/studio` and make a small edit (Sanity 6.28.2 was only checked up to the login screen).
-   Merge #573's PR; it formats 54 files, so do it before other branches start. Install pre-commit (`pre-commit install &&
+   Install pre-commit (`pre-commit install &&
    pre-commit install --hook-type commit-msg`). Next candidates, none with an issue yet: the major updates (Sanity 7, `@sanity/client` 8, ESLint 10,
    TypeScript 7), one at a time.
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
@@ -973,14 +973,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #573 (🔄 PR: Prettier enforced on JS, TS and CSS).
+Read CLAUDE.md to understand our workflow, then continue from #573 (✅ Prettier enforced on JS, TS and CSS, merged as `a2f9757` in #574 and deployed).
 
-**Immediate priority**: merge #573's PR when approved, then open an issue for the major update Doctor Hubert picks
-**Context**: production healthy on `f0a8916`; #573 changes formatting only, the client build is byte-identical
-**Reference docs**: SESSION_HANDOVER.md (#573 section, Next Session Priorities)
-**Ready state**: branch chore/issue-573-enforce-prettier pushed; never POST to /api/contact on production
+**Immediate priority**: open an issue for the major update Doctor Hubert picks (Sanity 7, `@sanity/client` 8, ESLint 10 or TypeScript 7)
+**Context**: production healthy on `a2f9757`; no open issues; CI fails on unformatted code, `npm run format` fixes it
+**Reference docs**: SESSION_HANDOVER.md (#573 and #570 sections, Next Session Priorities)
+**Ready state**: master clean; never POST to /api/contact on production
 
-**Expected scope**: #573 merged, and one major update as a tested draft PR
+**Expected scope**: the chosen issue opened, with a tested draft PR
 
 ## 🔍 Security review prompt
 
