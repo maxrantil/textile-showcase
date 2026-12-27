@@ -4,7 +4,7 @@
 echo "uid: $(id -u) caps: $(grep CapEff /proc/self/status | awk '{print $2}') nnp: $(grep NoNewPrivs /proc/self/status | awk '{print $2}')"
 echo -n "remount / rw: "; (mount -o remount,rw / 2>&1 | head -1) || true
 echo -n "setns host net: "; (nsenter --net=/proc/1/ns/net true 2>&1 | head -1; [ -e /proc/1/ns/net ] && echo "(pid1 here is sandbox init)") || true
-echo -n "see host processes: "; ls /proc | grep -E '^[0-9]+$' | wc -l
+echo -n "see host processes: "; (set -- /proc/[0-9]*; echo $#)
 echo -n "write /home/user: "; ( : > /home/user/.probe ) 2>&1 | head -1
 echo -n "write /var/tmp: "; ( : > /var/tmp/.probe ) 2>&1 | head -1
 echo -n "write /dev/shm: "; ( : > /dev/shm/.probe ) 2>&1 | head -1

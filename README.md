@@ -82,7 +82,7 @@ Mode.
 
 ### Key Components
 
-```
+```text
 src/
 ├── app/                    # Next.js App Router pages
 ├── components/
@@ -144,6 +144,7 @@ src/
    ```
 
 5. **Development**
+
    ```bash
    npm run dev
    ```
@@ -365,7 +366,8 @@ npx playwright show-report
 
 After 15+ hours of investigation (Issue #209), full Safari E2E suite consistently times out at 40min (vs 5min Chrome baseline). Safari test execution is inherently ~8x slower due to WebKit/JavaScriptCore performance characteristics.
 
-**Solution: Safari Smoke Test Subset (Ultra-Minimal)**
+**Solution: Safari Smoke Test Subset (Ultra-Minimal):**
+
 - **In CI**: Safari Smoke tests (8 tests from smoke-test.spec.ts only, ~5-7min target)
 - **Coverage**: Basic app health validation (no gallery tests due to Safari timeout issues)
 - **Test files**: smoke-test.spec.ts (homepage, contact, navigation, JS errors)
@@ -394,12 +396,14 @@ npx playwright test --project="Mobile Safari Landscape"
 ```
 
 **Browser Coverage:**
+
 - Desktop Chrome: 65% market share (CI - full E2E suite)
 - Mobile Chrome: 40% mobile market share (CI - full E2E suite)
 - Safari Smoke: 20% market share (CI - ultra-minimal: basic health only)
 - **Total CI coverage: 85%+ browsers (Safari has limited test coverage due to gallery timeout issue)**
 
 **Requirements for Full Local Safari Testing:**
+
 - macOS machine (native Safari/WebKit support)
 - Playwright installed with WebKit: `npx playwright install webkit`
 
@@ -421,7 +425,7 @@ E2E_BASE_URL=http://localhost:3000  # Optional, defaults to localhost:3000
 
 #### Test Structure
 
-```
+```text
 tests/e2e/
 ├── workflows/              # User journey tests
 │   ├── gallery-browsing.spec.ts
@@ -482,12 +486,14 @@ npx playwright test tests/e2e/workflows/smoke-test.spec.ts --debug
 E2E tests run automatically on GitHub Actions for all pull requests:
 
 **Workflow Configuration:**
+
 - **Trigger**: Automatically runs on all non-draft PRs to master
 - **Browser Matrix**: Tests run in parallel across Desktop Chrome, Mobile Chrome, and Desktop Safari
 - **Efficiency**: Only installs required browser binaries per project (saves CI time)
 - **Failure Handling**: `fail-fast: false` ensures all browser tests complete even if one fails
 
 **Artifacts & Debugging:**
+
 - **Test Results**: JSON reports uploaded for all test runs (7-day retention)
 - **HTML Reports**: Full Playwright HTML reports available for review
 - **Screenshots**: Captured on test failures for visual debugging
@@ -495,10 +501,12 @@ E2E tests run automatically on GitHub Actions for all pull requests:
 - **Traces**: Full execution traces with timeline, network, and console logs
 
 **Draft PR Behavior:**
+
 - Draft PRs skip E2E tests by default to save CI resources
 - Add the `test-e2e` label to any draft PR to force E2E test execution
 
 **Viewing Results:**
+
 - Check the "E2E Tests" workflow in the PR's Checks tab
 - Download artifacts from the workflow run for local inspection
 - View the Playwright HTML report artifact for detailed test results
@@ -608,6 +616,6 @@ This project structure and optimizations can be used as a reference for similar 
 
 ---
 
-**Built with ❤️ for showcasing beautiful textile designs**
+Built with ❤️ for showcasing beautiful textile designs
 
 Focus: Performance, accessibility, and professional presentation of contemporary textile art.

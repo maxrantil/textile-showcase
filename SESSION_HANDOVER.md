@@ -1,11 +1,22 @@
-# Session Handoff: #594 and #596 merged and deployed; no open issues
+# Session Handoff: #601 files the pre-commit hooks blocked, in review; #594 merged
 
 **Date**: 2026-12-27
-**Issues**: none open; #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed
-**Branch**: master (handover on docs/session-handoff-599)
+**Issues**: #601 open (closes with PR #602); #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 in review
+**Branch**: chore/issue-601-pre-commit-clean-files
 
 ---
+
+## 🔄 #601: files the pre-commit hooks blocked (PR #602, 2026-12-27)
+
+- pre-commit 4.6.2 is now installed on the development machine (`~/.local/share/pre-commit-venv`, linked in `~/.local/bin`), with the
+  `pre-commit` and `commit-msg` hooks active in this repository.
+- The hooks check whole files, so old problems block any commit that touches a file. Fixed in `SESSION_HANDOVER.md`, `README.md`,
+  `scripts/route-js-budget.mjs` (now executable), `scripts/security-audit/lo-up.py` (no longer executable; it is run with
+  `python3`) and `escape-probe.sh` (ShellCheck SC2010; it counts processes with a glob now).
+- **Left as they are**: `CLAUDE.md` (70 Markdown issues) and older documents. `detect-private-key` flags
+  `SECURITY-AUDIT-2026-11-20-DeepSeek-V4.1-Flash.md`, which only quotes the phrase.
+- **Pitfall**: `pre-commit run --all-files` rewrites whitespace in an old audit report; restore it afterwards.
 
 ## ✅ #594: one JavaScript size check (PR #599, merged and deployed 2026-12-27)
 
@@ -596,7 +607,6 @@ Doctor Hubert approved merging both without review comments (none were posted on
   ~33s container start, which varies run to run. `/api/health` 200.
 - **#535** (domutils exception, details below) unblocked the deploy; `security-scan` passed.
 
-
 ## ✅ Deploy of #531 blocked by domutils advisories (fixed by #535) (2026-12-23)
 
 - Deploy run 51257700993 (`ba36cce`): `security-scan` failed, so `deploy` and `production-validation` were
@@ -619,7 +629,6 @@ Doctor Hubert approved merging both without review comments (none were posted on
   drop most of this path. Needs a before/after build to confirm the HTML is unchanged.
 - **#528 and #529 still unmeasured**: they need the deploy this PR unblocks. Right before it, all 64 cacheable
   homepage `/_next/image` variants were HIT on the running release.
-
 
 ## 🔄 #529: production smoke step sets E2E_BASE_URL (2026-12-22)
 
@@ -1089,11 +1098,11 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Doctor Hubert**: pick the next task; no issues are open. Right after this handover all old branches (local and GitHub) and the
-   `textile-sec08` worktree are deleted. A deleted branch that had a PR can be restored from `refs/pull/<number>/head`. The eight
-   that had no PR, or commits that differ from it, were compared with `master` first: all their code is in its history.
+1. Merge #602 (approved by Doctor Hubert), then pick the next task together; no other issues are open. All old branches (local and
+   GitHub) and the `textile-sec08` worktree were deleted on 2026-12-27. The restore list and a bundle of the eight without a
+   matching PR are in `.git/deleted-branches-2026-12-27.*` on the development machine.
 2. **Doctor Hubert**: copy the sandbox scripts (#577 and #587) to the audit host and run `escape-probe.sh` there from an
-   interactive terminal. Install pre-commit (`pre-commit install && pre-commit install --hook-type commit-msg`).
+   interactive terminal.
    TypeScript 7 and ESLint 10 are still blocked, see #588.
 3. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
@@ -1103,12 +1112,12 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then help Doctor Hubert pick the next task (no open issues or PRs).
+Read CLAUDE.md to understand our workflow, then check that #602 (files the pre-commit hooks blocked) is merged and deployed.
 
-**Immediate priority**: agree on the next task, open an issue and a tested draft PR
-**Context**: #584 to #599 merged and deployed; production healthy on `22c0249` plus the handover
-**Reference docs**: SESSION_HANDOVER.md (Next Session Priorities)
-**Ready state**: master clean; never POST to /api/contact on production
+**Immediate priority**: merge #602 if it is still open (approved), then agree on the next task with Doctor Hubert
+**Context**: #584 to #600 merged and deployed; pre-commit hooks now run on every commit
+**Reference docs**: SESSION_HANDOVER.md (#601 section, Next Session Priorities)
+**Ready state**: no other open issues or PRs; never POST to /api/contact on production
 
 **Expected scope**: the chosen task in a tested draft PR; still with Doctor Hubert: sandbox scripts to the audit host, vps-infra #12
 
