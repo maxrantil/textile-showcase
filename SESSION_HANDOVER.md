@@ -1,13 +1,13 @@
-# Session Handoff: #578 @sanity/client 8, in review
+# Session Handoff: #578 @sanity/client 8, merged and deployed
 
 **Date**: 2026-12-26
-**Issues**: #578 open (closes with #579); #576 open (audit sandbox, PR #577, not from this session); #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 (for #578) in review
-**Branch**: chore/sanity-client-8
+**Issues**: #576 open (audit sandbox, draft PR #577, not from this session); #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed
+**Branch**: docs/session-handoff-after-579 (this handover only)
 
 ---
 
-## 🔄 #578: `@sanity/client` 8 (PR #579, 2026-12-27)
+## ✅ #578: `@sanity/client` 8 (PR #579, merged and deployed 2026-12-27)
 
 - `^7.3.0` → `^8.18.0`. Our code gets `createClient` from `next-sanity`, which has used version 8 since #571, so the API code in
   production does not change version. 20 installed copies (three versions) become one; 47 fewer packages in the lockfile.
@@ -17,6 +17,8 @@
 - **Verified** with a production-only install (`npm ci --omit=dev`): pages 200, `/api/projects` and `/api/projects/slugs`
   identical to production, `/api/health` healthy against the real API, page sizes and text as on production, `/studio` login
   screen without console errors. Route JS unchanged. Jest 1411 passed; `tsc` clean; lint 0 errors; 42 E2E passed locally.
+- **Deployed** (run 52080913621): `npm ci` took 30 s beside the live app; 240 polls of `/` and `/api/health`, all 200, slowest 0.8 s.
+  Pages and `/api/projects` 200 and no console errors afterwards. Studio still not checked logged in.
 - **Pitfall**: `critical-css.tsx` needs `src/` at run time. A copied site without it silently loses the inline critical CSS.
 
 ## ✅ #573: Prettier enforced on JS, TS and CSS (PR #574, merged and deployed 2026-12-26)
@@ -962,8 +964,8 @@ Doctor Hubert approved merging both without review comments (none were posted on
 ## 🎯 Current Project State
 
 **Tests**: ✅ Jest 1403 passed / 16 skipped on the #562 branch, 1407 passed on the #567 branch; `npm audit` 0 including dev
-**Branch**: 🔄 #579 (for #578) in review, #577 open too; master at `8ac4546`. Also open: vps-infra #12
-**CI/CD**: ✅ production on `8ac4546`, pages and `/api/health` 200
+**Branch**: ✅ master at `bf31cef`; open here: this handover's docs PR and draft #577. Also open: vps-infra #12
+**CI/CD**: ✅ production on `bf31cef`, pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -985,14 +987,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #578 (🔄 PR #579: `@sanity/client` 8, one copy instead of 20).
+Read CLAUDE.md to understand our workflow, then continue from #578 (✅ `@sanity/client` 8, merged as `bf31cef` in #579 and deployed).
 
-**Immediate priority**: merge #579 when Doctor Hubert approves, then verify the deploy
-**Context**: production healthy on `8ac4546`; the deploy installs dependencies beside the live app
-**Reference docs**: SESSION_HANDOVER.md (#578 and #570 sections), issue #578
-**Ready state**: branch chore/sanity-client-8 pushed; never POST to /api/contact on production
+**Immediate priority**: open an issue for the major update Doctor Hubert picks (ESLint 10, Sanity 7 or TypeScript 7)
+**Context**: production healthy on `bf31cef`; #576 / draft PR #577 (audit sandbox) is separate work; Studio needs a logged-in check before Sanity 7
+**Reference docs**: SESSION_HANDOVER.md (#578 and #570 sections, Next Session Priorities)
+**Ready state**: master clean; never POST to /api/contact on production
 
-**Expected scope**: #579 deployed with no 502 while polling `/api/health`, then the next major update Doctor Hubert picks
+**Expected scope**: the chosen issue opened, with a tested draft PR
 
 ## 🔍 Security review prompt
 
