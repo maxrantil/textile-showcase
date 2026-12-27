@@ -13,6 +13,7 @@
 **Last Updated**: [Date]
 
 **Key Documentation**:
+
 - [List critical docs here]
 
 ---
@@ -37,6 +38,7 @@
 
 ### PRD/PDR Workflow
 
+```text
 💡 Feature Request/Idea
    ↓
 📋 PRD Creation → 🤖 **general-purpose-agent** → 👥 Stakeholders → ✅ Doctor Hubert Approval
@@ -66,8 +68,10 @@ Draft PR →
    • devops-deployment-agent (pre-deployment readiness)
    ↓
 Testing → PR Ready for Review → Merge → Deployment → 🚨 **Session Handoff**
+```
 
 **Documents Location:**
+
 - PRDs: `docs/implementation/PRD-[name]-[YYYY-MM-DD].md`
 - PDRs: `docs/implementation/PDR-[name]-[YYYY-MM-DD].md`
 
@@ -115,6 +119,7 @@ Testing → PR Ready for Review → Merge → Deployment → 🚨 **Session Hand
 Small, incremental handoffs prevent context loss and maintain project clarity.
 
 **✅ ALWAYS perform handoff when:**
+
 - ✅ **Any GitHub issue closed/completed** (regardless of size) ← **PRIMARY TRIGGER**
 - ✅ **Any PR merged to master**
 - ✅ **Any phase/milestone completed**
@@ -122,13 +127,15 @@ Small, incremental handoffs prevent context loss and maintain project clarity.
 - ✅ **Major documentation created** (PRD, PDR, architecture decisions)
 
 **❌ NEVER skip handoff even if:**
+
 - ❌ "It's just a small issue"
 - ❌ "I'll do it after the next one"
 - ❌ "The work isn't interesting enough to document"
 
-**⚡ If you're unsure whether to trigger session handoff → TRIGGER IT**
+**⚡ If you're unsure whether to trigger session handoff → TRIGGER IT.**
 
 **Quick Handoff Checklist:**
+
 1. ✅ Issue work completed (code changes, tests passing)
 2. ✅ Draft PR created and pushed to GitHub
 3. ✅ All tests passing, pre-commit hooks satisfied
@@ -136,7 +143,7 @@ Small, incremental handoffs prevent context loss and maintain project clarity.
 5. ✅ 5-10 line startup prompt generated for next session
 6. ✅ Clean working directory (no uncommitted changes)
 
-**📋 See Section 5 for complete Session Handoff Protocol with detailed steps and templates**
+**📋 See Section 5 for complete Session Handoff Protocol with detailed steps and templates.**
 
 ---
 
@@ -179,11 +186,13 @@ All relevant agents must validate final implementation before marking work compl
 ### Decision Authority
 
 **You can decide:**
+
 - Technical implementation approaches within approved PDR
 - Code structure and organization
 - Test strategies and coverage
 
 **Must ask Doctor Hubert:**
+
 - Scope changes from original PRD/PDR
 - Major architecture deviations
 - Timeline extensions >1 day
@@ -191,6 +200,7 @@ All relevant agents must validate final implementation before marking work compl
 ### Agent Usage Accountability
 
 **Doctor Hubert Enforcement Flags:**
+
 - **"AGENT-AUDIT"**: Doctor Hubert can request full agent usage audit for any response
 - **"MANDATORY-AGENTS"**: Triggers immediate agent analysis if Claude missed it
 - **"CROSS-VALIDATE"**: Forces Claude to run all validation agents on current state
@@ -226,6 +236,7 @@ All relevant agents must validate final implementation before marking work compl
 
 ### Documentation Standards
 
+```text
 project-name/
 ├── README.md           # Living document - update after major changes
 ├── CLAUDE.md           # This file
@@ -235,12 +246,13 @@ project-name/
 │   ├── implementation/ # PRDs, PDRs, phase docs, session handoffs
 │   └── templates/      # GitHub templates, session handoff template
 └── config/             # Configuration files
+```
 
 **NEVER scatter .md files in root** (except SESSION_HANDOVER.md for continuity)
 
 ### Implementation Tracking
 
-**MANDATORY: Mark phases as complete when finished**
+**MANDATORY: Mark phases as complete when finished.**
 
 **After Phase Completion**: Update implementation plan AND ensure related GitHub issues are closed with reference to completed work.
 
@@ -255,6 +267,7 @@ project-name/
 5. **Documentation-Knowledge-Manager Integration**: The `documentation-knowledge-manager` must validate all phase documentation before completion and ensure README.md updates occur within 24 hours of major changes.
 
 **Documentation Must Include:**
+
 - Implementation decisions and rationale
 - Agent recommendations and validations
 - Code changes and their impact
@@ -264,6 +277,7 @@ project-name/
 
 **Format for active phases:**
 
+```markdown
 ## **PHASE X: NAME** 🔄 IN PROGRESS
 
 _Started: Date_
@@ -285,9 +299,11 @@ _Documentation: docs/implementation/PHASE-X-[name]-[YYYY-MM-DD].md_
 - [ ] Ready for consolidation
 
 **Complete when**: All agent validations pass ✅ AND documentation complete ✅
+```
 
 **Format for completed phases:**
 
+```markdown
 ## **PHASE X: NAME** ✅ COMPLETE
 
 _Completed: Date_
@@ -298,10 +314,12 @@ _Documentation: Consolidated into [final-doc-name].md_
 - [x] **Task description** ✅
 - [x] **Documentation** ✅
 - **Complete when**: Criteria ✅ ACHIEVED
+```
 
 ### README.md Requirements (Living Document)
 
 Must include and keep updated:
+
 - Project description and current status
 - Installation and usage instructions
 - Development workflow
@@ -315,7 +333,7 @@ Must include and keep updated:
 
 ### **🚨 MANDATORY Session Handoff Triggers**
 
-**⚠️ THIS SECTION IS CRITICAL. CLAUDE MUST NEVER SKIP SESSION HANDOFF. ⚠️**
+**⚠️ THIS SECTION IS CRITICAL. CLAUDE MUST NEVER SKIP SESSION HANDOFF.** ⚠️
 
 **ALWAYS invoke the Session Handoff Protocol when ANY of these occur:**
 
@@ -326,7 +344,7 @@ Must include and keep updated:
 5. ✅ **Requesting strategic planning from agents**
 6. ✅ **Major documentation created** (PRD, PDR, architecture decisions)
 
-**🎯 Golden Rule: If you're asking yourself "Should I do handoff?" → The answer is YES**
+**🎯 Golden Rule: If you're asking yourself "Should I do handoff?" → The answer is YES.**
 
 ---
 
@@ -339,6 +357,7 @@ When triggered (see above), follow these steps in order:
 **Reference Template**: `docs/templates/session-handoff-template.md`
 
 ##### **Step 1: ✅ Verify Issue Completion**
+
 - All code changes committed and pushed
 - All tests passing locally and in CI
 - Pre-commit hooks satisfied (no bypasses)
@@ -349,13 +368,15 @@ When triggered (see above), follow these steps in order:
 
 **Choose ONE approach:**
 
-**Option A: Single Living Document (Recommended)**
+**Option A: Single Living Document (Recommended):**
+
 - File: `SESSION_HANDOVER.md` (project root)
 - Update with each handoff
 - Maintains continuity across sessions
 - Easy to find for next session
 
-**Option B: Dated Session Documents**
+**Option B: Dated Session Documents:**
+
 - File: `docs/implementation/SESSION-HANDOFF-[issue-number]-[YYYY-MM-DD].md`
 - Create new file per handoff
 - Useful for historical tracking
@@ -363,6 +384,7 @@ When triggered (see above), follow these steps in order:
 
 **Required Content:**
 
+```markdown
 # Session Handoff: [Issue #X] - [Brief Description]
 
 **Date**: [YYYY-MM-DD]
@@ -405,14 +427,17 @@ When triggered (see above), follow these steps in order:
 
 ## 📚 Key Reference Documents
 - [List essential docs for next session]
+```
 
 ##### **Step 3: ✅ Documentation Cleanup**
+
 - Archive old session handoff docs (if using dated files)
 - Update README.md if major changes occurred
 - Ensure all implementation docs reference current state
 - Verify documentation-knowledge-manager validated updates
 
 ##### **Step 4: ✅ Strategic Planning** (when needed)
+
 - Consult relevant agents for next steps prioritization
 - Document agent recommendations in handoff doc
 - Update project roadmap if priorities changed
@@ -426,6 +451,7 @@ When triggered (see above), follow these steps in order:
 
 **Template Format:**
 
+```text
 Read CLAUDE.md to understand our workflow, then continue from [Issue #X] completion ([brief status]).
 
 **Immediate priority**: [Next issue/task] ([estimated timeline])
@@ -434,9 +460,11 @@ Read CLAUDE.md to understand our workflow, then continue from [Issue #X] complet
 **Ready state**: [Environment status, any cleanup notes]
 
 **Expected scope**: [What the next session should accomplish]
+```
 
 **Real Example:**
 
+```text
 Read CLAUDE.md to understand our workflow, then continue from Issue #46 production deployment validation (✅ complete, site live at 0.72 performance).
 
 **Immediate priority**: Issue #47 Performance Fine-Tuning (2-4 hours)
@@ -445,8 +473,10 @@ Read CLAUDE.md to understand our workflow, then continue from Issue #46 producti
 **Ready state**: Clean master branch, all tests passing, production stable
 
 **Expected scope**: Optimize LCP via image/font loading strategy, achieve "Good" Core Web Vitals
+```
 
 ##### **Step 6: ✅ Final Verification**
+
 - Commit SESSION_HANDOVER.md (or session handoff doc)
 - Verify clean working directory (`git status`)
 - Double-check all tests still passing
@@ -458,6 +488,7 @@ Read CLAUDE.md to understand our workflow, then continue from Issue #46 producti
 ### **Session Startup Prompt Guidelines**
 
 **Structure Requirements:**
+
 1. **MANDATORY Opening**: "Read CLAUDE.md to understand our workflow, then [action]"
 2. **What was completed**: Previous issue/task + status
 3. **Immediate priority**: Next concrete task with time estimate
@@ -467,6 +498,7 @@ Read CLAUDE.md to understand our workflow, then continue from Issue #46 producti
 7. **Expected scope**: What next session should accomplish
 
 **Quality Checklist:**
+
 - ✅ **MUST start with CLAUDE.md reference** (non-negotiable)
 - ✅ Actionable (Claude knows exactly what to do)
 - ✅ Specific (includes issue numbers, file names, metrics)
@@ -476,11 +508,14 @@ Read CLAUDE.md to understand our workflow, then continue from Issue #46 producti
 
 **Bad Example** (missing CLAUDE.md reference):
 
+```text
 Continue working on the project. Fix some bugs and optimize performance.
 Check the docs for more info.
+```
 
 **Good Example** (specific and actionable):
 
+```text
 Read CLAUDE.md to understand our workflow, then continue from Issue #52 API endpoint refactor (✅ complete, 12 endpoints migrated).
 
 **Immediate priority**: Issue #53 Authentication Middleware (3-5 hours)
@@ -489,12 +524,14 @@ Read CLAUDE.md to understand our workflow, then continue from Issue #52 API endp
 **Ready state**: feat/issue-52-api-refactor merged to master, all tests passing
 
 **Expected scope**: Implement JWT middleware, add auth tests, update API docs
+```
 
 ---
 
 ### **Handoff Document Best Practices**
 
 #### **Do's:**
+
 - ✅ **Be specific**: "Fixed LCP from 14.8s to 2.9s" not "improved performance"
 - ✅ **Include metrics**: Test coverage %, performance scores, error rates
 - ✅ **List blockers**: Any issues that need Doctor Hubert's input
@@ -503,6 +540,7 @@ Read CLAUDE.md to understand our workflow, then continue from Issue #52 API endp
 - ✅ **Agent notes**: Capture what agents recommended
 
 #### **Don'ts:**
+
 - ❌ **Vague summaries**: "Made some changes" tells next Claude nothing
 - ❌ **Missing context**: Why decisions were made matters
 - ❌ **Skipping validation**: All relevant agents must weigh in
@@ -515,6 +553,7 @@ Read CLAUDE.md to understand our workflow, then continue from Issue #52 API endp
 ### **🎯 Why Session Handoff Matters**
 
 **Session handoff enables:**
+
 - ✅ **Context preservation** across Claude sessions (different instances)
 - ✅ **Clear continuity** for Doctor Hubert (knows exactly where things stand)
 - ✅ **Progress visibility** (no lost work or forgotten decisions)
@@ -523,6 +562,7 @@ Read CLAUDE.md to understand our workflow, then continue from Issue #52 API endp
 - ✅ **Quality control** (forces verification before moving on)
 
 **Without handoff, you get:**
+
 - ❌ Next Claude session starts blind (no context)
 - ❌ Doctor Hubert must manually reconstruct progress
 - ❌ Risk of duplicate work or missed steps
@@ -535,25 +575,25 @@ Read CLAUDE.md to understand our workflow, then continue from Issue #52 API endp
 ### **⚠️ Common Mistakes to Avoid**
 
 1. ❌ **"I'll do handoff after multiple issues"**
-  - ✅ **CORRECT**: After EACH individual issue (no batching)
+   - ✅ **CORRECT**: After EACH individual issue (no batching)
 
 2. ❌ **"This issue is too small to document"**
-  - ✅ **CORRECT**: Size doesn't matter, handoff anyway
+   - ✅ **CORRECT**: Size doesn't matter, handoff anyway
 
 3. ❌ **"I'll just push the PR and skip handoff"**
-  - ✅ **CORRECT**: PR push is Step 1, handoff is Steps 2-6
+   - ✅ **CORRECT**: PR push is Step 1, handoff is Steps 2-6
 
 4. ❌ **"The next session can figure it out"**
-  - ✅ **CORRECT**: Don't burden future sessions, do it now
+   - ✅ **CORRECT**: Don't burden future sessions, do it now
 
 5. ❌ **"I'm in the middle of work, can't stop"**
-  - ✅ **CORRECT**: Finish the issue FIRST, then do handoff
+   - ✅ **CORRECT**: Finish the issue FIRST, then do handoff
 
 6. ❌ **"Doctor Hubert didn't explicitly ask for handoff"**
-  - ✅ **CORRECT**: It's MANDATORY per guidelines, not optional
+   - ✅ **CORRECT**: It's MANDATORY per guidelines, not optional
 
 7. ❌ **"I'll update the docs later"**
-  - ✅ **CORRECT**: Update docs NOW as part of handoff
+   - ✅ **CORRECT**: Update docs NOW as part of handoff
 
 ---
 
@@ -562,24 +602,24 @@ Read CLAUDE.md to understand our workflow, then continue from Issue #52 API endp
 **Before ending ANY work session, Claude must ask:**
 
 1. ❓ **Did I close/complete any GitHub issues?**
-  - If YES → **🚨 MANDATORY HANDOFF**
+   - If YES → **🚨 MANDATORY HANDOFF**
 
 2. ❓ **Did I create/merge any PRs?**
-  - If YES → **🚨 MANDATORY HANDOFF**
+   - If YES → **🚨 MANDATORY HANDOFF**
 
 3. ❓ **Did I complete any phase/milestone?**
-  - If YES → **🚨 MANDATORY HANDOFF**
+   - If YES → **🚨 MANDATORY HANDOFF**
 
 4. ❓ **Am I ending this work session?**
-  - If YES → **🚨 MANDATORY HANDOFF**
+   - If YES → **🚨 MANDATORY HANDOFF**
 
 5. ❓ **Is there any uncertainty about next steps?**
-  - If YES → **🚨 MANDATORY HANDOFF**
+   - If YES → **🚨 MANDATORY HANDOFF**
 
 6. ❓ **Did Doctor Hubert ask me to wrap up?**
-  - If YES → **🚨 MANDATORY HANDOFF**
+   - If YES → **🚨 MANDATORY HANDOFF**
 
-**If ANY answer is YES → TRIGGER SESSION HANDOFF PROTOCOL IMMEDIATELY**
+**If ANY answer is YES → TRIGGER SESSION HANDOFF PROTOCOL IMMEDIATELY.**
 
 ---
 
@@ -595,6 +635,7 @@ Read CLAUDE.md to understand our workflow, then continue from Issue #52 API endp
 
 **Example Confirmation:**
 
+```markdown
 ✅ **Session Handoff Complete**
 
 **Handoff documented**: SESSION_HANDOVER.md (updated)
@@ -614,6 +655,7 @@ Continue from Issue #46 production deployment validation (✅ complete, site liv
 ---
 
 **Doctor Hubert**: Ready for new session or continue with Issue #47?
+```
 
 ---
 
@@ -622,6 +664,7 @@ Continue from Issue #46 production deployment validation (✅ complete, site liv
 **Primary Template**: `docs/templates/session-handoff-template.md`
 
 **Template Contents:**
+
 - Full handoff document structure
 - Multiple examples (small issues, large features, emergency fixes)
 - Startup prompt examples
@@ -630,6 +673,7 @@ Continue from Issue #46 production deployment validation (✅ complete, site liv
 
 **Creating the Template** (if it doesn't exist):
 
+```markdown
 # Session Handoff Template
 
 [Full template structure with examples and guidelines]
@@ -648,6 +692,7 @@ Continue from Issue #46 production deployment validation (✅ complete, site liv
 - Emergency hotfix handoff
 - Multi-issue milestone handoff
 - End-of-day incomplete work handoff
+```
 
 **See template file for complete examples and best practices.**
 
@@ -721,6 +766,7 @@ Continue from Issue #46 production deployment validation (✅ complete, site liv
 ## 9. PROJECT-SPECIFIC NOTES
 
 ### Textile Showcase Portfolio
+
 **Purpose**: Production portfolio site for textile artist
 **Deployment**: Vultr VPS + PM2 at idaromme.dk
 **Philosophy**: Simple, production-ready
