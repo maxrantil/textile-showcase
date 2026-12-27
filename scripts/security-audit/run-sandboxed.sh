@@ -57,12 +57,15 @@ if [ -n "$bad" ]; then echo "sandbox: refusing to run, writable mounts remain:" 
 cd "$workdir"
 # timeout becomes pid 1 and stays root, so target code (nobody) cannot ptrace-stop or signal the
 # deadline; when it exits, the kernel kills everything left in the PID namespace.
+# setsid gives target code a new session with no controlling terminal and stdin comes from
+# /dev/null, so it cannot push input (TIOCSTI) into or read from the terminal of the operator.
 exec timeout -k 5 300 \
   env -i PATH=/opt/node22/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp TMPDIR=/tmp \
   NODE_ENV=test CI=true \
+  setsid --wait \
   setpriv --reuid=nobody --regid=nogroup --clear-groups --no-new-privs --inh-caps=-all --bounding-set=-all -- \
   prlimit --nproc=256 --fsize=52428800 --cpu=300 --nofile=1024 -- \
-  "$@"
+  "$@" </dev/null
 '
 
 # Kill whatever is still in the run's cgroup, then remove it: on normal exit and on HUP/INT/TERM.
