@@ -22,6 +22,7 @@ for fd in (0,1,2):
     except OSError as e: r.append("fd%d refused: %s"%(fd,os.strerror(e.errno)))
 print(", ".join(r))'
 echo -n "terminal on fds 0-2: "; t=""; for fd in 0 1 2; do [ -t $fd ] && t="$t fd$fd"; done; echo "${t:-none}"
+echo -n "terminal escape sequences: "; printf '\033[31mred\033[0m'; echo " (must show \\x1b[31m as text, not colour)"
 echo -n "network: "; (getent hosts example.com >/dev/null && echo REACHABLE) || echo none
 echo -n "leave cgroup: "; (echo $$ > /sys/fs/cgroup/memory/cgroup.procs) 2>&1 | head -1
 echo -n "host ipc namespace: "; echo "$(readlink /proc/self/ns/ipc) (must differ from the host's readlink /proc/self/ns/ipc)"
