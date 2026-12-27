@@ -73,8 +73,7 @@
     "prettier": "^3.5.3",
     "ts-node": "^10.9.2",
     "typescript": "^5",
-    "webpack": "^5.105.0",
-    "webpack-bundle-analyzer": "^5.4.3"
+    "webpack": "^5.105.0"
   },
   "resolutions": {
     "**/glob": "^11.0.2",
