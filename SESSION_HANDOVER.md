@@ -1,13 +1,25 @@
-# Session Handoff: #584 minor dependency updates, in review; #576 merged
+# Session Handoff: #586 sandbox output filter, in review; #584 merged
 
 **Date**: 2026-12-27
-**Issues**: #584 open (closes with PR #585); #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 draft, in review
-**Branch**: chore/issue-584-minor-dependency-updates
+**Issues**: #586 open (closes with PR #587); #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 draft, in review
+**Branch**: feat/issue-586-sandbox-output-filter
 
 ---
 
-## 🔄 #584: minor dependency updates (draft PR #585, 2026-12-27)
+## 🔄 #586: audit sandbox output shown as text (draft PR #587, 2026-12-27)
+
+- **Problem**: the relays from #576 passed escape sequences from target code on to the operator's terminal.
+- **Fix**: an inline Python filter in `run-sandboxed.sh` replaces the two `cat` relays. Control characters (except newline and tab),
+  bidirectional overrides and invalid UTF-8 are printed as text such as `\x1b`. No extra file to copy; colours show up as text too.
+- **Verified**: Jest 1420 passed; `tsc` clean; lint 0 errors. The real wrapper with real namespaces (cgroup path faked, `find` failure
+  tolerated): the new `escape-probe.sh` line shows text, the other lines are refused, exit codes are passed on.
+- **Not tested**: the audit host itself (root, cgroup v1).
+- **Remaining**: other invisible characters (zero-width spaces, for example) still pass through.
+- **Pitfall**: `podman unshare` joins one long-lived namespace, so mounts made in it stay (one hid `/home` from podman until it was
+  removed). Use `podman unshare unshare --mount`, and keep scratch outside `/tmp`, which the sandbox covers.
+
+## ✅ #584: minor dependency updates (PR #585, merged and deployed 2026-12-27)
 
 - Lockfile only, within the current ranges: `resend` 6.51.2, `webpack` 5.114.4, `prettier` 3.10.3, `@types/react` 19.3.4,
   `@axe-core/playwright` 4.14.1, `@testing-library/user-event` 14.6.15, plus ten of their dependencies.
@@ -15,6 +27,8 @@
   passed, 10 skipped; `npm audit` 0.
 - **`resend` is mocked in the unit tests.** To exercise the real client, start the build with `RESEND_BASE_URL` set to a local
   fake server and a dummy `RESEND_API_KEY`: one message arrived correctly, no real email sent.
+- **Deployed** (run 52104910563): 120 polls of `/` and `/api/health`, all 200, slowest 1.0 s. Pages, `/studio` and `/api/projects` 200
+  afterwards.
 - **Majors left**: `jsdom` 31, `web-vitals` 6, `@testing-library/jest-dom` 8, `jest-axe` 11, `glob` 15, `webpack-bundle-analyzer` 5,
   `@types/jest` 30, `@types/node` (still 20; production runs Node 24). ESLint 10 and TypeScript 7 are blocked, see #581.
 
@@ -31,7 +45,7 @@
 - **Deployed** (run 52097899964): 140 polls of `/` and `/api/health`, all 200, slowest 0.6 s. The audit host is separate and
   does not get the scripts from this deploy.
 - **Pitfall**: retargeting a PR to `master` does not start the Jest workflow (it ignores `edited`); close and reopen the PR.
-- **Remaining**: output still reaches the operator's terminal unfiltered, so target code can print escape sequences.
+- **Remaining**: unfiltered escape sequences in the output, see #586.
 
 ## ✅ #581: Sanity Studio 7 (PR #582, merged and deployed 2026-12-27)
 
@@ -1015,7 +1029,7 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Doctor Hubert**: review #585. Copy the #577 scripts to the audit host and run `escape-probe.sh` there from an
+1. **Doctor Hubert**: review #587. After the merge, copy the scripts (#577 and #587) to the audit host and run `escape-probe.sh` there from an
    interactive terminal. Install pre-commit (`pre-commit install && pre-commit install --hook-type commit-msg`).
    TypeScript 7 and ESLint 10 are blocked, see #581.
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
@@ -1028,14 +1042,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #584 (🔄 draft PR #585: minor dependency updates).
+Read CLAUDE.md to understand our workflow, then continue from #586 (🔄 draft PR #587: sandbox output filter).
 
-**Immediate priority**: merge #585 when Doctor Hubert approves, then the next task they pick
-**Context**: production healthy on `5700be2`; #576 merged, its scripts still have to be copied to the audit host
-**Reference docs**: SESSION_HANDOVER.md (#584 and #576 sections, Next Session Priorities)
-**Ready state**: branch chore/issue-584-minor-dependency-updates pushed; never POST to /api/contact on production
+**Immediate priority**: merge #587 when Doctor Hubert approves, then the next task they pick
+**Context**: production healthy on `8770835`; after #587 the sandbox scripts have to be copied to the audit host
+**Reference docs**: SESSION_HANDOVER.md (#586 and #576 sections, Next Session Priorities)
+**Ready state**: branch feat/issue-586-sandbox-output-filter pushed; never POST to /api/contact on production
 
-**Expected scope**: #585 merged, and the chosen issue opened with a tested draft PR
+**Expected scope**: #587 merged, and the chosen issue opened with a tested draft PR
 
 ## 🔍 Security review prompt
 
