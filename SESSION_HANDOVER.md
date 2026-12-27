@@ -1,13 +1,25 @@
-# Session Handoff: #596 webpack-bundle-analyzer removal, in review; #592 merged
+# Session Handoff: #594 one JavaScript size check, in review; #596 merged
 
 **Date**: 2026-12-27
-**Issues**: #596 open (closes with PR #597), #594 open; #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 in review
-**Branch**: chore/issue-596-remove-bundle-analyzer
+**Issues**: #594 open (closes with PR #599); #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`); #599 in review
+**Branch**: chore/issue-594-route-js-lazy-chunks
 
 ---
 
-## 🔄 #596: unused `webpack-bundle-analyzer` removed (PR #597, 2026-12-27)
+## 🔄 #594: one JavaScript size check (PR #599, 2026-12-27)
+
+- `check-route-js` now also has a budget for chunks public pages load lazily: 10 KB gzip together, 3.1 KB today (only `web-vitals`).
+  They come from `.next/react-loadable-manifest.json`: every dynamic import in `src/` except `app/studio/`. The 250 KB limit per
+  route is unchanged. Override with `LAZY_JS_BUDGET_KB` and `ROUTE_JS_BUDGET_KB`.
+- **Limitation**: a package on a public page that lazily loads its own chunk is not seen; there is none today.
+- **Removed**: `check-bundle-size` (counted only startup files, gzip = raw x 0.3, always "PASSED" in CI),
+  `scripts/bundle-size-check.js`, `scripts/compiled/`, `scripts/performance-regression-check.js` (crashed on start since #246) and
+  `scripts/dist/`. The PR summary comment now shows the measured sizes and the real result.
+- **Verified**: four new tests, red first; with the budget set to 2 KB the script exits 1; Jest 1426 passed; `tsc` clean; lint 0
+  errors; build passes.
+
+## ✅ #596: unused `webpack-bundle-analyzer` removed (PR #597, merged 2026-12-27)
 
 - Nothing used it directly; `npm run build:analyze` goes through `@next/bundle-analyzer`, which brings its own version 4.
 - **Verified**: `build:analyze` still writes `client.html`, `edge.html` and `nodejs.html`; Jest 1422 passed; `tsc` clean; lint 0 errors;
@@ -36,8 +48,6 @@
   every non-GET and analytics request blocked, gives all five metrics on desktop and mobile without page errors.
 - **Found, now #592**: every value is rounded to a whole number before it is sent, so a CLS below 0.5 arrives as 0. The rating is
   right. Not caused by the update.
-- **`check-bundle-size` counts only the files loaded at startup**, and its gzip figure is raw size x 0.3, so growth in lazily loaded chunks
-  does not show. `check-route-js` measures real gzip sizes per route.
 
 ## ✅ #588: major versions of development and test packages (PR #590, merged and deployed 2026-12-27)
 
@@ -1076,9 +1086,8 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #597, then #594 (extend `check-route-js` to lazily loaded chunks and remove
-   `check-bundle-size`). Doctor Hubert approved both merges, the final handover PR, and deleting merged branches (local and
-   GitHub) and the `textile-sec08` worktree afterwards.
+1. Merge #599, then the final handover PR, then delete merged branches (local and GitHub) and the `textile-sec08` worktree. All
+   approved by Doctor Hubert.
 2. **Doctor Hubert**: copy the sandbox scripts (#577 and #587) to the audit host and run `escape-probe.sh` there from an
    interactive terminal. Install pre-commit (`pre-commit install && pre-commit install --hook-type commit-msg`).
    TypeScript 7 and ESLint 10 are still blocked, see #588.
@@ -1090,14 +1099,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #596 (🔄 PR #597: remove `webpack-bundle-analyzer`).
+Read CLAUDE.md to understand our workflow, then continue from #594 (🔄 PR #599: one JavaScript size check).
 
-**Immediate priority**: merge #597 once its checks pass, then the rest of priority 1 (all approved by Doctor Hubert)
-**Context**: production healthy on `e8c32a8`
-**Reference docs**: SESSION_HANDOVER.md (Next Session Priorities), issue #594
-**Ready state**: branch chore/issue-596-remove-bundle-analyzer pushed; never POST to /api/contact on production
+**Immediate priority**: merge #599 once its checks pass, then the rest of priority 1 (all approved by Doctor Hubert)
+**Context**: #597 merged as `45eec8e`; check its deploy
+**Reference docs**: SESSION_HANDOVER.md (#594 section, Next Session Priorities)
+**Ready state**: branch chore/issue-594-route-js-lazy-chunks pushed; never POST to /api/contact on production
 
-**Expected scope**: #597 and #594 merged and deployed, handover updated, branches cleaned up
+**Expected scope**: #599 merged and deployed, handover updated, branches cleaned up
 
 ## 🔍 Security review prompt
 
