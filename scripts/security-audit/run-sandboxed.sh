@@ -58,7 +58,8 @@ cd "$workdir"
 # timeout becomes pid 1 and stays root, so target code (nobody) cannot ptrace-stop or signal the
 # deadline; when it exits, the kernel kills everything left in the PID namespace.
 # setsid gives target code a new session with no controlling terminal and stdin comes from
-# /dev/null, so it cannot push input (TIOCSTI) into or read from the terminal of the operator.
+# /dev/null, so it cannot push input (TIOCSTI) into the terminal of the operator. A new session does
+# not stop reads from an inherited terminal fd; the output relay below covers that.
 exec timeout -k 5 300 \
   env -i PATH=/opt/node22/bin:/usr/local/bin:/usr/bin:/bin HOME=/tmp TMPDIR=/tmp \
   NODE_ENV=test CI=true \
@@ -82,9 +83,20 @@ cleanup() {
 trap cleanup EXIT
 trap 'exit 143' HUP INT TERM
 
+# Relay stdout and stderr through pipes. A terminal fd is readable too, so target code holding one
+# could read what the operator types during the run.
+exec 3> >(exec cat)
+out_relay=$!
+exec 4> >(exec cat >&2 3>&-)
+err_relay=$!
+
 # --pdeathsig kills unshare if this wrapper dies (even by SIGKILL); --kill-child then kills pid 1,
 # which tears down the whole PID namespace.
 setpriv --pdeathsig KILL -- \
-  unshare --kill-child --net --mount --pid --ipc --fork bash -c "$INNER" sandbox "$SCRATCH" "$WORKDIR" "$DIR" "$@"
+  unshare --kill-child --net --mount --pid --ipc --fork bash -c "$INNER" sandbox "$SCRATCH" "$WORKDIR" "$DIR" "$@" \
+  >&3 2>&4 3>&- 4>&-
 rc=$?
+# Let the relays drain before cleanup kills what is left in the cgroup.
+exec 3>&- 4>&-
+wait "$out_relay" "$err_relay"
 exit $rc
