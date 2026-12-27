@@ -1089,8 +1089,12 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Doctor Hubert**: pick the next task; no issues are open. Branches whose last commit is not exactly what was merged were left
-   for a decision: PR closed without merging (about 35 on GitHub), no PR, or commits that differ from the PR.
+1. **Doctor Hubert**: pick the next task; no issues are open. The cleanup after this handover deletes branches whose last commit
+   equals that of their merged or closed PR (GitHub keeps those commits under `refs/pull/<number>/head`). Left for a decision:
+   branches without a PR (`fix/sec-06-csp-report` and `fix/sec-13-health` locally, `docs/issue-193-session-handoff` and
+   `hotfix/csp-unsafe-inline-emergency` on GitHub) and branches whose commits differ from their PR
+   (`fix/issue-490-contact-content-type` and `fix/v9-sanity-query-cache` locally, `fix/issue-136-visibility-pattern` and
+   `compete-restructure` on GitHub).
 2. **Doctor Hubert**: copy the sandbox scripts (#577 and #587) to the audit host and run `escape-probe.sh` there from an
    interactive terminal. Install pre-commit (`pre-commit install && pre-commit install --hook-type commit-msg`).
    TypeScript 7 and ESLint 10 are still blocked, see #588.
