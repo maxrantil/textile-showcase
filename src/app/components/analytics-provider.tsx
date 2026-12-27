@@ -5,6 +5,11 @@
 import { useEffect } from 'react'
 import { WebVitalsTracker } from '@/components/WebVitalsTracker'
 
+// The tracker sends nothing from any other hostname, so a production build
+// opened on localhost records no visits (Issue #605). It compares hostnames
+// exactly, and www serves the site without redirecting, so both are listed.
+const TRACKED_HOSTNAMES = 'idaromme.dk,www.idaromme.dk'
+
 interface AnalyticsProviderProps {
   children: React.ReactNode
   nonce?: string | null
@@ -44,6 +49,7 @@ export function AnalyticsProvider({ children, nonce }: AnalyticsProviderProps) {
         }
 
         script.setAttribute('data-website-id', websiteId)
+        script.setAttribute('data-domains', TRACKED_HOSTNAMES)
         document.head.appendChild(script)
       } catch {
         // The page works the same without the tracker

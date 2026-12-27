@@ -164,8 +164,8 @@ jobs:
           cat server.log
           exit 1
 
-      - name: Run analytics resilience tests
-        run: npx playwright test tests/e2e/analytics-resilience.spec.ts --project="Desktop Chrome" --project="Mobile Chrome"
+      - name: Run analytics tests
+        run: npx playwright test tests/e2e/analytics-resilience.spec.ts tests/e2e/analytics-integration.spec.ts --project="Desktop Chrome" --project="Mobile Chrome"
         env:
           CI: true
           ANALYTICS_BUILD: 'true'
