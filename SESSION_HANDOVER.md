@@ -1,14 +1,28 @@
-# Session Handoff: #603 CLAUDE.md formatting, in review; #601 merged
+# Session Handoff: #605 analytics hostnames and tests, draft PR #606; #603 merged
 
 **Date**: 2026-12-27
-**Issues**: #603 open (closes with PR #604); #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 in review
-**Branch**: docs/issue-603-claude-md-markdown
+**Issues**: #605 open (closes with PR #606); #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 draft
+**Branch**: fix/issue-605-analytics-domains
 
 ---
 
-## 🔄 #603: `CLAUDE.md` formatting (PR #604, 2026-12-27)
+## 🔄 #605: analytics hostnames and tests (draft PR #606, 2026-12-27)
 
+- **Problem**: a local production build with the real `.env.local` recorded its visits in Umami, and most checks in
+  `analytics-integration.spec.ts` were skipped silently when the script was missing.
+- **Fix**: the script tag has `data-domains="idaromme.dk,www.idaromme.dk"`. The tracker compares hostnames exactly and www serves
+  the site without redirecting, so a new public hostname must be added in `analytics-provider.tsx` or its visits are lost.
+- **Tests**: the spec now requires the script and runs in CI's `analytics-resilience` job (production build). Without
+  `ANALYTICS_BUILD=true` those tests show as skipped. The post-deploy smoke test also checks the hostname list.
+- **Verified** in Chromium with the real tracker script and every request intercepted: localhost sends 0 requests (3 without the
+  attribute); `idaromme.dk` and `www.idaromme.dk` send 3 each. Jest 1427 passed; `tsc` clean; lint 0 errors; both analytics specs
+  40 passed, 2 skipped. With the script missing, 7 tests fail.
+- **After the deploy**: check that Umami still receives visits.
+
+## ✅ #603: `CLAUDE.md` formatting (PR #604, merged and deployed 2026-12-27)
+
+- **Deployed** (run 52163074416): `deploy` and `production-validation` passed; `/` and `/api/health` 200.
 - The templates and diagrams had lost their code blocks, so their headings counted as real ones. 11 code blocks are back; the rest is
   blank lines, list indentation and closing punctuation on eight bold lines. No wording or heading changed.
 - **Pitfall**: do not run `rumdl fmt` on templates outside code blocks. It moved sections 6 to 9 under section 5 and flattened the
@@ -1097,9 +1111,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1414 passed / 16 skipped with #577; `npm audit` 0 including dev
-**Branch**: 🔄 draft #585 open here; master at `5700be2`. Also open: vps-infra #12
-**CI/CD**: ✅ production on `5700be2`, pages and `/api/health` 200
+**Tests**: ✅ Jest 1427 passed / 16 skipped with #606
+**Branch**: 🔄 draft #606 open here; master at `873b008`. Also open: vps-infra #12
+**CI/CD**: ✅ production on `873b008`, pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -1107,7 +1121,7 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #604 when Doctor Hubert approves, then pick the next task together; no other issues are open. All old branches (local and
+1. Mark #606 ready and merge it when Doctor Hubert approves, check the deploy, then pick the next task together; no other issues are open. All old branches (local and
    GitHub) and the `textile-sec08` worktree were deleted on 2026-12-27. The restore list and a bundle of the eight without a
    matching PR are in `.git/deleted-branches-2026-12-27.*` on the development machine.
 2. **Doctor Hubert**: copy the sandbox scripts (#577 and #587) to the audit host and run `escape-probe.sh` there from an
@@ -1121,11 +1135,11 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then check that #604 (`CLAUDE.md` formatting) is merged and deployed.
+Read CLAUDE.md to understand our workflow, then continue with #605 (analytics hostnames and tests, draft PR #606).
 
-**Immediate priority**: merge #604 if it is still open and approved, then agree on the next task with Doctor Hubert
-**Context**: #584 to #602 merged and deployed; pre-commit hooks now run on every commit
-**Reference docs**: SESSION_HANDOVER.md (#603 section, Next Session Priorities)
+**Immediate priority**: mark #606 ready and merge it once approved, check the deploy, then agree on the next task with Doctor Hubert
+**Context**: #584 to #604 merged and deployed; local builds no longer record visits once #605 is live
+**Reference docs**: SESSION_HANDOVER.md (#605 section, Next Session Priorities)
 **Ready state**: no other open issues or PRs; never POST to /api/contact on production
 
 **Expected scope**: the chosen task in a tested draft PR; still with Doctor Hubert: sandbox scripts to the audit host, vps-infra #12
@@ -1197,8 +1211,7 @@ The prompt text is in git history (`513a34e`).
   face, as before. A third weight needs a wider axis and a third `@font-face` rule
 - To rebuild the font: `pip install fonttools brotli` in a venv, `fonttools varLib.instancer <file> wght=400:500`,
   then `pyftsubset <out> --unicodes='*' --layout-features='*' --flavor=woff2`
-- Since #436 a local production build with the real `.env.local` loads Umami and records visits from localhost.
-  Block the analytics host in the browser when checking a local build (Playwright `page.route`)
+- A local production build with the real `.env.local` loads Umami, but `data-domains` keeps it from recording visits (#605)
 - Measuring locally with the CI Lighthouse settings: build, `npx next start -p 3100`, then `lhci collect` (0.12.x) with a
   config that reuses `lighthouserc.js` without `startServerCommand`, and `CHROME_PATH` set to Playwright's Chromium
 - Running E2E locally: start `npx next dev --webpack -p 3000` first; the Playwright config reuses it
@@ -1215,6 +1228,5 @@ The prompt text is in git history (`513a34e`).
 - `public/fonts/inter-400.woff2`, `src/styles/critical/critical.css` (the two `@font-face` rules)
 - `src/components/desktop/Project/DesktopImageCarousel.tsx`, `src/styles/desktop/project.css`
 - `lighthouserc.js`, `.github/workflows/lighthouse-ci.yml`
-- #435 (Umami back on, merged in #436): `tests/e2e/analytics-resilience.spec.ts`, issue #263. Left open there:
-  `data-domains` on the script tag would stop local builds recording visits, and
-  `tests/e2e/analytics-integration.spec.ts` asserts nothing against the dev server
+- #435 (Umami back on, merged in #436): `tests/e2e/analytics-resilience.spec.ts`, issue #263. The two points left open there are
+  done in #605
