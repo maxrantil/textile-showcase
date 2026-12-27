@@ -1,13 +1,24 @@
-# Session Handoff: #576 audit sandbox terminal isolation, in review
+# Session Handoff: #584 minor dependency updates, in review; #576 merged
 
 **Date**: 2026-12-27
-**Issues**: #576 open (closes with PR #577); #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 draft, in review
-**Branch**: fix/sandbox-no-controlling-tty
+**Issues**: #584 open (closes with PR #585); #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 draft, in review
+**Branch**: chore/issue-584-minor-dependency-updates
 
 ---
 
-## 🔄 #576: audit sandbox gets no terminal (draft PR #577, 2026-12-27)
+## 🔄 #584: minor dependency updates (draft PR #585, 2026-12-27)
+
+- Lockfile only, within the current ranges: `resend` 6.51.2, `webpack` 5.114.4, `prettier` 3.10.3, `@types/react` 19.3.4,
+  `@axe-core/playwright` 4.14.1, `@testing-library/user-event` 14.6.15, plus ten of their dependencies.
+- **Verified**: Jest 1414 passed on top of #577; `tsc` clean; lint 0 errors; build within budget; E2E 136
+  passed, 10 skipped; `npm audit` 0.
+- **`resend` is mocked in the unit tests.** To exercise the real client, start the build with `RESEND_BASE_URL` set to a local
+  fake server and a dummy `RESEND_API_KEY`: one message arrived correctly, no real email sent.
+- **Majors left**: `jsdom` 31, `web-vitals` 6, `@testing-library/jest-dom` 8, `jest-axe` 11, `glob` 15, `webpack-bundle-analyzer` 5,
+  `@types/jest` 30, `@types/node` (still 20; production runs Node 24). ESLint 10 and TypeScript 7 are blocked, see #581.
+
+## ✅ #576: audit sandbox gets no terminal (PR #577, merged and deployed 2026-12-27)
 
 - **Problem**: target code shared the operator's terminal and could queue input for the root shell (`TIOCSTI`).
 - **Fix**: `setsid` and stdin from `/dev/null` (the PR's first commit), plus stdout and stderr relayed through pipes by
@@ -17,6 +28,9 @@
   throwaway terminal: `master` injects on fds 0-2, the first commit reads the typed text, both together do neither. Exit
   codes, Ctrl-C and a SIGKILLed wrapper behave as on `master`. Jest 1414 passed; `tsc` clean; lint 0 errors.
 - **Not tested**: the audit host itself (root, cgroup v1). Run `escape-probe.sh` there from an interactive terminal.
+- **Deployed** (run 52097899964): 140 polls of `/` and `/api/health`, all 200, slowest 0.6 s. The audit host is separate and
+  does not get the scripts from this deploy.
+- **Pitfall**: retargeting a PR to `master` does not start the Jest workflow (it ignores `edited`); close and reopen the PR.
 - **Remaining**: output still reaches the operator's terminal unfiltered, so target code can print escape sequences.
 
 ## ✅ #581: Sanity Studio 7 (PR #582, merged and deployed 2026-12-27)
@@ -991,9 +1005,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1414 passed / 16 skipped on the #576 branch; `npm audit` 0 including dev
-**Branch**: 🔄 draft #577 open here; master at `9afef63`. Also open: vps-infra #12
-**CI/CD**: ✅ production on `9afef63`, pages and `/api/health` 200
+**Tests**: ✅ Jest 1414 passed / 16 skipped with #577; `npm audit` 0 including dev
+**Branch**: 🔄 draft #585 open here; master at `5700be2`. Also open: vps-infra #12
+**CI/CD**: ✅ production on `5700be2`, pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -1001,7 +1015,7 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Doctor Hubert**: review and merge #577, copy the scripts to the audit host and run `escape-probe.sh` there from an
+1. **Doctor Hubert**: review #585. Copy the #577 scripts to the audit host and run `escape-probe.sh` there from an
    interactive terminal. Install pre-commit (`pre-commit install && pre-commit install --hook-type commit-msg`).
    TypeScript 7 and ESLint 10 are blocked, see #581.
 2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
@@ -1014,14 +1028,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #576 (🔄 draft PR #577: audit sandbox gets no terminal).
+Read CLAUDE.md to understand our workflow, then continue from #584 (🔄 draft PR #585: minor dependency updates).
 
-**Immediate priority**: merge #577 when Doctor Hubert approves, then the next task they pick
-**Context**: production healthy on `9afef63`; Studio publishing confirmed on Sanity 7; minor dependency updates are available
-**Reference docs**: SESSION_HANDOVER.md (#576 section, Next Session Priorities)
-**Ready state**: branch fix/sandbox-no-controlling-tty pushed; never POST to /api/contact on production
+**Immediate priority**: merge #585 when Doctor Hubert approves, then the next task they pick
+**Context**: production healthy on `5700be2`; #576 merged, its scripts still have to be copied to the audit host
+**Reference docs**: SESSION_HANDOVER.md (#584 and #576 sections, Next Session Priorities)
+**Ready state**: branch chore/issue-584-minor-dependency-updates pushed; never POST to /api/contact on production
 
-**Expected scope**: #577 merged, and the chosen issue opened with a tested draft PR
+**Expected scope**: #585 merged, and the chosen issue opened with a tested draft PR
 
 ## 🔍 Security review prompt
 
