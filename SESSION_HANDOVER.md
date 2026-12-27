@@ -1,13 +1,13 @@
-# Session Handoff: #589 web-vitals 6, in review; #588 merged
+# Session Handoff: #584, #586, #588 and #589 merged and deployed; #592 next
 
 **Date**: 2026-12-27
-**Issues**: #589 open (closes with PR #591); #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 in review
-**Branch**: chore/issue-589-web-vitals-6
+**Issues**: #592 open; #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (this handover)
+**Branch**: master (handover on docs/session-handoff-589)
 
 ---
 
-## 🔄 #589: `web-vitals` 6 (PR #591, 2026-12-27)
+## ✅ #589: `web-vitals` 6 (PR #591, merged and deployed 2026-12-27)
 
 - 5.3.0 → 6.2.3, no code changes needed (we already use `import type` and the standard build). Three installed copies become one;
   Sanity and its Sentry dependency already used 6.2.3.
@@ -16,8 +16,12 @@
   version 5, no page errors.
 - Its lazily loaded chunk is about 0.9 KB gzip larger; route JS unchanged. Jest 1420 passed; `tsc` clean; lint 0 errors; E2E 136 passed,
   10 skipped; `npm audit` 0.
-- **Found, not changed**: `reportToAnalytics` rounds every value to a whole number, so CLS (good is up to 0.1) is practically always
-  sent as 0. The rating is right. Not caused by the update.
+- **Deployed** (run 52147662525): 108 polls of `/` and `/api/health`, all 200, slowest 1.0 s. The same browser check on production, with
+  every non-GET and analytics request blocked, gives all five metrics on desktop and mobile without page errors.
+- **Found, now #592**: every value is rounded to a whole number before it is sent, so a CLS below 0.5 arrives as 0. The rating is
+  right. Not caused by the update.
+- **`check-bundle-size` counts only the files loaded at startup**, and its gzip figure is raw size x 0.3, so growth in lazily loaded chunks
+  does not show. `check-route-js` measures real gzip sizes per route.
 
 ## ✅ #588: major versions of development and test packages (PR #590, merged and deployed 2026-12-27)
 
@@ -1056,27 +1060,28 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Doctor Hubert**: copy the sandbox scripts (#577 and #587) to the audit host and run `escape-probe.sh` there from an
+1. **#592**: CLS is sent to analytics as 0. Small fix in `src/lib/web-vitals.ts`, failing test first.
+2. **Doctor Hubert**: copy the sandbox scripts (#577 and #587) to the audit host and run `escape-probe.sh` there from an
    interactive terminal. Install pre-commit (`pre-commit install && pre-commit install --hook-type commit-msg`).
-   TypeScript 7 and ESLint 10 are blocked, see #581.
-2. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
+   TypeScript 7 and ESLint 10 are still blocked, see #588.
+3. **Doctor Hubert**: confirm the audit host runs the #539 scripts (`7432d90`) and check the next nightly run's
    escape-probe output (new `ptrace pid1` line should read refused).
-3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
-4. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
+4. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
+5. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-5. Optional: clean up old local branches and the
+6. Optional: remove the unused `webpack-bundle-analyzer` (see #588); clean up old local branches and the
    `textile-sec08` worktree (its PR #466 is merged).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #589 (🔄 PR #591: `web-vitals` 6).
+Read CLAUDE.md to understand our workflow, then tackle #592 (CLS is sent to analytics as 0 because values are rounded).
 
-**Immediate priority**: merge #591 once its checks pass (Doctor Hubert approved it), then the next task they pick
-**Context**: production healthy on `2c70bea`; the sandbox scripts still have to be copied to the audit host
-**Reference docs**: SESSION_HANDOVER.md (#589 section, Next Session Priorities)
-**Ready state**: branch chore/issue-589-web-vitals-6 pushed; never POST to /api/contact on production
+**Immediate priority**: #592, a small fix in `src/lib/web-vitals.ts` with a failing test first
+**Context**: #584, #586, #588 and #589 merged and deployed; production healthy on `d5beb42` plus the handover
+**Reference docs**: issue #592, SESSION_HANDOVER.md (#589 section, Next Session Priorities)
+**Ready state**: master clean, no open PRs; never POST to /api/contact on production
 
-**Expected scope**: #591 merged and deployed, handover updated
+**Expected scope**: #592 fixed in a tested draft PR; the sandbox scripts still have to be copied to the audit host by Doctor Hubert
 
 ## 🔍 Security review prompt
 
