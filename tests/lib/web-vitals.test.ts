@@ -3,11 +3,74 @@
 
 import {
   calculatePerformanceScore,
+  initWebVitals,
   WebVitalsData,
   WebVitalsMetric,
 } from '@/lib/web-vitals'
 
+// The callbacks initWebVitals registers, by metric name
+const mockCallbacks: Record<string, (metric: WebVitalsMetric) => void> = {}
+const mockRegister =
+  (name: string) => (callback: (metric: WebVitalsMetric) => void) => {
+    mockCallbacks[name] = callback
+  }
+jest.mock('web-vitals', () => ({
+  onCLS: mockRegister('CLS'),
+  onFCP: mockRegister('FCP'),
+  onLCP: mockRegister('LCP'),
+  onTTFB: mockRegister('TTFB'),
+  onINP: mockRegister('INP'),
+}))
+
 describe('Web Vitals Library', () => {
+  describe('values sent to analytics', () => {
+    const track = jest.fn()
+
+    beforeEach(async () => {
+      jest.useFakeTimers()
+      track.mockClear()
+      global.PerformanceObserver ??=
+        class {} as unknown as typeof PerformanceObserver
+      await initWebVitals()
+    })
+
+    afterEach(() => {
+      delete window.umami
+      jest.useRealTimers()
+    })
+
+    it('keeps the decimals of CLS and whole milliseconds for the rest', () => {
+      window.umami = { track }
+      mockCallbacks.CLS(createMetric('CLS', 0.18349, 'needs-improvement'))
+      mockCallbacks.LCP(createMetric('LCP', 1234.56, 'good'))
+
+      expect(track.mock.calls).toEqual([
+        [
+          'web-vital',
+          { metric: 'CLS', value: 0.183, rating: 'needs-improvement' },
+        ],
+        ['web-vital', { metric: 'LCP', value: 1235, rating: 'good' }],
+      ])
+    })
+
+    it('does the same for metrics queued until analytics loads', () => {
+      mockCallbacks.CLS(createMetric('CLS', 0.18349, 'needs-improvement'))
+      mockCallbacks.TTFB(createMetric('TTFB', 80.4, 'good'))
+      expect(track).not.toHaveBeenCalled()
+
+      window.umami = { track }
+      jest.advanceTimersByTime(1000)
+
+      expect(track.mock.calls).toEqual([
+        [
+          'web-vital',
+          { metric: 'CLS', value: 0.183, rating: 'needs-improvement' },
+        ],
+        ['web-vital', { metric: 'TTFB', value: 80, rating: 'good' }],
+      ])
+    })
+  })
+
   describe('calculatePerformanceScore', () => {
     it('should return 100 for all good metrics', () => {
       const data: WebVitalsData = {

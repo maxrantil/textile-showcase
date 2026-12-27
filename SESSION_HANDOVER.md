@@ -1,11 +1,19 @@
-# Session Handoff: #584, #586, #588 and #589 merged and deployed; #592 next
+# Session Handoff: #592 CLS rounding, in review; #589 merged
 
 **Date**: 2026-12-27
-**Issues**: #592 open; #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (this handover)
-**Branch**: master (handover on docs/session-handoff-589)
+**Issues**: #592 open (closes with PR #595), #594 open; #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 in review
+**Branch**: fix/issue-592-cls-rounding
 
 ---
+
+## 🔄 #592: CLS sent with decimals (PR #595, 2026-12-27)
+
+- Every metric was rounded to a whole number before it was sent, so a CLS below 0.5 reached Umami as 0. CLS now keeps three
+  decimals; the others stay whole milliseconds. One function (`sendMetric`) serves both the direct and the queued path.
+- Values collected before this fix are lost; their ratings are right.
+- **Verified**: two new tests, red first; Jest 1422 passed; `tsc` clean; lint 0 errors; E2E 136 passed, 10 skipped. In Chromium on a
+  production build with a forced layout shift, CLS arrives as 0.116 to 0.248 on desktop and mobile.
 
 ## ✅ #589: `web-vitals` 6 (PR #591, merged and deployed 2026-12-27)
 
@@ -1060,7 +1068,9 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **#592**: CLS is sent to analytics as 0. Small fix in `src/lib/web-vitals.ts`, failing test first.
+1. Merge #595, then remove `webpack-bundle-analyzer`, then #594 (extend `check-route-js` to lazily loaded chunks and remove
+   `check-bundle-size`). Doctor Hubert approved all three merges, the final handover PR, and deleting merged branches (local and
+   GitHub) and the `textile-sec08` worktree afterwards.
 2. **Doctor Hubert**: copy the sandbox scripts (#577 and #587) to the audit host and run `escape-probe.sh` there from an
    interactive terminal. Install pre-commit (`pre-commit install && pre-commit install --hook-type commit-msg`).
    TypeScript 7 and ESLint 10 are still blocked, see #588.
@@ -1069,19 +1079,17 @@ The named validation agents are not available in this environment and were not r
 4. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrives (Resend dashboard).
 5. **Doctor Hubert**: apply vps-infra #12 (`--tags nodejs`) to close DS-18; confirm old Sanity/Cloudinary keys
    revoked.
-6. Optional: remove the unused `webpack-bundle-analyzer` (see #588); clean up old local branches and the
-   `textile-sec08` worktree (its PR #466 is merged).
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then tackle #592 (CLS is sent to analytics as 0 because values are rounded).
+Read CLAUDE.md to understand our workflow, then continue from #592 (🔄 PR #595: CLS rounding).
 
-**Immediate priority**: #592, a small fix in `src/lib/web-vitals.ts` with a failing test first
-**Context**: #584, #586, #588 and #589 merged and deployed; production healthy on `d5beb42` plus the handover
-**Reference docs**: issue #592, SESSION_HANDOVER.md (#589 section, Next Session Priorities)
-**Ready state**: master clean, no open PRs; never POST to /api/contact on production
+**Immediate priority**: merge #595 once its checks pass, then the rest of priority 1 (all approved by Doctor Hubert)
+**Context**: production healthy on `c2c5c30`
+**Reference docs**: SESSION_HANDOVER.md (Next Session Priorities), issue #594
+**Ready state**: branch fix/issue-592-cls-rounding pushed; never POST to /api/contact on production
 
-**Expected scope**: #592 fixed in a tested draft PR; the sandbox scripts still have to be copied to the audit host by Doctor Hubert
+**Expected scope**: #595, the `webpack-bundle-analyzer` removal and #594 merged and deployed, handover updated, branches cleaned up
 
 ## 🔍 Security review prompt
 
