@@ -13,6 +13,7 @@ The test suite covers three layers of the testing pyramid:
 **Purpose**: Verify Content Security Policy (CSP) headers correctly allow analytics domain
 
 **What it tests:**
+
 - ✅ CSP includes `https://analytics.idaromme.dk` in `script-src` directive
 - ✅ CSP includes `https://analytics.idaromme.dk` in `connect-src` directive
 - ✅ CSP maintains analytics domain across all routes
@@ -21,11 +22,13 @@ The test suite covers three layers of the testing pyramid:
 - ✅ Security: No wildcard origins, strict CSP maintained
 
 **Regression Prevention:**
+
 - ❌ Test fails if analytics domain is removed from `script-src`
 - ❌ Test fails if analytics domain is removed from `connect-src`
 - ❌ Test fails if CSP modifications break analytics
 
 **Run command:**
+
 ```bash
 npm test -- tests/unit/middleware/csp-analytics.test.ts
 ```
@@ -39,25 +42,28 @@ npm test -- tests/unit/middleware/csp-analytics.test.ts
 **Purpose**: Verify AnalyticsProvider component correctly injects analytics script
 
 **What it tests:**
+
 - ✅ Script loads in production mode with environment variables set
 - ✅ Script does NOT load in development mode
 - ✅ Script does NOT load when environment variables missing
 - ✅ Script uses `requestIdleCallback` for deferred loading
 - ✅ Script falls back to `setTimeout` when `requestIdleCallback` unavailable
-- ✅ Script has correct attributes: `defer`, `src`, `data-website-id`
+- ✅ Script has correct attributes: `defer`, `src`, `data-website-id`, `data-domains`
 - ✅ Children render regardless of analytics loading state
 
 **Regression Prevention:**
+
 - ❌ Test fails if script is not deferred (would block rendering)
 - ❌ Test fails if production mode check is removed
 - ❌ Test fails if environment variable check is removed
 
 **Run command:**
+
 ```bash
 npm test -- tests/integration/analytics-provider.test.tsx
 ```
 
-**Test count:** 17 tests
+**Test count:** 22 tests
 
 ---
 
@@ -66,40 +72,49 @@ npm test -- tests/integration/analytics-provider.test.tsx
 **Purpose**: Verify analytics works in real browser with production build
 
 **What it tests:**
+
 - ✅ Umami script tag exists in DOM (production mode)
-- ✅ Script has correct `src`, `defer`, and `data-website-id` attributes
+- ✅ Script has correct `src`, `defer`, `data-website-id` and `data-domains` attributes
 - ✅ No CSP violations in browser console
 - ✅ CSP headers allow analytics domain
 - ✅ Network request to `script.js` succeeds (200 status)
 - ✅ Analytics doesn't block page load (FCP measurement)
 - ✅ Analytics loads on multiple routes (homepage, contact, etc.)
-- ✅ Script uses `requestIdleCallback` for deferred loading
+- ✅ Script is added only after the page's load event
 
 **Regression Prevention:**
+
+- ❌ Test fails if the script is missing from an analytics build
 - ❌ Test fails if CSP blocks analytics script
 - ❌ Test fails if script attributes are wrong
 - ❌ Test fails if analytics loads in non-production environment
 - ❌ Test fails if analytics blocks First Contentful Paint
 
 **Run command:**
+
 ```bash
-# Requires production build
-npm run build
-npm test:e2e -- tests/e2e/analytics-integration.spec.ts
+# Requires a production build with analytics configured
+NEXT_PUBLIC_UMAMI_URL=https://analytics.idaromme.dk \
+NEXT_PUBLIC_UMAMI_WEBSITE_ID=00000000-0000-0000-0000-000000000000 npm run build
+npx next start -p 3111
+ANALYTICS_BUILD=true E2E_BASE_URL=http://localhost:3111 \
+  npx playwright test tests/e2e/analytics-integration.spec.ts --project="Desktop Chrome"
 ```
 
-**Test count:** 18 tests
+**Test count:** 12 tests
 
 ---
 
 ## Running Tests
 
 ### All Analytics Tests
+
 ```bash
 npm test -- --testPathPatterns="(csp-analytics|analytics-provider)"
 ```
 
 ### Individual Test Suites
+
 ```bash
 # Unit tests only
 npm test -- tests/unit/middleware/csp-analytics.test.ts
@@ -107,17 +122,17 @@ npm test -- tests/unit/middleware/csp-analytics.test.ts
 # Integration tests only
 npm test -- tests/integration/analytics-provider.test.tsx
 
-# E2E tests only (requires production build)
-npm run build
-npm test:e2e -- tests/e2e/analytics-integration.spec.ts
+# E2E tests only: see section 3 above
 ```
 
 ### Watch Mode (Development)
+
 ```bash
 npm test:watch -- --testPathPatterns="(csp-analytics|analytics-provider)"
 ```
 
 ### With Coverage
+
 ```bash
 npm test:coverage -- --testPathPatterns="(csp-analytics|analytics-provider)"
 ```
@@ -140,21 +155,15 @@ NEXT_PUBLIC_UMAMI_WEBSITE_ID=caa54504-d542-4ccc-893f-70b6eb054036
 
 E2E tests require a production build to verify analytics loading:
 
-```bash
-# Build for production
-NODE_ENV=production npm run build
+See section 3 above for the commands. In CI, the `analytics-resilience` job in `e2e-tests.yml` does this.
 
-# Run E2E tests
-npm test:e2e
-```
-
-**Note:** In development mode, analytics will NOT load (by design). E2E tests account for this and log warnings rather than failing.
+**Note:** In development mode, analytics will NOT load (by design). Without `ANALYTICS_BUILD=true`, the tests that need the script are reported as skipped.
 
 ---
 
 ## What These Tests Prevent
 
-### Critical Breakages Caught:
+### Critical Breakages Caught
 
 1. **CSP Configuration Changes**
    - Someone removes `analytics.idaromme.dk` from CSP headers
@@ -184,19 +193,21 @@ npm test:e2e
 ### When to Update Tests
 
 **Update tests when:**
+
 - Analytics domain changes (update `ANALYTICS_DOMAIN` constant)
 - Website ID changes (update `WEBSITE_ID` constant)
 - Analytics provider changed (Umami → different service)
 - CSP policy structure changes significantly
 
 **Don't update tests when:**
+
 - Adding new CSP domains unrelated to analytics
 - Adding new routes (tests already validate all routes)
 - Styling changes to components
 
 ### Test File Locations
 
-```
+```text
 tests/
 ├── unit/
 │   └── middleware/
@@ -211,15 +222,11 @@ tests/
 
 ## Common Issues & Debugging
 
-### Issue: E2E tests show "Analytics script not found"
+### Issue: E2E tests that need the script are skipped, or fail because it is missing
 
-**Cause:** E2E tests running against development build
+**Cause:** `ANALYTICS_BUILD=true` is not set, or the build has no analytics configured
 
-**Solution:**
-```bash
-NODE_ENV=production npm run build
-npm test:e2e
-```
+**Solution:** Use the commands in section 3 above.
 
 ### Issue: Integration tests fail with "requestIdleCallback not defined"
 
@@ -232,6 +239,7 @@ npm test:e2e
 **Cause:** CSP header structure changed in the proxy
 
 **Solution:**
+
 1. Check `src/proxy.ts` for CSP changes
 2. Update test expectations if changes are intentional
 3. Ensure `analytics.idaromme.dk` remains in CSP
@@ -241,15 +249,18 @@ npm test:e2e
 ## Metrics
 
 **Total Test Coverage:**
-- **28 unit + integration tests** (run in ~4 seconds)
-- **18 E2E tests** (run in ~30 seconds with production build)
-- **46 total tests** ensuring analytics reliability
+
+- **33 unit + integration tests** (run in ~4 seconds)
+- **12 E2E tests** (run in ~30 seconds with production build)
+- **45 total tests** ensuring analytics reliability
 
 **Code Coverage:**
+
 - `src/proxy.ts`: CSP headers function (100%)
 - `src/app/components/analytics-provider.tsx`: Full component (100%)
 
 **What's Protected:**
+
 - CSP middleware configuration
 - AnalyticsProvider component logic
 - Production vs development loading
@@ -279,6 +290,7 @@ npm test:e2e
 ### Pre-commit Hook
 
 Add to `.pre-commit-config.yaml`:
+
 ```yaml
 - id: analytics-tests
   name: Analytics Integration Tests
@@ -291,7 +303,7 @@ Add to `.pre-commit-config.yaml`:
 
 ## Future Enhancements
 
-### Potential Additions:
+### Potential Additions
 
 1. **Analytics Data Validation**
    - Verify page view events are sent
@@ -329,4 +341,4 @@ These tests provide comprehensive coverage of the Umami analytics integration:
 
 **Last Updated:** 2025-11-12
 **Test Framework:** Jest (unit/integration), Playwright (E2E)
-**Coverage:** 46 tests across 3 test layers
+**Coverage:** 45 tests across 3 test layers
