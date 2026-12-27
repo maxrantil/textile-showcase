@@ -1,19 +1,32 @@
-# Session Handoff: #588 development and test majors, in review; #586 merged
+# Session Handoff: #589 web-vitals 6, in review; #588 merged
 
 **Date**: 2026-12-27
-**Issues**: #588 open (closes with PR #590), #589 open; #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 in review
-**Branch**: chore/issue-588-dev-major-updates
+**Issues**: #589 open (closes with PR #591); #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 in review
+**Branch**: chore/issue-589-web-vitals-6
 
 ---
 
-## 🔄 #588: major versions of development and test packages (PR #590, 2026-12-27)
+## 🔄 #589: `web-vitals` 6 (PR #591, 2026-12-27)
+
+- 5.3.0 → 6.2.3, no code changes needed (we already use `import type` and the standard build). Three installed copies become one;
+  Sanity and its Sentry dependency already used 6.2.3.
+- **Verified in Chromium** on a production build with a stand-in for `window.umami`: LCP, FCP, TTFB, INP and CLS each sent once per
+  visit, on desktop and mobile, on `/` and `/contact` with a client-side navigation to `/about`: 12 of 12 runs, same as with
+  version 5, no page errors.
+- Its lazily loaded chunk is about 0.9 KB gzip larger; route JS unchanged. Jest 1420 passed; `tsc` clean; lint 0 errors; E2E 136 passed,
+  10 skipped; `npm audit` 0.
+- **Found, not changed**: `reportToAnalytics` rounds every value to a whole number, so CLS (good is up to 0.1) is practically always
+  sent as 0. The rating is right. Not caused by the update.
+
+## ✅ #588: major versions of development and test packages (PR #590, merged and deployed 2026-12-27)
 
 - `jsdom` 31.3, `@testing-library/jest-dom` 8, `jest-axe` 11, `glob` 15, `webpack-bundle-analyzer` 5.4, `@types/jest` 30, `@types/node` 24
   (matches production's Node, so not 26). No code changes needed.
 - **Verified**: Jest 1420 passed; `tsc` clean; lint 0 errors; build within budget; E2E 136 passed, 10 skipped; `npm audit` 0.
 - **Production install**: `@sanity/cli` still wants `jsdom` 29 and now brings its own copies, so `npm ci --omit=dev` grows by 23 MB
   (1006 → 1029 MB) and peaks at 639 MB locally (before: 522 MB; #570 measured 643 MB).
+- **Deployed** (run 52146023479): 120 polls of `/` and `/api/health`, all 200, slowest 0.7 s.
 - **`webpack-bundle-analyzer` is not used directly** by any script or config; `@next/bundle-analyzer` brings its own version 4. It
   could be removed.
 - **Still blocked**: ESLint 10 (`eslint-plugin-react` 7.37.5 supports up to 9) and TypeScript 7 (`eslint-config-next` 16.5.3 and
@@ -1056,14 +1069,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #588 (🔄 PR #590: development and test majors).
+Read CLAUDE.md to understand our workflow, then continue from #589 (🔄 PR #591: `web-vitals` 6).
 
-**Immediate priority**: merge #590 once its checks pass, then #589 (`web-vitals` 6); Doctor Hubert approved both merges
-**Context**: production healthy on `ca98602`; the sandbox scripts still have to be copied to the audit host
-**Reference docs**: SESSION_HANDOVER.md (#588 section, Next Session Priorities)
-**Ready state**: branch chore/issue-588-dev-major-updates pushed; never POST to /api/contact on production
+**Immediate priority**: merge #591 once its checks pass (Doctor Hubert approved it), then the next task they pick
+**Context**: production healthy on `2c70bea`; the sandbox scripts still have to be copied to the audit host
+**Reference docs**: SESSION_HANDOVER.md (#589 section, Next Session Priorities)
+**Ready state**: branch chore/issue-589-web-vitals-6 pushed; never POST to /api/contact on production
 
-**Expected scope**: #590 and #589 merged and deployed, handover updated
+**Expected scope**: #591 merged and deployed, handover updated
 
 ## 🔍 Security review prompt
 
