@@ -4,7 +4,7 @@
 # size-capped tmpfs scratch bound at /tmp as the only writable path; target runs as nobody
 # with all capabilities dropped and no_new_privs; empty allowlisted env; CPU/memory/process/
 # file-size/fd/wall-clock limits, with the deadline held by root and the sandbox killed with its
-# wrapper. Refuses to run if any writable mount remains.
+# wrapper; control characters in its output are shown as text. Refuses to run if any writable mount remains.
 # Usage: run-sandboxed.sh <scratch-tmpfs> <workdir> <command> [args...]
 set -uo pipefail
 SCRATCH="$1"; WORKDIR="$2"; shift 2
@@ -85,9 +85,29 @@ trap 'exit 143' HUP INT TERM
 
 # Relay stdout and stderr through pipes. A terminal fd is readable too, so target code holding one
 # could read what the operator types during the run.
-exec 3> >(exec cat)
+# The relay prints control characters (all but newline and tab), bidirectional overrides and
+# invalid UTF-8 as visible text such as \x1b, so target code cannot send escape sequences to the
+# terminal of the operator. -I keeps the environment and the current directory out of the import path.
+RELAY='
+import codecs, os, re, signal
+signal.signal(signal.SIGINT, signal.SIG_DFL)
+signal.signal(signal.SIGPIPE, signal.SIG_DFL)
+unsafe = re.compile("[\\x00-\\x08\\x0b-\\x1f\\x7f-\\x9f\\u061c\\u200e\\u200f\\u2028-\\u202e\\u2066-\\u2069]")
+def show(match):
+    code = ord(match.group())
+    return "\\x%02x" % code if code < 256 else "\\u%04x" % code
+decoder = codecs.getincrementaldecoder("utf-8")("backslashreplace")
+while True:
+    chunk = os.read(0, 65536)
+    data = unsafe.sub(show, decoder.decode(chunk, not chunk)).encode()
+    while data:
+        data = data[os.write(1, data):]
+    if not chunk:
+        break
+'
+exec 3> >(exec python3 -I -c "$RELAY")
 out_relay=$!
-exec 4> >(exec cat >&2 3>&-)
+exec 4> >(exec python3 -I -c "$RELAY" >&2 3>&-)
 err_relay=$!
 
 # --pdeathsig kills unshare if this wrapper dies (even by SIGKILL); --kill-child then kills pid 1,

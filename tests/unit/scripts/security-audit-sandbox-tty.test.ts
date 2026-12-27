@@ -38,4 +38,8 @@ describe('security-audit sandbox terminal isolation', () => {
   it('has the escape probe check that no terminal is inherited', () => {
     expect(read('escape-probe.sh')).toMatch(/terminal on fds 0-2/i)
   })
+
+  it('has the escape probe check that escape sequences are shown as text', () => {
+    expect(read('escape-probe.sh')).toMatch(/terminal escape sequences/i)
+  })
 })
