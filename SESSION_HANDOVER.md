@@ -1,13 +1,13 @@
 # Session Handoff: #594 one JavaScript size check, in review; #596 merged
 
 **Date**: 2026-12-27
-**Issues**: #594 open (closes with PR #598); #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`); #598 in review
+**Issues**: #594 open (closes with PR #599); #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`); #599 in review
 **Branch**: chore/issue-594-route-js-lazy-chunks
 
 ---
 
-## 🔄 #594: one JavaScript size check (PR #598, 2026-12-27)
+## 🔄 #594: one JavaScript size check (PR #599, 2026-12-27)
 
 - `check-route-js` now also has a budget for chunks public pages load lazily: 10 KB gzip together, 3.1 KB today (only `web-vitals`).
   They come from `.next/react-loadable-manifest.json`: every dynamic import in `src/` except `app/studio/`. The 250 KB limit per
@@ -1086,7 +1086,7 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #598, then the final handover PR, then delete merged branches (local and GitHub) and the `textile-sec08` worktree. All
+1. Merge #599, then the final handover PR, then delete merged branches (local and GitHub) and the `textile-sec08` worktree. All
    approved by Doctor Hubert.
 2. **Doctor Hubert**: copy the sandbox scripts (#577 and #587) to the audit host and run `escape-probe.sh` there from an
    interactive terminal. Install pre-commit (`pre-commit install && pre-commit install --hook-type commit-msg`).
@@ -1099,14 +1099,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #594 (🔄 PR #598: one JavaScript size check).
+Read CLAUDE.md to understand our workflow, then continue from #594 (🔄 PR #599: one JavaScript size check).
 
-**Immediate priority**: merge #598 once its checks pass, then the rest of priority 1 (all approved by Doctor Hubert)
+**Immediate priority**: merge #599 once its checks pass, then the rest of priority 1 (all approved by Doctor Hubert)
 **Context**: #597 merged as `45eec8e`; check its deploy
 **Reference docs**: SESSION_HANDOVER.md (#594 section, Next Session Priorities)
 **Ready state**: branch chore/issue-594-route-js-lazy-chunks pushed; never POST to /api/contact on production
 
-**Expected scope**: #598 merged and deployed, handover updated, branches cleaned up
+**Expected scope**: #599 merged and deployed, handover updated, branches cleaned up
 
 ## 🔍 Security review prompt
 
