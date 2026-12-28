@@ -46,6 +46,15 @@ const mainImg = () =>
   document.querySelector('img.desktop-project-img') as HTMLImageElement
 
 describe('DesktopImageCarousel image loading', () => {
+  it('names the arrow buttons for screen readers', () => {
+    renderCarousel()
+
+    expect(
+      screen.getByRole('button', { name: 'Previous image' })
+    ).toBeDisabled()
+    expect(screen.getByRole('button', { name: 'Next image' })).toBeEnabled()
+  })
+
   it('fetches the main image at high priority', () => {
     renderCarousel()
 

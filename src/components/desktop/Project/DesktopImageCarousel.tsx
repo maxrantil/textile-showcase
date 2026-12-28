@@ -500,6 +500,7 @@ export function DesktopImageCarousel({
             <div className="elegant-navigation">
               <button
                 className="paginate left"
+                aria-label="Previous image"
                 data-state={currentIndex === 0 ? 'disabled' : ''}
                 onClick={goToPrevious}
                 disabled={currentIndex === 0}
@@ -510,6 +511,7 @@ export function DesktopImageCarousel({
               <div className="elegant-counter">{formatCounter}</div>
               <button
                 className="paginate right"
+                aria-label="Next image"
                 data-state={
                   currentIndex === allImages.length - 1 ? 'disabled' : ''
                 }
