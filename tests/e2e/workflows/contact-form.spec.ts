@@ -289,22 +289,8 @@ test.describe('Contact Form E2E Workflows', () => {
       const successText = await contactPage.successMessage.textContent()
       expect(successText).toContain('Thank')
 
-      // Verify form behavior after submission
-      // Note: Form might be cleared or replaced with success message
-      await page.waitForTimeout(500)
-
-      // Try to check if form is cleared, but don't fail if form is replaced
-      try {
-        const nameExists = await contactPage.nameInput.isVisible({
-          timeout: 2000,
-        })
-        if (nameExists) {
-          const isCleared = await contactPage.isFormCleared()
-          expect(isCleared).toBe(true)
-        }
-      } catch {
-        // Form fields may have been replaced by success message (acceptable)
-      }
+      // The thank-you message replaces the form
+      await expect(contactPage.nameInput).toHaveCount(0)
     })
 
     test('Form handles special characters in submission', async ({ page }) => {

@@ -68,7 +68,9 @@ export class ProjectPage {
    * Wait for project to load
    */
   async waitForProject() {
-    // First wait for navigation/network to settle
+    // Other pages have an h1 too, so make sure this is a project page
+    await this.page.waitForURL('**/project/**')
+    // Then wait for navigation/network to settle
     await this.page.waitForLoadState('networkidle', { timeout: 10000 })
     // Wait for loading indicator to disappear (if it was shown)
     await this.page.waitForFunction(

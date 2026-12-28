@@ -95,42 +95,11 @@ test.describe('Mobile Gallery Item Clicks - Issue #257', () => {
     expect(newUrl).toContain('/project/')
   })
 
-  test('FirstImage overlay does not block mobile gallery interactions', async ({
+  test('nothing covers the first gallery item right after load', async ({
     page,
   }) => {
     // Arrange: Navigate to homepage
     await page.goto('/')
-
-    // Wait for FirstImage to be present
-    const firstImage = page.locator('[data-first-image="true"]')
-
-    // Check if FirstImage exists (it should for LCP optimization)
-    const firstImageExists = (await firstImage.count()) > 0
-
-    if (firstImageExists) {
-      // Wait for mobile gallery to appear (at 375px mobile-gallery is visible)
-      await page.waitForSelector('[data-testid="mobile-gallery"]', {
-        state: 'visible',
-      })
-
-      // Critical: FirstImage should have pointer-events: none on mobile
-      const pointerEvents = await firstImage.evaluate(
-        (el) => window.getComputedStyle(el).pointerEvents
-      )
-      expect(pointerEvents).toBe('none')
-
-      // FirstImage should fade out via animation
-      // After 3 seconds, it should be hidden
-      await page.waitForTimeout(3000)
-
-      // Check if FirstImage is hidden (opacity: 0 or visibility: hidden)
-      const isVisible = await firstImage.evaluate((el) => {
-        const style = window.getComputedStyle(el)
-        return style.opacity !== '0' && style.visibility !== 'hidden'
-      })
-
-      expect(isVisible).toBe(false)
-    }
 
     // Gallery items should be clickable — scoped to mobile gallery
     const firstItem = page.locator(
