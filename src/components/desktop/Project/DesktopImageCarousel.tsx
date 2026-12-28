@@ -11,8 +11,8 @@ import {
 import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { useKeyboardNavigation } from '@/hooks/desktop/useKeyboardNavigation'
-import { getOptimizedImageUrl } from '@/utils/image-helpers'
 import { imageLoader } from '@/utils/image-loader'
+import { carouselImageSrc, thumbnailImageSrc } from '@/utils/image-sources'
 import { LockdownImage } from '@/components/ui/LockdownImage'
 import { UmamiEvents } from '@/utils/analytics'
 import { perf } from '@/utils/performance'
@@ -36,9 +36,6 @@ interface DesktopImageCarouselProps {
   currentIndex?: number
   onIndexChange?: (index: number) => void
 }
-
-// Source height requested from the CDN; the image is shown up to the window height minus header and controls
-const CAROUSEL_IMAGE_HEIGHT = 1200
 
 // Used when an asset reference carries no dimensions
 const FALLBACK_IMAGE_SIZE = { width: 800, height: 600 }
@@ -357,13 +354,8 @@ export function DesktopImageCarousel({
   }, [projectTitle])
 
   // Get current image URL
-  const currentImageUrl = getOptimizedImageUrl(
-    currentImage?.asset || (images && images[0]?.asset),
-    {
-      height: CAROUSEL_IMAGE_HEIGHT,
-      quality: 80, // Reduced from 90 to 80 for performance
-      format: 'auto', // Use auto format for lockdown detection
-    }
+  const currentImageUrl = carouselImageSrc(
+    currentImage?.asset || (images && images[0]?.asset)
   )
 
   const currentImageSource = currentImage?.asset || (images && images[0]?.asset)
@@ -399,13 +391,7 @@ export function DesktopImageCarousel({
               >
                 <Image
                   loader={imageLoader}
-                  src={getOptimizedImageUrl(image.asset, {
-                    width: 120,
-                    height: 120,
-                    quality: 75,
-                    format: 'auto',
-                    fit: 'crop',
-                  })}
+                  src={thumbnailImageSrc(image.asset)}
                   alt={`Gallery image ${index + 1}`}
                   width={60}
                   height={60}
@@ -478,13 +464,8 @@ export function DesktopImageCarousel({
                     {hasMainImageLoaded && allImages[currentIndex + 1] && (
                       <Image
                         loader={imageLoader}
-                        src={getOptimizedImageUrl(
-                          allImages[currentIndex + 1].asset,
-                          {
-                            height: CAROUSEL_IMAGE_HEIGHT,
-                            quality: 80,
-                            format: 'auto',
-                          }
+                        src={carouselImageSrc(
+                          allImages[currentIndex + 1].asset
                         )}
                         alt="Next image prefetch"
                         {...getCarouselImageLayout(
@@ -497,13 +478,8 @@ export function DesktopImageCarousel({
                     {hasMainImageLoaded && allImages[currentIndex - 1] && (
                       <Image
                         loader={imageLoader}
-                        src={getOptimizedImageUrl(
-                          allImages[currentIndex - 1].asset,
-                          {
-                            height: CAROUSEL_IMAGE_HEIGHT,
-                            quality: 80,
-                            format: 'auto',
-                          }
+                        src={carouselImageSrc(
+                          allImages[currentIndex - 1].asset
                         )}
                         alt="Previous image prefetch"
                         {...getCarouselImageLayout(

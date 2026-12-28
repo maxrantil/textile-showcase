@@ -3,8 +3,8 @@
 
 import { getImageProps } from 'next/image'
 import type { ImageSource, TextileDesign } from '@/types/textile'
-import { getOptimizedImageUrl } from '@/utils/image-helpers'
 import { imageLoader } from '@/utils/image-loader'
+import { desktopGalleryImageSrc, phoneImageSrc } from '@/utils/image-sources'
 
 // Mirrors the breakpoint in components/adaptive/Gallery/index.module.css
 export const DESKTOP_GALLERY_MEDIA = '(min-width: 768px)'
@@ -48,13 +48,7 @@ export function mobileGalleryImageUrl(
   const source = getGalleryImageSource(design)
   if (!source) return null
 
-  return (
-    getOptimizedImageUrl(source, {
-      width: 800, // Mobile screen optimal
-      quality: 80, // Balance quality/size
-      format: 'auto',
-    }) || null
-  )
+  return phoneImageSrc(source) || null
 }
 
 // The attributes of a phone gallery <img>, also used for its preload link
@@ -85,14 +79,7 @@ export function desktopGalleryImage(
   design: GalleryDesign | undefined
 ): DesktopGalleryImage {
   const source = getGalleryImageSource(design)
-  const imageUrl = source
-    ? getOptimizedImageUrl(source, {
-        height: 700,
-        quality: 75,
-        format: 'webp',
-        fit: 'crop',
-      })
-    : ''
+  const imageUrl = source ? desktopGalleryImageSrc(source) : ''
   const { width, height } = getAssetSize(source)
 
   const { props } = getImageProps({

@@ -2,11 +2,9 @@
 'use client'
 import React, { useState, useSyncExternalStore } from 'react'
 import Image from 'next/image'
-import {
-  getImageAspectRatio,
-  getOptimizedImageUrl,
-} from '@/utils/image-helpers'
+import { getImageAspectRatio } from '@/utils/image-helpers'
 import { imageLoader } from '@/utils/image-loader'
+import { phoneImageSrc } from '@/utils/image-sources'
 import { LockdownImage } from '@/components/ui/LockdownImage'
 import { UmamiEvents } from '@/utils/analytics'
 import type { ImageSource } from '@/types/textile'
@@ -111,11 +109,7 @@ export const ImageBlock = React.memo(function ImageBlock({
           <>
             <Image
               loader={imageLoader}
-              src={getOptimizedImageUrl(image.asset, {
-                width: 800,
-                quality: 80,
-                format: 'auto', // Use auto format for lockdown detection
-              })}
+              src={phoneImageSrc(image.asset)}
               alt={image.caption || `${projectTitle} - Image ${index + 1}`}
               fill
               sizes="(max-width: 768px) 100vw, 800px"

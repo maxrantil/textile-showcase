@@ -125,6 +125,18 @@ export const seoQueries = {
       }
     `,
 
+  // Get every image shown on the site, for the image cache warmer
+  getAllImages: `
+      *[_type == "textileDesign"] | order(order asc) {
+        image {
+          ${fragments.imageWithAssetRef}
+        },
+        gallery[] {
+          ${fragments.galleryImage}
+        }
+      }
+    `,
+
   // Get metadata for all projects
   getAllMetadata: `
       *[_type == "textileDesign"] {
@@ -191,6 +203,7 @@ export const queries = {
 
   // SEO and sitemap
   getAllSlugs: seoQueries.getAllSlugs,
+  getAllImages: seoQueries.getAllImages,
   getAllMetadata: seoQueries.getAllMetadata,
 
   // Admin
