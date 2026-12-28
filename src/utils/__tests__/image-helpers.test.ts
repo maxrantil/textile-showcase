@@ -157,14 +157,11 @@ describe('image-helpers', () => {
       expect(getSimpleImageUrl(makeImageSource('image'))).toBe('')
     })
 
-    it('builds correct CDN URL without query params', () => {
+    it('asks the CDN for a resized JPEG that is never enlarged', () => {
       const source = makeImageSource('image-xyz789-640x480-png')
-      expect(getSimpleImageUrl(source)).toBe(`${BASE}/xyz789-640x480.png`)
-    })
-
-    it('never appends query params', () => {
-      const source = makeImageSource('image-xyz789-640x480-png')
-      expect(getSimpleImageUrl(source)).not.toContain('?')
+      expect(getSimpleImageUrl(source)).toBe(
+        `${BASE}/xyz789-640x480.png?w=1200&q=80&fit=max&fm=jpg`
+      )
     })
   })
 

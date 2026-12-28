@@ -1,4 +1,4 @@
-// ABOUTME: Unit tests for LockdownImage component - CORS security (Issue #266)
+// ABOUTME: Unit tests for LockdownImage component - native image for iOS Lockdown Mode
 import React from 'react'
 import { render, screen } from '@testing-library/react'
 import '@testing-library/jest-dom'
@@ -20,7 +20,7 @@ const mockImageSource: ImageSource = {
   _type: 'image',
 }
 
-describe('LockdownImage Component - Issue #266', () => {
+describe('LockdownImage Component', () => {
   beforeEach(() => {
     jest.clearAllMocks()
   })
@@ -69,23 +69,17 @@ describe('LockdownImage Component - Issue #266', () => {
   })
 
   // ========================================
-  // CORS Security Tests - Issue #266
+  // CORS Tests - Issue #609
   // ========================================
 
-  describe('CORS Security - crossOrigin attribute', () => {
-    it('applies crossorigin="anonymous" to native img element for CDN compatibility', () => {
+  describe('CORS', () => {
+    // The CDN answers 403 to a CORS request from any origin but
+    // https://idaromme.dk, so also from www (Issue #609)
+    it('loads the image without CORS, so it works from every hostname', () => {
       render(<LockdownImage src={mockImageSource} alt="Test image" />)
 
       const img = screen.getByAltText('Test image')
-      expect(img).toHaveAttribute('crossorigin', 'anonymous')
-    })
-
-    it('uses lowercase "crossorigin" attribute for HTML compliance', () => {
-      render(<LockdownImage src={mockImageSource} alt="Test image" />)
-
-      const img = screen.getByAltText('Test image') as HTMLImageElement
-      // Check DOM attribute (lowercase for HTML)
-      expect(img.getAttribute('crossorigin')).toBe('anonymous')
+      expect(img).not.toHaveAttribute('crossorigin')
     })
   })
 

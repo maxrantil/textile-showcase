@@ -71,9 +71,13 @@ export function getOptimizedImageUrl(
   return queryString ? `${baseUrl}?${queryString}` : baseUrl
 }
 
+// 1200px covers a phone's full width at 3x. JPEG, because every browser shows
+// it; originals can be PNGs of over 30 MB. fit=max never enlarges
+const SIMPLE_IMAGE_PARAMS = 'w=1200&q=80&fit=max&fm=jpg'
+
 /**
- * Generate simple image URL without optimization parameters
- * Ultra-lightweight version for basic use cases
+ * Generate one fixed image URL for a plain <img>, without srcset
+ * Used for iOS Lockdown Mode, and after Retry on a failed project image
  */
 export function getSimpleImageUrl(
   source: ImageSource | string | null | undefined
@@ -96,7 +100,7 @@ export function getSimpleImageUrl(
     return ''
   }
 
-  return `https://cdn.sanity.io/images/${SANITY_PROJECT_ID}/${SANITY_DATASET}/${id}-${dimensions}.${format}`
+  return `https://cdn.sanity.io/images/${SANITY_PROJECT_ID}/${SANITY_DATASET}/${id}-${dimensions}.${format}?${SIMPLE_IMAGE_PARAMS}`
 }
 
 /**
