@@ -283,7 +283,6 @@ test.describe('OptimizedImage Accessibility', () => {
     ]) {
       test(`${name} has sufficient contrast`, async ({ page, isMobile }) => {
         test.skip(!isMobile, 'Only the phone layout has an error message')
-        test.fail(name === 'Retry button', 'Contrast is 3.97:1, see Issue #610')
 
         await openProjectWithFailedImages(page)
         // The message lies over the failed image. axe cannot measure text over
