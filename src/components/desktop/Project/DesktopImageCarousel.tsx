@@ -12,6 +12,7 @@ import { useRouter } from 'next/navigation'
 import Image from 'next/image'
 import { useKeyboardNavigation } from '@/hooks/desktop/useKeyboardNavigation'
 import { getOptimizedImageUrl } from '@/utils/image-helpers'
+import { imageLoader } from '@/utils/image-loader'
 import { LockdownImage } from '@/components/ui/LockdownImage'
 import { UmamiEvents } from '@/utils/analytics'
 import { perf } from '@/utils/performance'
@@ -397,6 +398,7 @@ export function DesktopImageCarousel({
                 }}
               >
                 <Image
+                  loader={imageLoader}
                   src={getOptimizedImageUrl(image.asset, {
                     width: 120,
                     height: 120,
@@ -439,6 +441,7 @@ export function DesktopImageCarousel({
               currentImageUrl && (
                 <>
                   <Image
+                    loader={imageLoader}
                     src={currentImageUrl}
                     alt={
                       currentImage?.caption ||
@@ -474,6 +477,7 @@ export function DesktopImageCarousel({
                   >
                     {hasMainImageLoaded && allImages[currentIndex + 1] && (
                       <Image
+                        loader={imageLoader}
                         src={getOptimizedImageUrl(
                           allImages[currentIndex + 1].asset,
                           {
@@ -492,6 +496,7 @@ export function DesktopImageCarousel({
                     )}
                     {hasMainImageLoaded && allImages[currentIndex - 1] && (
                       <Image
+                        loader={imageLoader}
                         src={getOptimizedImageUrl(
                           allImages[currentIndex - 1].asset,
                           {

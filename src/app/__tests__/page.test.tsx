@@ -1,8 +1,9 @@
-// ABOUTME: Tests for Home page preload link — verifies direct Sanity CDN href (Issue #363)
+// ABOUTME: Tests for Home page preload link — verifies it matches the request of the <img> (Issue #363)
 
 import React from 'react'
 import { render } from '@testing-library/react'
 import '@testing-library/jest-dom'
+import MobileGalleryItem from '@/components/mobile/Gallery/MobileGalleryItem'
 
 // Mock Sanity dynamic imports used inside getDesigns()
 jest.mock('@/sanity/queries', () => ({
@@ -46,9 +47,6 @@ jest.mock('@/components/adaptive/Gallery', () => ({
   default: () => <div data-testid="gallery" />,
 }))
 
-const SANITY_BASE =
-  'https://cdn.sanity.io/images/testproject/testdataset/abc123-800x600.jpg?w=800&q=80'
-
 const mockSecondDesign = {
   _id: 'design-2',
   title: 'Second Design',
@@ -63,7 +61,7 @@ const MOBILE_MEDIA = 'not all and (min-width: 768px)'
 const DESKTOP_MEDIA = '(min-width: 768px)'
 
 const mobilePreload = () =>
-  document.head.querySelector(
+  document.querySelector(
     `link[rel="preload"][as="image"][media="${MOBILE_MEDIA}"]`
   )
 
@@ -79,31 +77,25 @@ async function renderHome() {
   return render(await Home())
 }
 
-describe('Home page — direct CDN preload (Issue #363)', () => {
+describe('Home page — image preloads (Issue #363)', () => {
   it('renders a preload link for the LCP image', async () => {
     const { container } = await renderHome()
     const link = mobilePreload()
     expect(link).toBeInTheDocument()
   })
 
-  it('preload href is the direct Sanity CDN URL — no /_next/image proxy', async () => {
-    const { container } = await renderHome()
+  it('preload has the srcset and sizes of the <img> MobileGalleryItem renders', async () => {
+    await renderHome()
     const link = mobilePreload()
-    const href = link?.getAttribute('href') ?? ''
-    expect(href).toContain('cdn.sanity.io')
-    expect(href).not.toContain('/_next/image')
-  })
+    const { container } = render(
+      <MobileGalleryItem design={mockDesign} isPriority />
+    )
+    const image = container.querySelector('img')
 
-  it('preload href matches the exact URL MobileGalleryItem unoptimized <img> will fetch', async () => {
-    const { container } = await renderHome()
-    const link = mobilePreload()
-    expect(link?.getAttribute('href')).toBe(SANITY_BASE)
-  })
-
-  it('preload has no imageSrcSet — single URL matches unoptimized <img> src', async () => {
-    const { container } = await renderHome()
-    const link = mobilePreload()
-    expect(link?.getAttribute('imagesrcset')).toBeNull()
+    expect(image?.srcset).toBeTruthy()
+    expect(link?.getAttribute('imagesrcset')).toBe(image?.srcset)
+    expect(link?.getAttribute('imagesizes')).toBe(image?.sizes)
+    expect(link?.getAttribute('href')).toBeNull()
   })
 
   it('preload has fetchPriority="high"', async () => {
@@ -118,13 +110,12 @@ describe('Home page — direct CDN preload (Issue #363)', () => {
 
     const { default: Home } = await import('../page')
     const { container } = render(await Home())
-    const link = document.head.querySelector('link[rel="preload"][as="image"]')
+    const link = document.querySelector('link[rel="preload"][as="image"]')
     expect(link).not.toBeInTheDocument()
   })
 
   it('scopes every image preload to one layout, so no viewport downloads the hidden gallery (Issue #429)', async () => {
     await renderHome()
-    // React hoists the href preload to <head>; the srcset preloads stay in place
     const media = Array.from(
       document.querySelectorAll('link[rel="preload"][as="image"]')
     ).map((link) => link.getAttribute('media'))

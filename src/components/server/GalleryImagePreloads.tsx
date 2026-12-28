@@ -7,7 +7,8 @@ import {
   DESKTOP_GALLERY_MEDIA,
   MOBILE_GALLERY_MEDIA,
   desktopGalleryImage,
-  mobileGalleryImageUrl,
+  getGalleryImageSource,
+  mobileGalleryImage,
 } from '@/utils/gallery-images'
 
 interface GalleryImagePreloadsProps {
@@ -15,12 +16,10 @@ interface GalleryImagePreloadsProps {
 }
 
 export function GalleryImagePreloads({ designs }: GalleryImagePreloadsProps) {
-  // Issue #363: Preload the phone LCP image via direct Sanity CDN URL.
-  // MobileGalleryItem uses unoptimized={isPriority} so the LCP <img> fetches the Sanity
-  // CDN URL directly — the preload href must match this URL exactly.
-  // Previously preloaded /_next/image proxy URLs (Issue #345) but proxy overhead
-  // added ~1.5–2s to CI LCP; the preload and the actual <img> src now match.
-  const lcpImageUrl = mobileGalleryImageUrl(designs[0])
+  // Issue #363: the phone LCP image, with the exact srcset and sizes of its
+  // <img> in MobileGalleryItem so the preloaded response is reused
+  const phoneImage =
+    getGalleryImageSource(designs[0]) && mobileGalleryImage(designs[0])
 
   // Issue #429: both galleries are in the HTML and CSS shows one of them. Each
   // preload is scoped to the layout that shows its image, so a viewport never
@@ -31,16 +30,14 @@ export function GalleryImagePreloads({ designs }: GalleryImagePreloadsProps) {
 
   return (
     <>
-      {/* Issue #363: Preload LCP image directly from Sanity CDN — no /_next/image proxy.
-          MobileGalleryItem uses unoptimized={isPriority} so the src URL exactly matches
-          this href; the browser reuses the preloaded resource with no cache miss.
-          No crossOrigin: the <img> is fetched without CORS and the CDN allows no
+      {/* No crossOrigin: the <img> is fetched without CORS and the CDN allows no
           origin, so a CORS preload fails and the image is fetched a second time. */}
-      {lcpImageUrl && (
+      {phoneImage && (
         <link
           rel="preload"
           as="image"
-          href={lcpImageUrl}
+          imageSrcSet={phoneImage.srcSet}
+          imageSizes={phoneImage.sizes}
           media={MOBILE_GALLERY_MEDIA}
           fetchPriority="high"
         />

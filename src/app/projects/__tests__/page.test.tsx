@@ -86,15 +86,18 @@ describe('/projects page image preloads (Issue #395)', () => {
     ])
   })
 
-  it('preloads the phone image at the URL its <img> requests', async () => {
+  it('preloads the phone image with the srcset its <img> uses', async () => {
     await renderProjects([mockDesign, mockSecondDesign])
-    const { mobileGalleryImageUrl } = await import('@/utils/gallery-images')
+    const { mobileGalleryImage } = await import('@/utils/gallery-images')
     const link = document.querySelector(
       `link[rel="preload"][as="image"][media="${MOBILE_MEDIA}"]`
     )
 
-    expect(link?.getAttribute('href')).toBe(mobileGalleryImageUrl(mockDesign))
-    expect(link?.getAttribute('imagesrcset')).toBeNull()
+    const image = mobileGalleryImage(mockDesign)
+    expect(image.srcSet).toContain('/_next/image')
+    expect(link?.getAttribute('imagesrcset')).toBe(image.srcSet)
+    expect(link?.getAttribute('imagesizes')).toBe(image.sizes)
+    expect(link?.getAttribute('href')).toBeNull()
     expect(link?.getAttribute('fetchpriority')).toBe('high')
   })
 

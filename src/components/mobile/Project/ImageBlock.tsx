@@ -6,6 +6,7 @@ import {
   getImageAspectRatio,
   getOptimizedImageUrl,
 } from '@/utils/image-helpers'
+import { imageLoader } from '@/utils/image-loader'
 import { LockdownImage } from '@/components/ui/LockdownImage'
 import { UmamiEvents } from '@/utils/analytics'
 import type { ImageSource } from '@/types/textile'
@@ -109,6 +110,7 @@ export const ImageBlock = React.memo(function ImageBlock({
           // Normal mode - use Next.js Image
           <>
             <Image
+              loader={imageLoader}
               src={getOptimizedImageUrl(image.asset, {
                 width: 800,
                 quality: 80,
