@@ -2,6 +2,10 @@
 
 import { test, expect } from '@playwright/test'
 import { setupTestPage } from '../helpers/test-setup'
+import {
+  openProjectWithFailedImages,
+  restoreImages,
+} from '../helpers/failed-images'
 
 test.describe('OptimizedImage User Journeys', () => {
   test.beforeEach(async ({ page }) => {
@@ -23,6 +27,9 @@ test.describe('OptimizedImage User Journeys', () => {
     test('User browses gallery and images lazy load correctly', async ({
       page,
     }) => {
+      const errors: string[] = []
+      page.on('pageerror', (error) => errors.push(error.message))
+
       await page.goto('/')
 
       // Wait for page to be ready
@@ -50,58 +57,34 @@ test.describe('OptimizedImage User Journeys', () => {
       await page.waitForTimeout(1000) // Allow time for IntersectionObserver to trigger
 
       // Verify more gallery images become visible after scrolling (reuse galleryImages locator)
-      const scrolledImageCount = await galleryImages.count()
-
-      if (scrolledImageCount > 0) {
-        await expect(galleryImages.nth(1)).toBeVisible({ timeout: 5000 })
-      }
+      await expect(galleryImages.nth(1)).toBeVisible({ timeout: 5000 })
 
       // Verify no JavaScript errors occurred
-      const errors: string[] = []
-      page.on('pageerror', (error) => errors.push(error.message))
-      expect(errors.length).toBe(0)
+      expect(errors).toEqual([])
     })
   })
 
   test.describe('Journey 2: Error Handling & Retry', () => {
     test('User sees error message and can retry failed image loads', async ({
       page,
+      isMobile,
     }) => {
-      // Intercept image requests and fail them
-      await page.route('**/*.webp', (route) => route.abort())
-      await page.route('**/*.jpg', (route) => route.abort())
-      await page.route('**/*.png', (route) => route.abort())
+      test.skip(!isMobile, 'Only the phone layout has an error message')
 
-      await page.goto('/', { waitUntil: 'networkidle' })
+      const imageBlock = await openProjectWithFailedImages(page)
 
-      // Wait for error UI to appear (may take a few seconds)
-      const errorText = page.getByText('Failed to load image')
-      const isErrorVisible = await errorText.isVisible().catch(() => false)
+      await restoreImages(page)
+      await imageBlock.getByRole('button', { name: 'Retry' }).click()
 
-      if (isErrorVisible) {
-        // Verify retry button is present
-        const retryButton = page.getByRole('button', { name: 'Retry' })
-        await expect(retryButton).toBeVisible()
-
-        // Remove route interception to allow images to load
-        await page.unroute('**/*.webp')
-        await page.unroute('**/*.jpg')
-        await page.unroute('**/*.png')
-
-        // Click retry button
-        await retryButton.click()
-
-        // Wait for image to load after retry
-        await page.waitForTimeout(2000)
-
-        // Error message should disappear (image loaded successfully)
-        const errorStillVisible = await errorText.isVisible().catch(() => false)
-        expect(errorStillVisible).toBe(false)
-      } else {
-        // If error UI doesn't appear, it means images are using placeholder or different format
-        // This is acceptable fallback behavior
-        console.log('Error UI did not appear (using placeholder fallback)')
-      }
+      // The message goes away and the image itself has loaded
+      await expect(imageBlock.locator('.mobile-image-error')).toHaveCount(0)
+      await expect
+        .poll(() =>
+          imageBlock
+            .locator('img')
+            .evaluate((img: HTMLImageElement) => img.naturalWidth)
+        )
+        .toBeGreaterThan(0)
     })
   })
 
@@ -173,17 +156,17 @@ test.describe('OptimizedImage User Journeys', () => {
         }
       })
 
-      expect(focusedElement.tagName).toBeTruthy()
+      // Without focus, the active element is the body
+      expect(focusedElement.tagName).not.toBe('BODY')
 
       // Verify focus indicator is visible (focus outline should be present)
       const hasFocusStyle = await page.evaluate(() => {
         const el = document.activeElement
         const styles = window.getComputedStyle(el!)
-        return styles.outlineWidth !== '0px' || styles.outlineStyle !== 'none'
+        return styles.outlineWidth !== '0px' && styles.outlineStyle !== 'none'
       })
 
-      // Either has focus outline or is styled differently
-      expect(typeof hasFocusStyle).toBe('boolean')
+      expect(hasFocusStyle).toBe(true)
     })
   })
 
@@ -360,9 +343,7 @@ test.describe('OptimizedImage User Journeys', () => {
   })
 
   test.describe('Journey 6: Accessibility with Screen Readers', () => {
-    test('Images have proper alt text and ARIA attributes', async ({
-      page,
-    }) => {
+    test('Images have proper alt text', async ({ page }) => {
       await page.goto('/')
       await page.waitForLoadState('networkidle')
 
@@ -384,23 +365,6 @@ test.describe('OptimizedImage User Journeys', () => {
         if (alt !== null) {
           expect(alt.length).toBeGreaterThan(0)
         }
-      }
-
-      // Check for clickable images with proper ARIA attributes
-      const clickableWrappers = page.locator('[role="button"][aria-label]')
-      const clickableCount = await clickableWrappers.count()
-
-      if (clickableCount > 0) {
-        const firstClickable = clickableWrappers.first()
-
-        // Verify ARIA attributes
-        const ariaLabel = await firstClickable.getAttribute('aria-label')
-        expect(ariaLabel).toBeTruthy()
-        expect(ariaLabel!.length).toBeGreaterThan(0)
-
-        // Verify keyboard accessibility
-        const tabIndex = await firstClickable.getAttribute('tabindex')
-        expect(tabIndex).toBe('0')
       }
     })
   })

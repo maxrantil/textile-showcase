@@ -28,10 +28,7 @@ test.describe('Smoke Tests - Basic Application Health', () => {
     await expect(pageContent).toBeVisible()
 
     // Look for form elements
-    const form = page.locator('form')
-    if ((await form.count()) > 0) {
-      await expect(form.first()).toBeVisible()
-    }
+    await expect(page.locator('form').first()).toBeVisible()
 
     console.log('✅ Contact page loads successfully')
   })
@@ -39,12 +36,16 @@ test.describe('Smoke Tests - Basic Application Health', () => {
   test('Basic navigation works', async ({ page }) => {
     await page.goto('/')
 
-    // Test basic keyboard navigation
+    // Test basic keyboard navigation: focus leaves the body
     await page.keyboard.press('Tab')
+    expect(await page.evaluate(() => document.activeElement?.tagName)).not.toBe(
+      'BODY'
+    )
 
-    // Test arrow keys (might work in gallery)
-    await page.keyboard.press('ArrowRight')
-    await page.waitForTimeout(500)
+    // The name in the header leads home, on every layout
+    await page.goto('/contact')
+    await page.locator('header a[href="/"]').first().click()
+    await expect(page).toHaveURL('/')
 
     console.log('✅ Basic navigation works')
   })
@@ -52,17 +53,18 @@ test.describe('Smoke Tests - Basic Application Health', () => {
   test('Page responds to viewport changes', async ({ page }) => {
     await page.goto('/')
 
+    const desktopGallery = page.locator('[data-testid="desktop-gallery"]')
+    const mobileGallery = page.locator('[data-testid="mobile-gallery"]')
+
     // Test desktop viewport
     await page.setViewportSize({ width: 1920, height: 1080 })
-    await page.waitForTimeout(300)
+    await expect(desktopGallery).toBeVisible()
+    await expect(mobileGallery).toBeHidden()
 
     // Test mobile viewport
     await page.setViewportSize({ width: 375, height: 667 })
-    await page.waitForTimeout(300)
-
-    // Page should still be responsive
-    const body = page.locator('body')
-    await expect(body).toBeVisible()
+    await expect(mobileGallery).toBeVisible()
+    await expect(desktopGallery).toBeHidden()
 
     console.log('✅ Responsive design works')
   })

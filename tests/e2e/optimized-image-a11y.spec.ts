@@ -3,6 +3,7 @@
 import { test, expect, Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { setupTestPage } from './helpers/test-setup'
+import { openProjectWithFailedImages } from './helpers/failed-images'
 
 // Helper function: Get gallery selector based on viewport size
 // Mobile (<768px) uses mobile-gallery, Desktop (>=768px) uses desktop-gallery
@@ -177,35 +178,34 @@ test.describe('OptimizedImage Accessibility', () => {
       await page.goto('/')
       await page.waitForLoadState('networkidle')
 
-      // Start tabbing through page
+      // Each Tab must land on another element, told apart by its position in
+      // the document. Without focus the active element is the body: ''
+      const focusedPath = () =>
+        page.evaluate(() => {
+          const path: number[] = []
+          for (
+            let el = document.activeElement;
+            el && el !== document.body;
+            el = el.parentElement
+          ) {
+            path.push([...el.parentElement!.children].indexOf(el))
+          }
+          return path.join('.')
+        })
+
       await page.keyboard.press('Tab')
-      await page.waitForTimeout(100)
+      const initialFocus = await focusedPath()
+      expect(initialFocus).not.toBe('')
 
-      // Get initial focused element
-      const initialFocus = await page.evaluate(() => ({
-        tagName: document.activeElement?.tagName,
-        role: document.activeElement?.getAttribute('role'),
-      }))
-
-      expect(initialFocus.tagName).toBeTruthy()
-
-      // Tab again
       await page.keyboard.press('Tab')
-      await page.waitForTimeout(100)
-
-      // Get new focused element
-      const secondFocus = await page.evaluate(() => ({
-        tagName: document.activeElement?.tagName,
-        role: document.activeElement?.getAttribute('role'),
-      }))
-
-      expect(secondFocus.tagName).toBeTruthy()
-
-      // Focus can be on same element type if there are multiple, so just check it's not undefined
-      expect(secondFocus.tagName).not.toBe('undefined')
+      const secondFocus = await focusedPath()
+      expect(secondFocus).not.toBe('')
+      expect(secondFocus).not.toBe(initialFocus)
     })
 
-    test('Enter and Space keys activate clickable images', async ({ page }) => {
+    test('Enter key opens the project of a focused gallery image', async ({
+      page,
+    }) => {
       await page.goto('/')
       await page.waitForLoadState('networkidle')
 
@@ -224,15 +224,7 @@ test.describe('OptimizedImage Accessibility', () => {
       // Press Enter key (activates <a> link navigation natively)
       await page.keyboard.press('Enter')
 
-      // Wait for potential navigation
-      await page.waitForTimeout(1000)
-
-      // Should either navigate or trigger some action
-      // (May navigate to project page or stay on current page depending on implementation)
-      const finalUrl = page.url()
-
-      // Either URL changed (navigation occurred) or stayed same (action performed)
-      expect(typeof finalUrl).toBe('string')
+      await expect(page).toHaveURL(/\/project\//, { timeout: 10000 })
     })
   })
 
@@ -270,89 +262,46 @@ test.describe('OptimizedImage Accessibility', () => {
       await page.goto('/')
       await page.waitForLoadState('networkidle')
 
-      // Tab through multiple elements
-      for (let i = 0; i < 10; i++) {
-        await page.keyboard.press('Tab')
-        await page.waitForTimeout(100)
+      // From the last gallery item, Tab must leave the gallery
+      const gallery = page.locator(await getGallerySelector(page))
+      const lastItem = gallery.locator('[data-testid^="gallery-item-"]').last()
+      await lastItem.focus()
+      await expect(lastItem).toBeFocused()
 
-        // Check we're still on the page (not stuck)
-        const focusedElement = await page.evaluate(() => ({
-          tagName: document.activeElement?.tagName,
-          inBody: document.body.contains(document.activeElement),
-        }))
+      await page.keyboard.press('Tab')
 
-        expect(focusedElement.inBody).toBe(true)
-      }
-
-      // Focus should be able to leave gallery area
-      const finalFocus = await page.evaluate(
-        () => document.activeElement?.tagName
-      )
-      expect(finalFocus).toBeTruthy()
+      expect(
+        await gallery.evaluate((el) => el.contains(document.activeElement))
+      ).toBe(false)
     })
   })
 
   test.describe('Color Contrast Requirements', () => {
-    test('Error messages have sufficient contrast', async ({ page }) => {
-      // Intercept images to force error state
-      await page.route('**/*.webp', (route) => route.abort())
-      await page.route('**/*.jpg', (route) => route.abort())
-      await page.route('**/*.png', (route) => route.abort())
+    for (const { name, selector } of [
+      { name: 'Error message', selector: 'span' },
+      { name: 'Retry button', selector: 'button' },
+    ]) {
+      test(`${name} has sufficient contrast`, async ({ page, isMobile }) => {
+        test.skip(!isMobile, 'Only the phone layout has an error message')
+        test.fail(name === 'Retry button', 'Contrast is 3.97:1, see Issue #610')
 
-      await page.goto('/', { waitUntil: 'networkidle' })
-
-      // Wait for error state (may not appear with placeholder fallback)
-      const errorText = page.getByText('Failed to load image')
-      const isErrorVisible = await errorText.isVisible().catch(() => false)
-
-      if (isErrorVisible) {
-        // Get color contrast of error message
-        const contrast = await errorText.evaluate((el) => {
-          const styles = window.getComputedStyle(el)
-          const color = styles.color
-          const backgroundColor = styles.backgroundColor
-
-          return { color, backgroundColor }
+        await openProjectWithFailedImages(page)
+        // The message lies over the failed image. axe cannot measure text over
+        // an image, so leave only the plain placeholder color behind it
+        await page.addStyleTag({
+          content: '.mobile-image { display: none !important }',
         })
 
-        expect(contrast.color).toBeTruthy()
-        expect(contrast.backgroundColor).toBeTruthy()
+        const results = await new AxeBuilder({ page })
+          .include(`.mobile-image-error ${selector}`)
+          .withRules(['color-contrast'])
+          .analyze()
 
-        // Note: Actual contrast ratio calculation would require a library
-        // This test just verifies the styles are set
-        console.log('Error message colors:', contrast)
-      }
-    })
-
-    test('Retry button has sufficient contrast', async ({ page }) => {
-      // Intercept images to force error state
-      await page.route('**/*.webp', (route) => route.abort())
-      await page.route('**/*.jpg', (route) => route.abort())
-      await page.route('**/*.png', (route) => route.abort())
-
-      await page.goto('/', { waitUntil: 'networkidle' })
-
-      // Wait for retry button
-      const retryButton = page.getByRole('button', { name: 'Retry' })
-      const isRetryVisible = await retryButton.isVisible().catch(() => false)
-
-      if (isRetryVisible) {
-        // Get color contrast of retry button
-        const contrast = await retryButton.evaluate((el) => {
-          const styles = window.getComputedStyle(el)
-          const color = styles.color
-          const backgroundColor = styles.backgroundColor
-
-          return { color, backgroundColor }
-        })
-
-        expect(contrast.color).toBeTruthy()
-        expect(contrast.backgroundColor).toBeTruthy()
-
-        // Button should have visible styling
-        console.log('Retry button colors:', contrast)
-      }
-    })
+        expect(results.violations).toEqual([])
+        // Not measurable counts as "incomplete", not as a violation
+        expect(results.passes).toHaveLength(1)
+      })
+    }
   })
 
   test.describe('Responsive Design Accessibility', () => {

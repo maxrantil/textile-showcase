@@ -55,29 +55,18 @@ test.describe('Project Browsing', () => {
     const firstProjectTitle = await projectPage.getTitle()
     expect(firstProjectTitle).toBeTruthy()
 
-    // Act: Click next navigation button if it exists
-    const hasNext = (await projectPage.nextButton.count()) > 0
-    if (hasNext) {
-      await projectPage.clickNext()
-      await page.waitForLoadState('networkidle')
-      await projectPage.waitForProject()
+    // Act: Click next navigation button
+    await projectPage.clickNext()
 
-      // Assert: Different project loads (or same if circular)
-      const secondProjectTitle = await projectPage.getTitle()
-      expect(secondProjectTitle).toBeTruthy()
+    // Assert: A different project loads
+    await expect(projectPage.projectTitle).not.toHaveText(firstProjectTitle)
+    await projectPage.waitForProject()
 
-      // Act: Click previous navigation button
-      await projectPage.clickPrevious()
-      await page.waitForLoadState('networkidle')
-      await projectPage.waitForProject()
+    // Act: Click previous navigation button
+    await projectPage.clickPrevious()
 
-      // Assert: Returns to original project
-      const returnedProjectTitle = await projectPage.getTitle()
-      expect(returnedProjectTitle).toBeTruthy()
-    } else {
-      // If no next button, just verify we're on a valid project page
-      expect(firstProjectTitle).toBeTruthy()
-    }
+    // Assert: Returns to original project
+    await expect(projectPage.projectTitle).toHaveText(firstProjectTitle)
   })
 
   test('user returns to gallery from project', async ({ page }) => {
@@ -120,16 +109,9 @@ test.describe('Project Browsing', () => {
 
     // Assert: At least one image is loaded
     // Note: Some images may be thumbnails (hidden), look for visible ones
-    const visibleImageCount = await projectPage.projectImages
-      .locator('visible=true')
-      .count()
-
-    // At minimum, some images should be visible
-    if (visibleImageCount > 0) {
-      await expect(
-        projectPage.projectImages.locator('visible=true').first()
-      ).toBeVisible()
-    }
+    await expect(
+      projectPage.projectImages.locator('visible=true').first()
+    ).toBeVisible()
 
     // Assert: Images have proper alt text (can be "Gallery image N" or project title)
     const firstImage = projectPage.projectImages.first()

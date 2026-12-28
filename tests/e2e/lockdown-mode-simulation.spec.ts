@@ -266,29 +266,20 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
         state: 'visible',
       })
 
-      // Links are naturally keyboard accessible
-      // Focus first gallery link using keyboard (Tab key)
-      await page.keyboard.press('Tab')
-      await page.keyboard.press('Tab') // May need multiple tabs to reach gallery
-
-      // Check if a gallery link is focused
-      const focusedElement = await page.evaluate(() => {
-        const el = document.activeElement
-        return {
-          tagName: el?.tagName.toLowerCase(),
-          href: el?.getAttribute('href'),
-          dataTestId: el?.getAttribute('data-testid'),
+      // Links are naturally keyboard accessible: Tab from the top of the page
+      // reaches the first gallery link after the skip link and the header
+      const firstLink = page
+        .locator(await getGallerySelector(page))
+        .locator('a[href^="/project/"]')
+        .first()
+      for (let i = 0; i < 10; i++) {
+        await page.keyboard.press('Tab')
+        if (await firstLink.evaluate((el) => el === document.activeElement)) {
+          break
         }
-      })
-
-      // Eventually a gallery link should be focusable
-      // (This might take multiple Tab presses in real scenario, but the point is links are in tab order)
-      if (
-        focusedElement.tagName === 'a' &&
-        focusedElement.href?.includes('/project/')
-      ) {
-        expect(focusedElement.tagName).toBe('a')
       }
+
+      await expect(firstLink).toBeFocused()
     })
   })
 

@@ -1,11 +1,23 @@
-# Session Handoff: #605 analytics hostnames and tests, merged and deployed
+# Session Handoff: #608 browser tests that could not fail; #609 and #610 found
 
 **Date**: 2026-12-28
-**Issues**: #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**Issues**: #609 and #610 open; #608 (closes with PR #611), #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
 **PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed
-**Branch**: docs/handoff-after-606
+**Branch**: test/issue-608-e2e-silent-passes
 
 ---
+
+## 🔄 #608: browser tests that passed without checking anything (PR #611, 2026-12-28)
+
+- Eleven spec files changed: conditions and swallowed errors around checks are gone, listeners start before the page loads, and tests
+  for things the site no longer has check today's behaviour instead. No change to the site.
+- `bundle-loading.spec.ts` now needs a production build and runs in CI's `analytics-resilience` job. It recognises Studio code by two
+  texts that survive minification, because chunk names are hashed.
+- `helpers/failed-images.ts` opens a phone project page with failing images. It needs a phone project such as Mobile Chrome: the
+  project page picks its layout by device, not by window width.
+- **Found, #609**: Lockdown Mode images do not load on `www.idaromme.dk` (0 of 13; the Sanity CDN answers 403 to that origin), and
+  the originals are sent, about 75 MB for one project.
+- **Found, #610**: the Retry button's contrast is 3.97:1. Its test is marked `test.fail`; remove that mark with the fix.
 
 ## ✅ #605: analytics hostnames and tests (PR #606, merged and deployed 2026-12-28)
 
@@ -1113,9 +1125,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1427 passed / 16 skipped with #606
-**Branch**: master at `deb60a3`; only this handover is open. Also open: vps-infra #12
-**CI/CD**: ✅ production on `deb60a3`, pages and `/api/health` 200
+**Tests**: ✅ Jest 1427 passed / 16 skipped with #606; E2E see #608
+**Branch**: PR #611 (#608); after its merge only #609 and #610 are open. Also open: vps-infra #12
+**CI/CD**: ✅ production on `f45662c`, pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -1123,7 +1135,7 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Pick the next task together; no other issues are open. All old branches (local and
+1. #609 (Lockdown Mode images, visible to visitors), then #610 (Retry contrast, small). All old branches (local and
    GitHub) and the `textile-sec08` worktree were deleted on 2026-12-27. The restore list and a bundle of the eight without a
    matching PR are in `.git/deleted-branches-2026-12-27.*` on the development machine.
 2. **Doctor Hubert**: copy the sandbox scripts (#577 and #587) to the audit host and run `escape-probe.sh` there from an
@@ -1137,14 +1149,14 @@ The named validation agents are not available in this environment and were not r
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #605 (analytics hostnames and tests, ✅ merged and deployed).
+Read CLAUDE.md to understand our workflow, then continue from #608 (browser tests that could not fail, PR #611).
 
-**Immediate priority**: agree on the next task with Doctor Hubert, who also checks that visits still arrive in Umami
-**Context**: #584 to #606 merged and deployed; local builds no longer record visits
-**Reference docs**: SESSION_HANDOVER.md (#605 section, Next Session Priorities)
-**Ready state**: no other open issues or PRs; never POST to /api/contact on production
+**Immediate priority**: #609, Lockdown Mode images broken on www and sent full-size; then #610, Retry button contrast
+**Context**: browser tests now fail when what they check breaks; that is how #609 and #610 were found
+**Reference docs**: SESSION_HANDOVER.md (#608 section, Next Session Priorities)
+**Ready state**: check that PR #611 is merged and deployed; never POST to /api/contact on production
 
-**Expected scope**: the chosen task in a tested draft PR; still with Doctor Hubert: sandbox scripts to the audit host, vps-infra #12
+**Expected scope**: #609 in a tested draft PR; still with Doctor Hubert: visits arriving in Umami, sandbox scripts to the audit host, vps-infra #12
 
 ## 🔍 Security review prompt
 

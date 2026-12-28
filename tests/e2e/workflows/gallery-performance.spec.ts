@@ -152,20 +152,16 @@ test.describe('Gallery Performance & Error Handling', () => {
   })
 
   test.describe('Loading States', () => {
-    test('should show skeleton during normal loading', async ({ page }) => {
+    test('should show the gallery without a loading skeleton', async ({
+      page,
+    }) => {
       await page.goto('/')
 
-      // Skeleton should appear briefly
-      const skeleton = page.locator('[data-testid="gallery-loading-skeleton"]')
+      // The gallery is part of the server-rendered HTML (Issue #348)
+      await expect(
+        page.locator('[data-testid="gallery-loading-skeleton"]')
+      ).toHaveCount(0)
 
-      // May or may not catch it depending on timing, but it shouldn't throw
-      try {
-        await skeleton.waitFor({ state: 'visible', timeout: 1000 })
-      } catch {
-        // Fast load - skeleton may have already disappeared
-      }
-
-      // Gallery should eventually load
       // Use viewport-aware selector — both galleries are in SSR HTML but only one is visible via CSS (Issue #348)
       const isMobile = (page.viewportSize()?.width ?? 1920) < 768
       const galleryTestId = isMobile ? 'mobile-gallery' : 'desktop-gallery'
