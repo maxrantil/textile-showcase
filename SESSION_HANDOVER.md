@@ -1,11 +1,19 @@
-# Session Handoff: #609 Lockdown Mode images merged and deployed; next is #610
+# Session Handoff: #610 Retry button contrast, draft PR #614; #609 merged and deployed
 
 **Date**: 2026-12-28
-**Issues**: #610 open; #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**Issues**: #610 open (closes with PR #614); #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
 **PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed
-**Branch**: docs/handoff-609
+**Branch**: fix/issue-610-retry-contrast
 
 ---
+
+## 🔄 #610: Retry button contrast (draft PR #614, 2026-12-28)
+
+- **Problem**: the Retry button on a failed project image (phone layout) had white 12px text on `#007bff`, 3.97:1; WCAG AA asks for 4.5:1.
+- **Fix**: `#333` on white, 12.6:1, set inline in `ImageBlock.tsx`. The contrast test no longer has its `test.fail` mark.
+- **Verified**: the test fails on the old color and passes on the new one; both image browser specs pass on Mobile Chrome (21 passed);
+  Jest 1425 passed; `tsc` clean; lint 0 errors.
+- **Seen, not changed**: the button touches the end of the error text and is only 47 x 26 px.
 
 ## ✅ #609: Lockdown Mode images (PR #612, merged and deployed 2026-12-28)
 
@@ -1144,8 +1152,8 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1425 passed / 16 skipped with #612
-**Branch**: only #610 is open
+**Tests**: ✅ Jest 1425 passed / 16 skipped with #614
+**Branch**: draft #614 (#610); no other issue is open
 **CI/CD**: ✅ production on `cac3fb1`, pages and `/api/health` 200
 
 ### Agent Validation Status
@@ -1154,11 +1162,11 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. #610 (Retry button contrast 3.97:1, small). Remove the `test.fail` mark in `optimized-image-a11y.spec.ts` with the fix.
+1. Mark #614 (#610) ready and merge it when Doctor Hubert approves, then agree on the next task.
    All old branches (local and GitHub) and the `textile-sec08` worktree were deleted on 2026-12-27. The restore list and a bundle
    of the eight without a matching PR are in `.git/deleted-branches-2026-12-27.*` on the development machine.
    TypeScript 7 and ESLint 10 are still blocked, see #588.
-2. Possible later task: the nightly audit's unconfirmed lead that `run-sandboxed.sh` passes the caller's open file descriptors above 2
+2. Possible later tasks: Retry button on its own line and larger; the nightly audit's unconfirmed lead that `run-sandboxed.sh` passes the caller's open file descriptors above 2
    to target code.
 
 **Old keys (DS-02), 2026-12-28**: Doctor Hubert deleted the exposed Resend key, found no Sanity token as old as the exposed one, and
@@ -1172,14 +1180,14 @@ Its log can be read with the scheduled-task tools.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from #609 (✅ Lockdown Mode images live on both hostnames).
+Read CLAUDE.md to understand our workflow, then continue with #610 (Retry button contrast, draft PR #614).
 
-**Immediate priority**: #610, Retry button contrast (small)
-**Context**: a browser test already covers it and is marked `test.fail` until the colour is fixed
-**Reference docs**: SESSION_HANDOVER.md (Next Session Priorities), issue #610
-**Ready state**: production on `cac3fb1`, only #610 open; never POST to /api/contact on production
+**Immediate priority**: check #614 is merged and deployed; merge it if it is still open and approved
+**Context**: Lockdown Mode images (#609) are live and confirmed on a real iPhone; all of Doctor Hubert's reminders are done
+**Reference docs**: SESSION_HANDOVER.md (#610 section, Next Session Priorities)
+**Ready state**: no other open issues; never POST to /api/contact on production
 
-**Expected scope**: #610 in a tested draft PR
+**Expected scope**: #610 live, then agree on the next task and prepare it as a tested draft PR
 
 ## 🔍 Security review prompt
 
