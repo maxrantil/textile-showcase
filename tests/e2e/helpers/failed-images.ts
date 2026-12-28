@@ -32,20 +32,22 @@ export async function openProjectWithFailedImages(
 }
 
 /**
- * Lets image requests through again. The CDN refuses cross-origin requests from
- * any address but https://idaromme.dk (Issue #609), so this asks for the image
- * without an origin and adds the header the CDN sends to that address.
+ * Lets image requests through again, under the CDN's rules for www
  */
 export async function restoreImages(page: Page): Promise<void> {
   await page.unroute(OPTIMIZED_IMAGES)
   await page.unroute(CDN_IMAGES)
+  await refuseCorsImageRequests(page)
+}
+
+/**
+ * Makes the CDN answer as it does on www.idaromme.dk: 403 to CORS requests,
+ * which carry an Origin header. It would accept them from localhost:3000
+ * (Issue #609)
+ */
+export async function refuseCorsImageRequests(page: Page): Promise<void> {
   await page.route(CDN_IMAGES, async (route) => {
-    const headers = route.request().headers()
-    delete headers.origin
-    const response = await route.fetch({ headers })
-    await route.fulfill({
-      response,
-      headers: { ...response.headers(), 'access-control-allow-origin': '*' },
-    })
+    const { origin } = await route.request().allHeaders()
+    await (origin ? route.fulfill({ status: 403 }) : route.continue())
   })
 }

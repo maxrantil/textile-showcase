@@ -1,8 +1,9 @@
 // ABOUTME: E2E regression tests for Issue #259 - Lockdown Mode gallery compatibility
 // Simulates JavaScript-disabled environments to catch Lockdown Mode regressions
 
-import { test, expect, Page } from '@playwright/test'
+import { test, expect, devices, Page } from '@playwright/test'
 import { setupTestPage } from './helpers/test-setup'
+import { refuseCorsImageRequests } from './helpers/failed-images'
 
 // Gallery selector that works regardless of which gallery renders.
 // useDeviceType is UA-based, so Playwright viewport overrides don't change which
@@ -280,6 +281,42 @@ test.describe('Lockdown Mode Simulation - Issue #259 Regression', () => {
       }
 
       await expect(firstLink).toBeFocused()
+    })
+  })
+
+  test.describe('Project images', () => {
+    test.use({ userAgent: devices['iPhone 13'].userAgent })
+
+    test('REGRESSION: project images load, resized, in Lockdown Mode', async ({
+      page,
+    }) => {
+      // The site recognises Lockdown Mode by an iPhone or iPad without WebGL
+      await page.addInitScript(() => {
+        delete (window as Partial<typeof window & typeof globalThis>)
+          .WebGLRenderingContext
+      })
+
+      await page.goto('/')
+      const href = await page
+        .locator('a[href^="/project/"]')
+        .first()
+        .getAttribute('href')
+      await refuseCorsImageRequests(page)
+      await page.goto(href!)
+
+      // Straight from the CDN; until Lockdown Mode is detected, the images go
+      // through /_next/image
+      const images = page.locator('main img[src^="https://cdn.sanity.io/"]')
+      await expect
+        .poll(() =>
+          images.first().evaluate((img: HTMLImageElement) => img.naturalWidth)
+        )
+        .toBeGreaterThan(0)
+
+      // Never the originals, which can be over 30 MB each
+      for (const image of await images.all()) {
+        await expect(image).toHaveAttribute('src', /[?&]w=1200&/)
+      }
     })
   })
 

@@ -39,6 +39,7 @@ export function LockdownImage({
       tabIndex={onClick ? 0 : undefined}
     >
       {/* Use regular img tag instead of Next.js Image for maximum compatibility */}
+      {/* No crossOrigin: the CDN refuses CORS requests from www.idaromme.dk (Issue #609) */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={imageUrl}
@@ -51,7 +52,6 @@ export function LockdownImage({
         }}
         loading="lazy"
         decoding="async"
-        crossOrigin="anonymous"
       />
     </div>
   )
