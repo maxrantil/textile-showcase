@@ -1158,11 +1158,14 @@ The named validation agents are not available in this environment and were not r
    All old branches (local and GitHub) and the `textile-sec08` worktree were deleted on 2026-12-27. The restore list and a bundle
    of the eight without a matching PR are in `.git/deleted-branches-2026-12-27.*` on the development machine.
    TypeScript 7 and ESLint 10 are still blocked, see #588.
-2. **Doctor Hubert**: confirm the old Sanity and Cloudinary keys are revoked (DS-02).
-3. **Doctor Hubert**: confirm the first real contact message after `88a20f4` arrived (Resend dashboard).
-4. Optional: open a project page on a real iPhone in Lockdown Mode.
-5. Possible later task: the nightly audit's unconfirmed lead that `run-sandboxed.sh` passes the caller's open file descriptors above 2
+2. Optional: open a project page on a real iPhone in Lockdown Mode.
+3. Possible later task: the nightly audit's unconfirmed lead that `run-sandboxed.sh` passes the caller's open file descriptors above 2
    to target code.
+
+**Old keys (DS-02), 2026-12-28**: Doctor Hubert deleted the exposed Resend key, found no Sanity token as old as the exposed one, and
+disabled the Cloudinary key from 2025-11-02. The site does not use Cloudinary, and the deploy sets no Sanity token. Afterwards a test
+message Doctor Hubert sent through the live contact form showed up in Resend, which is also the end-to-end check of resend 6 (#541).
+The three old values are still in the gitignored launch document until it is redacted.
 
 **The "audit host" needs no manual updates**: the nightly audit is a cloud scheduled task that takes `scripts/security-audit/` from
 `origin/master` on every run. The 2026-12-28 run had the #539, #577, #587 and #602 scripts and reported that every escape was refused.
@@ -1177,7 +1180,7 @@ Read CLAUDE.md to understand our workflow, then continue from #609 (✅ Lockdown
 **Reference docs**: SESSION_HANDOVER.md (Next Session Priorities), issue #610
 **Ready state**: production on `cac3fb1`, only #610 open; never POST to /api/contact on production
 
-**Expected scope**: #610 in a tested draft PR; still with Doctor Hubert: old Sanity/Cloudinary keys, first real contact message in Resend
+**Expected scope**: #610 in a tested draft PR
 
 ## 🔍 Security review prompt
 
