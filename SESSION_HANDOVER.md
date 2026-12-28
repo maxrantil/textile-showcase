@@ -15,6 +15,11 @@
   texts that survive minification, because chunk names are hashed.
 - `helpers/failed-images.ts` opens a phone project page with failing images. It needs a phone project such as Mobile Chrome: the
   project page picks its layout by device, not by window width.
+- **Safari in CI tested an unstyled page without scripts**: WebKit applies `upgrade-insecure-requests` to localhost, so all CSS and
+  JavaScript was requested over https and failed. `setupTestPage` now leaves that directive out for WebKit on localhost. The live
+  site is fine in WebKit. WebKit also runs on this machine: `npx playwright install webkit`, then `--project="Safari Smoke"`.
+- **Checked by breaking the site on purpose** (dead menu, Retry and Next buttons, hidden form, no focus outline, links out of the Tab
+  order, a script error): the matching test fails each time, and passes on the intact site.
 - **Found, #609**: Lockdown Mode images do not load on `www.idaromme.dk` (0 of 13; the Sanity CDN answers 403 to that origin), and
   the originals are sent, about 75 MB for one project.
 - **Found, #610**: the Retry button's contrast is 3.97:1. Its test is marked `test.fail`; remove that mark with the fix.
