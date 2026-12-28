@@ -19,7 +19,7 @@
 - **Deployed** (run 52329659176, `cac3fb1`): 48 polls of `/` and `/api/health`, all 200, slowest 0.7 s.
 - **Checked on production** in Chromium imitating Lockdown Mode, on both `idaromme.dk` and `www.idaromme.dk`: all 13 visible images on
   `/project/composing-tones` load (0 on www before) and all 5 on `/`. Retry after a failed image also works on both.
-- **Not tested**: a real iPhone in Lockdown Mode.
+- Doctor Hubert confirmed on 2026-12-28 that the images show on a real iPhone in Lockdown Mode.
 
 ## ✅ #608: browser tests that passed without checking anything (PR #611, merged and deployed 2026-12-28)
 
@@ -1158,8 +1158,7 @@ The named validation agents are not available in this environment and were not r
    All old branches (local and GitHub) and the `textile-sec08` worktree were deleted on 2026-12-27. The restore list and a bundle
    of the eight without a matching PR are in `.git/deleted-branches-2026-12-27.*` on the development machine.
    TypeScript 7 and ESLint 10 are still blocked, see #588.
-2. Optional: open a project page on a real iPhone in Lockdown Mode.
-3. Possible later task: the nightly audit's unconfirmed lead that `run-sandboxed.sh` passes the caller's open file descriptors above 2
+2. Possible later task: the nightly audit's unconfirmed lead that `run-sandboxed.sh` passes the caller's open file descriptors above 2
    to target code.
 
 **Old keys (DS-02), 2026-12-28**: Doctor Hubert deleted the exposed Resend key, found no Sanity token as old as the exposed one, and
