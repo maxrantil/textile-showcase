@@ -337,6 +337,10 @@ test.describe('Production Smoke Tests', () => {
       const websiteId = await scriptElement.getAttribute('data-website-id')
       expect(websiteId).toBeTruthy()
 
+      // The tracker records nothing on a hostname missing from this list
+      const domains = await scriptElement.getAttribute('data-domains')
+      expect(domains?.split(',')).toContain(new URL(PRODUCTION_URL).hostname)
+
       const isDeferred = await scriptElement.evaluate((el) =>
         el.hasAttribute('defer')
       )

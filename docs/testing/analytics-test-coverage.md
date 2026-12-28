@@ -8,6 +8,7 @@
 ## 🎯 Problem Solved
 
 **Original Issue**: Duplicate middleware files caused production CSP to block analytics:
+
 - Root `middleware.ts` (old, wrong CSP) overrode `src/middleware.ts` (correct CSP)
 - 28 existing tests passed ✅ but production was broken ❌
 - Tests validated **code correctness** but not **production deployment**
@@ -21,23 +22,27 @@
 ### 1. Build Artifact Validation (`tests/build/middleware-compilation.test.ts`)
 
 **What it checks:**
+
 - ✅ Compiled middleware contains `analytics.idaromme.dk`
 - ❌ Compiled middleware does NOT contain old domains (`umami.is`, `70.34.205.18`)
 - ✅ Only `src/middleware.ts` exists (NO root `middleware.ts`)
 - ✅ Source file has correct analytics domain
 
 **Why it matters:**
+
 - Catches **file precedence issues** (duplicate middleware files)
 - Validates **build artifacts** (what actually runs in production)
 - Prevents **regressions** if old files are accidentally restored
 
 **Run it:**
+
 ```bash
 npm test -- tests/build/middleware-compilation.test.ts
 ```
 
 **When it fails:**
-```
+
+```text
 CRITICAL FILE STRUCTURE ERROR: Duplicate middleware files detected!
 
 ❌ FOUND: middleware.ts (root level) - Contains OLD domains!
@@ -58,6 +63,7 @@ FIX:
 ### 2. Production Smoke Tests (`tests/e2e/production-smoke.spec.ts`)
 
 **What it checks:**
+
 - ✅ Production URL (`https://idaromme.dk`) returns correct CSP headers
 - ✅ CSP includes `analytics.idaromme.dk` in `script-src` and `connect-src`
 - ❌ CSP does NOT contain old domains
@@ -66,11 +72,13 @@ FIX:
 - ✅ Analytics requests succeed (200 OK)
 
 **Why it matters:**
+
 - Tests **REAL production deployment** (not localhost)
 - Catches issues that only appear in production environment
 - Validates **actual HTTP headers** from deployed server
 
 **Run it:**
+
 ```bash
 # Locally (enabled by default)
 RUN_PRODUCTION_TESTS=true npx playwright test tests/e2e/production-smoke.spec.ts
@@ -80,7 +88,8 @@ RUN_PRODUCTION_TESTS=true npm test -- tests/e2e/production-smoke.spec.ts
 ```
 
 **When it fails:**
-```
+
+```text
 CRITICAL: CSP is blocking analytics on production!
 
 Current script-src: 'self' 'unsafe-inline' https://cdn.sanity.io https://umami.is
@@ -102,17 +111,20 @@ FIX ON SERVER:
 ### 3. Existing Unit Tests (`tests/unit/middleware/csp-analytics.test.ts`)
 
 **What they check:**
+
 - ✅ Middleware source code has correct CSP configuration
 - ✅ Both `script-src` and `connect-src` include analytics domain
 - ✅ CSP works in development and production modes
 - ✅ Nonce generation for inline scripts
 
 **Why they matter:**
+
 - Validates **source code logic**
 - Fast feedback during development
 - Prevents introducing CSP bugs
 
 **Run them:**
+
 ```bash
 npm test -- tests/unit/middleware/csp-analytics.test.ts
 ```
@@ -122,20 +134,20 @@ npm test -- tests/unit/middleware/csp-analytics.test.ts
 ### 4. Existing E2E Tests (`tests/e2e/analytics-integration.spec.ts`)
 
 **What they check:**
-- ✅ Analytics script loads in localhost environment
-- ✅ Script has correct attributes (`defer`, `data-website-id`)
+
+- ✅ Analytics script loads in a production build with analytics configured, and not on the dev server
+- ✅ Script has correct attributes (`defer`, `data-website-id`, `data-domains`)
 - ✅ No CSP violations on localhost
 - ✅ Script loads across different pages
 
 **Why they matter:**
-- Validates **local development** behavior
+
+- Validates a **production build** before it is deployed
 - Tests **client-side script injection** (requestIdleCallback)
 - Ensures analytics doesn't block page rendering
 
 **Run them:**
-```bash
-npx playwright test tests/e2e/analytics-integration.spec.ts
-```
+See `tests/ANALYTICS_TESTING.md`, section 3; without an analytics build the script checks are skipped.
 
 ---
 
@@ -200,11 +212,13 @@ npx playwright test tests/e2e/analytics-integration.spec.ts
 ### Why Existing Tests Didn't Catch the Bug
 
 **Existing 28 tests validated:**
+
 - ✅ Source code correctness (`src/middleware.ts`)
 - ✅ Component behavior
 - ✅ TypeScript compilation
 
 **What tests MISSED:**
+
 - ❌ File precedence (root vs src middleware)
 - ❌ Production HTTP headers (real responses)
 - ❌ Build artifact correctness
@@ -246,6 +260,7 @@ npx playwright test tests/e2e/analytics-integration.spec.ts
 ### 3. File Precedence Matters
 
 Next.js middleware file priority:
+
 1. `middleware.ts` (root) ← **TAKES PRECEDENCE**
 2. `src/middleware.ts` ← **IGNORED if root exists**
 
@@ -275,10 +290,12 @@ Next.js middleware file priority:
 ### Regular Validation
 
 **Weekly** (automated in CI):
+
 - Build artifact validation
 - Production smoke tests
 
 **Monthly** (manual):
+
 - Browser testing (multiple browsers)
 - Umami dashboard verification
 - Analytics data accuracy
@@ -286,6 +303,7 @@ Next.js middleware file priority:
 ### When to Update Tests
 
 **Update tests if:**
+
 - Analytics domain changes
 - CSP configuration changes
 - Middleware file structure changes
@@ -296,12 +314,14 @@ Next.js middleware file priority:
 ## 📚 Reference
 
 **Related Documentation:**
+
 - Session Handoff: `SESSION_HANDOVER.md` (root cause analysis)
 - Middleware Source: `src/middleware.ts` (lines 198, 202)
 - Analytics Provider: `src/app/components/analytics-provider.tsx`
 - Browser Verification: `/tmp/analytics_verification_steps.md`
 
 **Key Commits:**
+
 - PR #190: Remove duplicate root middleware
 - PR #191: Update deployment workflow
 - PR #192: Add production smoke tests
@@ -329,18 +349,23 @@ Next.js middleware file priority:
 ### Tests Failing After Pull
 
 1. Check for duplicate middleware:
+
    ```bash
    ls middleware.ts src/middleware.ts
    ```
+
    If root exists: `rm middleware.ts && npm run build`
 
 2. Verify source file:
+
    ```bash
    grep "analytics.idaromme.dk" src/middleware.ts
    ```
+
    Should find 2 occurrences (script-src, connect-src)
 
 3. Rebuild and retest:
+
    ```bash
    rm -rf .next && NODE_ENV=production npm run build
    npm test -- tests/build/middleware-compilation.test.ts
@@ -349,16 +374,19 @@ Next.js middleware file priority:
 ### Production Tests Failing
 
 1. Check production CSP headers:
+
    ```bash
    curl -sI https://idaromme.dk | grep -i content-security-policy
    ```
 
 2. Check for duplicate files on server:
+
    ```bash
    ssh user@idaromme.dk 'cd /var/www/idaromme.dk && ls -la middleware.ts src/middleware.ts'
    ```
 
 3. If duplicate found on server, delete and rebuild:
+
    ```bash
    ssh user@idaromme.dk 'cd /var/www/idaromme.dk && rm middleware.ts && rm -rf .next && NODE_ENV=production npm run build && pm2 restart idaromme-website'
    ```

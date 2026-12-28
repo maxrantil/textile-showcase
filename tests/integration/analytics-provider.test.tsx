@@ -510,6 +510,28 @@ describe('AnalyticsProvider Integration Tests', () => {
       expect(script.getAttribute('nonce')).toBe('test-nonce-123')
     })
 
+    it('should only record visits on the public hostnames', async () => {
+      enableAnalytics()
+
+      render(
+        <AnalyticsProvider>
+          <div>Test</div>
+        </AnalyticsProvider>
+      )
+
+      await waitFor(() => {
+        expect(document.head.appendChild).toHaveBeenCalled()
+      })
+
+      const script = (document.head.appendChild as jest.Mock).mock
+        .calls[0][0] as HTMLScriptElement
+      // The tracker compares hostnames exactly, so www needs its own entry
+      expect(script.getAttribute('data-domains')?.split(',')).toEqual([
+        'idaromme.dk',
+        'www.idaromme.dk',
+      ])
+    })
+
     it('should wait for the window load event before adding the script', async () => {
       enableAnalytics()
       setReadyState('loading')
