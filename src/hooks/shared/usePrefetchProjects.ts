@@ -13,9 +13,19 @@ export function usePrefetchProjects(...slugs: (string | undefined)[]) {
 
   useEffect(() => {
     if (!paths) return
-    for (const path of paths.split(' ')) {
-      // The whole page; the default prefetch stops at a loading.tsx, which we do not have
-      router.prefetch(path, { kind: 'full' })
+    const prefetch = () => {
+      for (const path of paths.split(' ')) {
+        // The whole page; the default prefetch stops at a loading.tsx, which we do not have
+        router.prefetch(path, { kind: 'full' })
+      }
     }
+
+    // After the page's own images, so it never competes with the first one
+    if (document.readyState === 'complete') {
+      prefetch()
+      return
+    }
+    window.addEventListener('load', prefetch, { once: true })
+    return () => window.removeEventListener('load', prefetch)
   }, [router, paths])
 }
