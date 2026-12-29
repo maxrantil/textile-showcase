@@ -9,24 +9,6 @@ import {
 import { TextileDesign } from '@/types/textile'
 import { UmamiEvents } from '@/utils/analytics'
 
-// Mock Next.js Image component
-jest.mock('next/image', () => ({
-  __esModule: true,
-  default: (props: Record<string, unknown>) => (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img
-      src={props.src as string}
-      alt={props.alt as string}
-      width={props.width as number}
-      height={props.height as number}
-      loading={props.loading as 'eager' | 'lazy'}
-      data-unoptimized={props.unoptimized === true ? 'true' : 'false'}
-      data-priority={props.priority === true ? 'true' : 'false'}
-      data-testid="next-image"
-    />
-  ),
-}))
-
 // Mock image helpers
 jest.mock('@/utils/image-helpers', () => ({
   getOptimizedImageUrl: jest.fn((source, options) => {
@@ -104,11 +86,11 @@ describe('MobileGalleryItem', () => {
   })
 
   describe('Image Handling', () => {
-    it('should use Next.js Image component for optimization', () => {
+    it('should request the image through the Next.js image optimizer', () => {
       render(<MobileGalleryItem design={mockSingleDesign} />)
 
-      const img = screen.getByTestId('next-image')
-      expect(img).toBeInTheDocument()
+      const img = screen.getByRole('img')
+      expect(img.getAttribute('srcset')).toContain('/_next/image')
     })
 
     it('should use optimized image URL', async () => {
@@ -138,7 +120,7 @@ describe('MobileGalleryItem', () => {
     it('should use full width for mobile layout', () => {
       render(<MobileGalleryItem design={mockSingleDesign} />)
 
-      const img = screen.getByTestId('next-image')
+      const img = screen.getByRole('img')
       // Mobile images should span full width
       expect(img).toHaveAttribute('width')
       const width = parseInt(img.getAttribute('width') || '0')
@@ -217,7 +199,7 @@ describe('MobileGalleryItem', () => {
       render(<MobileGalleryItem design={mockSingleDesign} />)
 
       if (mockSingleDesign.image) {
-        const img = screen.getByTestId('next-image')
+        const img = screen.getByRole('img')
         expect(img).toHaveAttribute('alt')
         const alt = img.getAttribute('alt')
         expect(alt).toBeTruthy()
@@ -328,13 +310,6 @@ describe('MobileGalleryItem', () => {
   })
 
   describe('LCP optimisation (Issue #363)', () => {
-    it('passes unoptimized to the priority image to bypass /_next/image proxy', () => {
-      render(<MobileGalleryItem design={mockSingleDesign} isPriority />)
-
-      const img = screen.getByTestId('next-image')
-      expect(img).toHaveAttribute('data-unoptimized', 'true')
-    })
-
     it('gives the priority image an empty source at desktop widths, so desktop never downloads it (Issue #429)', () => {
       const { container } = render(
         <MobileGalleryItem design={mockSingleDesign} isPriority />
@@ -343,22 +318,15 @@ describe('MobileGalleryItem', () => {
       const source = container.querySelector('picture > source')
       expect(source?.getAttribute('media')).toBe('(min-width: 768px)')
       expect(source?.getAttribute('srcset')).toMatch(/^data:image\/gif/)
-      expect(source?.nextElementSibling).toBe(screen.getByTestId('next-image'))
+      expect(source?.nextElementSibling).toBe(screen.getByRole('img'))
     })
 
     it('does not ask next/image to preload the priority image: the page preloads it for phones only (Issue #429)', () => {
       render(<MobileGalleryItem design={mockSingleDesign} isPriority />)
 
-      const img = screen.getByTestId('next-image')
-      expect(img).toHaveAttribute('data-priority', 'false')
+      const img = screen.getByRole('img')
+      expect(document.querySelector('link[rel="preload"]')).toBeNull()
       expect(img).toHaveAttribute('loading', 'eager')
-    })
-
-    it('does not pass unoptimized to non-priority images', () => {
-      render(<MobileGalleryItem design={mockSingleDesign} isPriority={false} />)
-
-      const img = screen.getByTestId('next-image')
-      expect(img).toHaveAttribute('data-unoptimized', 'false')
     })
   })
 })

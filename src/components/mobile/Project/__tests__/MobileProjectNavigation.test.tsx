@@ -12,6 +12,7 @@ const mockPush = jest.fn()
 jest.mock('next/navigation', () => ({
   useRouter: () => ({
     push: mockPush,
+    prefetch: jest.fn(),
   }),
 }))
 

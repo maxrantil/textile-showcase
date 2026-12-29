@@ -1,12 +1,11 @@
 // ABOUTME: Mobile gallery item — server component for LCP-optimised image rendering
 
 import { TextileDesign } from '@/types/textile'
-import Image from 'next/image'
 import {
   DESKTOP_GALLERY_MEDIA,
   EMPTY_IMAGE_SRC,
   getGalleryImageSource,
-  mobileGalleryImageUrl,
+  mobileGalleryImage,
 } from '@/utils/gallery-images'
 import { MobileGalleryItemClient } from './MobileGalleryItemClient'
 import styles from './MobileGalleryItem.module.css'
@@ -26,9 +25,6 @@ export default function MobileGalleryItem({
 }: MobileGalleryItemProps) {
   // Image source with fallback chain
   const imageSource = getGalleryImageSource(design)
-  // Same helper as the preload link in page.tsx, so the two URLs always match
-  const imageUrl = mobileGalleryImageUrl(design) || '/images/placeholder.jpg' // Fallback
-
   const alt =
     design.image?.alt ||
     `Textile design artwork: ${design.title}${design.year ? ` (${design.year})` : ''}`
@@ -38,16 +34,19 @@ export default function MobileGalleryItem({
   // matches what is on screen (WCAG 2.5.3 Label in Name)
   const ariaLabel = `${design.title}${design.year ? `, ${design.year}` : ''}, view project`
 
+  // A plain <img>: next/image is a client component, and a server component
+  // cannot pass it the loader function
   const image = (
-    <Image
-      src={imageUrl}
+    // eslint-disable-next-line @next/next/no-img-element
+    <img
+      {...mobileGalleryImage(design)}
       alt={alt}
       width={600}
       height={800}
-      sizes="100vw"
       loading={isPriority ? 'eager' : 'lazy'}
-      unoptimized={isPriority}
+      decoding="async"
       className={`mobile-gallery-image ${styles.fullWidthImage}`}
+      style={{ color: 'transparent' }}
     />
   )
 

@@ -62,6 +62,9 @@ const GalleryItem = memo(function GalleryItem({
   return (
     <Link
       href={projectUrl}
+      // Fetch the whole page ahead of the click. The default stops at the nearest
+      // loading.tsx, and there is none, so it would fetch nothing of use
+      prefetch={true}
       className={`desktop-gallery-item ${isActive ? 'active' : ''}`}
       onClick={handleClick}
       // Starts with the visible caption so the spoken name matches the screen (WCAG 2.5.3)

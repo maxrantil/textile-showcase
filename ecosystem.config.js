@@ -15,6 +15,7 @@ module.exports = {
       env: {
         NODE_ENV: 'production',
         PORT: 3001,
+        WARM_IMAGE_CACHE: 'true', // Make image sizes before visitors ask (src/instrumentation.ts)
         // NEXT_PUBLIC_* vars should be in .env.production.local on VPS
       },
 

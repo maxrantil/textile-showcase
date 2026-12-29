@@ -2,6 +2,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { usePrefetchProjects } from '@/hooks/shared/usePrefetchProjects'
 import { UmamiEvents } from '@/utils/analytics'
 import { scrollManager } from '@/lib/scrollManager'
 import { DesktopButton } from '@/components/desktop/UI/DesktopButton'
@@ -22,6 +23,7 @@ export function DesktopProjectNavigation({
   previousProject,
 }: DesktopProjectNavigationProps) {
   const router = useRouter()
+  usePrefetchProjects(previousProject?.slug, nextProject?.slug)
 
   const handleBackToGallery = () => {
     UmamiEvents.backToGallery()

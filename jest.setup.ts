@@ -17,6 +17,7 @@ jest.mock('next/navigation', () => ({
       back: jest.fn(),
       forward: jest.fn(),
       refresh: jest.fn(),
+      prefetch: jest.fn(),
     }
   },
   usePathname() {

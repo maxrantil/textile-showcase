@@ -2,6 +2,7 @@
 'use client'
 
 import { useRouter } from 'next/navigation'
+import { usePrefetchProjects } from '@/hooks/shared/usePrefetchProjects'
 import { UmamiEvents } from '@/utils/analytics'
 import { scrollManager } from '@/lib/scrollManager'
 import { MobileButton } from '@/components/mobile/UI/MobileButton'
@@ -22,6 +23,7 @@ export function MobileProjectNavigation({
   previousProject,
 }: MobileProjectNavigationProps) {
   const router = useRouter()
+  usePrefetchProjects(previousProject?.slug, nextProject?.slug)
 
   const handleBackToGallery = () => {
     scrollManager.triggerNavigationStart()

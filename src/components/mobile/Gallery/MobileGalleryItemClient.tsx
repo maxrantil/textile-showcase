@@ -38,6 +38,9 @@ export function MobileGalleryItemClient({
   return (
     <Link
       href={href}
+      // Fetch the whole page ahead of the click. The default stops at the nearest
+      // loading.tsx, and there is none, so it would fetch nothing of use
+      prefetch={true}
       className="mobile-gallery-item"
       onClick={handleClick}
       aria-label={ariaLabel}
