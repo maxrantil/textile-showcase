@@ -129,9 +129,12 @@ export const ImageBlock = React.memo(function ImageBlock({
                     setUseLockdownMode(true) // Try lockdown mode
                   }}
                   style={{
-                    marginTop: '8px',
-                    padding: '4px 8px',
-                    fontSize: '12px',
+                    display: 'block',
+                    minWidth: '44px',
+                    minHeight: '44px',
+                    margin: '12px auto 0',
+                    padding: '8px 16px',
+                    fontSize: '14px',
                     background: 'white',
                     color: '#333',
                     border: 'none',

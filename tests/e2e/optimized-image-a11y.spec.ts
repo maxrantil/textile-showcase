@@ -303,6 +303,33 @@ test.describe('OptimizedImage Accessibility', () => {
     }
   })
 
+  test.describe('Touch Target Requirements', () => {
+    test('Retry button is easy to tap and clear of the error text', async ({
+      page,
+      isMobile,
+    }) => {
+      test.skip(!isMobile, 'Only the phone layout has an error message')
+
+      const imageBlock = await openProjectWithFailedImages(page)
+      const message = imageBlock.locator('.mobile-image-error')
+      const text = (await message.locator('span').boundingBox())!
+      const button = (await message.locator('button').boundingBox())!
+      const container = (await imageBlock
+        .locator('.mobile-image-container')
+        .boundingBox())!
+      const box = (await message.boundingBox())!
+
+      expect(button.width).toBeGreaterThanOrEqual(44)
+      expect(button.height).toBeGreaterThanOrEqual(44)
+      expect(button.y - (text.y + text.height)).toBeGreaterThanOrEqual(8)
+      // The taller message still fits inside the image it covers
+      expect(box.y).toBeGreaterThanOrEqual(container.y)
+      expect(box.y + box.height).toBeLessThanOrEqual(
+        container.y + container.height
+      )
+    })
+  })
+
   test.describe('Responsive Design Accessibility', () => {
     test('Mobile viewport maintains accessibility', async ({ page }) => {
       await page.setViewportSize({ width: 375, height: 667 })

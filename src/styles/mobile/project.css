@@ -141,6 +141,8 @@
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
+  width: max-content;
+  max-width: 100%;
   padding: 16px;
   background: rgba(0, 0, 0, 0.7);
   color: white;
