@@ -2,8 +2,8 @@
 
 **Date**: 2026-12-28
 **Issues**: none open; #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed
-**Branch**: docs/handoff-610
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed
+**Branch**: docs/webp-decision
 
 ---
 
@@ -26,8 +26,14 @@
   not the old config, so every image would be missing.
 - **Tried and dropped**: images straight from the Sanity CDN (284 ms against 146 ms from our cache), no early CDN connections, inlined
   CSS, low priority for later images.
-- **Open for Doctor Hubert**: AVIF would take the phone home page from about 930 to 560 ms, but loses visible detail at the default
-  quality and takes 2 to 4 s per image to make.
+- **Decided by Doctor Hubert, 2026-12-29: images stay WebP**, no AVIF. At the default quality (75) AVIF made the phone home page
+  faster (about 930 to 560 ms) but smears the weave: SSIM 0.953 against WebP's 0.981, and 74% of the fine texture kept.
+  - The first setting that matches WebP's SSIM is 95 (0.981, 91% of the texture; 123 KB against 160 KB per phone cover, mean of 12).
+  - At 95, with images already made, waiting times are the same within noise (local builds, median of 5): phone home 776 against
+    748 ms, opening a project 203 against 161 ms on a phone and 76 against 78 ms on desktop. A project page is 20 to 24% smaller.
+  - Making an image takes about seven times longer (1.07 against 0.16 s locally).
+  - To test again: Next multiplies the quality by 0.625 for AVIF, so 100 gives 63 at most. `formats` and `qualities` in
+    `next.config.ts`, the quality in `image-loader.ts` and the warmer's `Accept` header must change together.
 
 ## ✅ #610: Retry button contrast (PR #614, merged and deployed 2026-12-28)
 
@@ -1178,7 +1184,7 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 **Tests**: ✅ Jest 1443 passed / 16 skipped with #617
 **Branch**: no open issues
-**CI/CD**: ✅ production on `120fd4b`, pages and `/api/health` 200
+**CI/CD**: ✅ production on `a1b7bb6` (last code change `120fd4b`), pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -1186,7 +1192,8 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Doctor Hubert decides on AVIF** (see #616 above). No other task is planned; ask for the next idea.
+1. No task is planned; ask Doctor Hubert for the next idea.
+   Doctor Hubert can check the server's memory and restart count with `pm2 describe idaromme-website` (see #616 above).
    All old branches (local and GitHub) and the `textile-sec08` worktree were deleted on 2026-12-27. The restore list and a bundle
    of the eight without a matching PR are in `.git/deleted-branches-2026-12-27.*` on the development machine.
    TypeScript 7 and ESLint 10 are still blocked, see #588.
@@ -1209,12 +1216,12 @@ Its log can be read with the scheduled-task tools.
 
 Read CLAUDE.md to understand our workflow, then continue from Issue #616 completion (faster first images, live and checked).
 
-**Immediate priority**: ask me whether we try AVIF images, and what my next idea is
-**Context**: project pages open with their image in about 0.1 s on production; the server makes image sizes ahead of visitors
+**Immediate priority**: ask me what my next idea is
+**Context**: project pages open with their image in about 0.1 s on production; the server makes image sizes ahead of visitors; images stay WebP
 **Reference docs**: SESSION_HANDOVER.md (section #616), `scripts/visitor-benchmark.mjs`
-**Ready state**: production on `120fd4b`, no open issues, all checks passing; never POST to /api/contact on production
+**Ready state**: production on `a1b7bb6`, no open issues, all checks passing; never POST to /api/contact on production
 
-**Expected scope**: my decision on AVIF recorded, and an agreed scope for the next task before writing any code
+**Expected scope**: an agreed scope for the next task before writing any code
 
 ## 🔍 Security review prompt
 
