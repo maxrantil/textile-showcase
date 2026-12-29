@@ -1,13 +1,13 @@
-# Session Handoff: #616 faster first images, draft PR #617
+# Session Handoff: #616 faster first images merged and deployed
 
 **Date**: 2026-12-28
-**Issues**: #616 open (draft PR #617); #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed
+**Issues**: none open; #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed
 **Branch**: docs/handoff-610
 
 ---
 
-## 🔄 #616: visitors wait less for the first image (draft PR #617, 2026-12-28)
+## ✅ #616: visitors wait less for the first image (PR #617, merged and deployed 2026-12-29)
 
 - **Problem**: about 1 s until a project's first image showed when the server had not made that image size yet. On production that was
   21 of about 40 images on two project pages.
@@ -17,8 +17,11 @@
   796 ms and 984 to 416 ms. Repeat with `scripts/visitor-benchmark.mjs`.
 - **Also fixed**: the carousel's arrow buttons had no name for screen readers; the browser test passed only by chance.
 - **Verified**: Jest 1443 passed; `tsc` clean; lint 0 errors; E2E 272 passed, 76 skipped on Desktop Chrome and Mobile Chrome.
-- **After deploying**: the server makes about 300 images once (95 s locally, longer on the VPS). Watch memory (469 MB peak locally, PM2
-  restarts at 800 MB) and check that images on `/project/composing-tones` answer `x-nextjs-cache: HIT`.
+- **Deployed** (run 52476314632, `120fd4b`): 106 polls of `/` and `/api/health`, all 200, slowest 0.6 s. About 90 s after the deploy
+  all 87 images checked on `/` and two project pages were `x-nextjs-cache: HIT`. In Chromium on `idaromme.dk` and `www.idaromme.dk`,
+  opening `/project/composing-tones` shows its image in 27 to 138 ms on phone and desktop, all 280 images HIT, no page errors.
+- **Not checked**: the server's memory while it made the images. The local peak was 469 MB; PM2 restarts at 800 MB
+  (`pm2 describe idaromme-website` shows the restart count).
 - **Pitfall**: do not set `images.loaderFile` in `next.config.ts`. It turns `/_next/image` off, and a rollback restores the old build but
   not the old config, so every image would be missing.
 - **Tried and dropped**: images straight from the Sanity CDN (284 ms against 146 ms from our cache), no early CDN connections, inlined
@@ -1173,9 +1176,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1425 passed / 16 skipped with #614
+**Tests**: ✅ Jest 1443 passed / 16 skipped with #617
 **Branch**: no open issues
-**CI/CD**: ✅ production on `1af3b54`, pages and `/api/health` 200
+**CI/CD**: ✅ production on `120fd4b`, pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -1183,7 +1186,7 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. **Review, merge and deploy #617** (issue #616), then check production as described under #616 above.
+1. **Doctor Hubert decides on AVIF** (see #616 above). No other task is planned; ask for the next idea.
    All old branches (local and GitHub) and the `textile-sec08` worktree were deleted on 2026-12-27. The restore list and a bundle
    of the eight without a matching PR are in `.git/deleted-branches-2026-12-27.*` on the development machine.
    TypeScript 7 and ESLint 10 are still blocked, see #588.
@@ -1204,14 +1207,14 @@ Its log can be read with the scheduled-task tools.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from Issue #616 (faster first images, draft PR #617).
+Read CLAUDE.md to understand our workflow, then continue from Issue #616 completion (faster first images, live and checked).
 
-**Immediate priority**: get #617 through review and CI, and once I approve, merge it and verify production (1-2 hours)
-**Context**: opening a project is 3 to 6 times faster on a first visit; the server now makes image sizes ahead of visitors
-**Reference docs**: SESSION_HANDOVER.md (section #616), PR #617, `scripts/visitor-benchmark.mjs`
-**Ready state**: production on `1af3b54`; #617 is a draft with local checks passing; never POST to /api/contact on production
+**Immediate priority**: ask me whether we try AVIF images, and what my next idea is
+**Context**: project pages open with their image in about 0.1 s on production; the server makes image sizes ahead of visitors
+**Reference docs**: SESSION_HANDOVER.md (section #616), `scripts/visitor-benchmark.mjs`
+**Ready state**: production on `120fd4b`, no open issues, all checks passing; never POST to /api/contact on production
 
-**Expected scope**: #617 live, memory and image cache HITs checked on production, and my decision on AVIF recorded
+**Expected scope**: my decision on AVIF recorded, and an agreed scope for the next task before writing any code
 
 ## 🔍 Security review prompt
 
