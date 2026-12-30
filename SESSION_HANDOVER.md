@@ -1,4 +1,4 @@
-# Session Handoff: #625 project covers merged and live, photo review next
+# Session Handoff: #625 project covers and edited photographs live
 
 **Date**: 2026-12-30
 **Issues**: #624 open (design preview); #625, #622, #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
@@ -16,12 +16,17 @@
 - **Deployed** (run 52750629147, `9b07ca0`): 36 polls of `/` and `/api/health`, all 200, slowest 1.0 s. On both `idaromme.dk` and
   `www.idaromme.dk` all 5 projects show the right images in the right order on desktop and phone, no page errors.
 - **Not done**: crops set in Sanity are still ignored. No agent validation.
-- **Photo edits, outside the repo**: 30 edited photographs for four projects are in `~/workspace/textile-images/<project>/edited/`, originals
-  beside them. Doctor Hubert and Ida review them, then upload them in Sanity and set the order. Order of projects: Composing Tones, SALT,
-  A Vivid World, Embracing Light, Crimson Reed. Crimson Reed and some Composing Tones images wait for larger originals.
-- **Next session**: "Read CLAUDE.md to understand our workflow, then continue from Issue #625 (merged and live). Immediate priority: make the
-  changes Doctor Hubert and Ida ask for in the 30 edited photographs in `~/workspace/textile-images`. They upload them in Sanity; the cover
-  is set as Main Image only."
+- **Photo edits, published in Sanity 2026-12-30**: 30 edited photographs for four projects, with new covers for Composing Tones (coral
+  screen) and A Vivid World (swirling skirt), and a new project order: Composing Tones, SALT, A Vivid World, Embracing Light, Crimson Reed.
+  Checked on `idaromme.dk` and `www.idaromme.dk`: all 5 projects right on desktop and phone.
+- **Files**: `~/workspace/textile-images/<project>/`, `edited/` and `originals/`; the Sanity entries from before are in
+  `sanity-backup-2026-12-30.json` there. The old pictures are still stored in Sanity.
+- **Waiting for larger originals**: Crimson Reed, and in Composing Tones the thread close-up (842 px) and the red and orange close-up (546 px,
+  taken out of the gallery).
+- **Pitfall**: `home-first-image.spec.ts` expected the second cover in the middle of the window; with two narrow covers first it cannot be.
+  Browser tests use the live Sanity content, so changing it during a run can fail them.
+- **Next session**: "Read CLAUDE.md to understand our workflow, then continue from Issue #625 (merged, live, photographs published).
+  Immediate priority: ask Doctor Hubert for larger originals for Crimson Reed and Composing Tones, then edit and upload them."
 
 ## 🔄 #622: audit sandbox passed on the caller's open files (PR #623, not merged yet)
 
