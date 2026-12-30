@@ -9,6 +9,14 @@ import './panel.css'
 
 const sameIdeas = (a: number[], b: number[]) => a.join() === b.join()
 
+function showIdeas(ideas: number[]) {
+  document.documentElement.dataset.ideas = ideas.join(' ')
+}
+
+function rememberIdeas(ideas: number[]) {
+  document.cookie = `${IDEAS_COOKIE}=${ideas.join('-')}; path=/; max-age=31536000; samesite=lax`
+}
+
 export function PreviewPanel({ initialIdeas }: { initialIdeas: number[] }) {
   const router = useRouter()
   const pathname = usePathname()
@@ -16,15 +24,11 @@ export function PreviewPanel({ initialIdeas }: { initialIdeas: number[] }) {
   const [isToday, setIsToday] = useState(false)
   const [isMixing, setIsMixing] = useState(false)
 
-  const show = (next: number[]) => {
-    document.documentElement.dataset.ideas = next.join(' ')
-  }
-
   const choose = (next: number[]) => {
     setIdeas(next)
     setIsToday(false)
-    show(next)
-    document.cookie = `${IDEAS_COOKIE}=${next.join('-')}; path=/; max-age=31536000; samesite=lax`
+    showIdeas(next)
+    rememberIdeas(next)
   }
 
   // Today's site, each idea alone, then all together
@@ -35,7 +39,10 @@ export function PreviewPanel({ initialIdeas }: { initialIdeas: number[] }) {
     const next = steps[(index + steps.length) % steps.length]
     choose(next)
     const idea = next.length === 1 && IDEAS.find(({ id }) => id === next[0])
-    if (idea && (idea.page !== pathname || idea.page.includes('#'))) {
+    if (!idea) return
+    if (idea.page === pathname) {
+      window.scrollTo({ top: 0, behavior: 'instant' })
+    } else {
       router.push(idea.page)
     }
   }
@@ -93,7 +100,7 @@ export function PreviewPanel({ initialIdeas }: { initialIdeas: number[] }) {
           aria-pressed={isToday}
           disabled={ideas.length === 0}
           onClick={() => {
-            show(isToday ? ideas : [])
+            showIdeas(isToday ? ideas : [])
             setIsToday(!isToday)
           }}
         >

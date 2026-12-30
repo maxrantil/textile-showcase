@@ -11,7 +11,7 @@ const PROJECT = '/project/composing-tones'
 export const IDEAS = [
   { id: 1, name: 'A colour pair for every project', page: '/' },
   { id: 2, name: 'Larger type with more character', page: '/' },
-  { id: 3, name: 'A walk through the photographs', page: PROJECT },
+  { id: 3, name: 'A photo walk (computers)', page: PROJECT },
   { id: 4, name: 'Facts first, then the text', page: `${PROJECT}#facts` },
   {
     id: 5,

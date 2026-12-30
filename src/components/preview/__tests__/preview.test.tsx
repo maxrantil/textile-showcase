@@ -15,6 +15,7 @@ const click = (name: string) =>
   fireEvent.click(screen.getByRole('button', { name }))
 
 beforeEach(() => {
+  window.scrollTo = jest.fn()
   push.mockClear()
   pathname = '/'
   delete document.documentElement.dataset.ideas

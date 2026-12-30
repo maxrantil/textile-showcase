@@ -3,6 +3,7 @@
 import { TextileDesign } from '@/types/textile'
 import ProjectView from '@/components/adaptive/Project'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
+import { PreviewNext } from '@/components/preview/PreviewNext'
 import { generateProjectStructuredData } from '../utils/project-helpers'
 import { safeJsonLd } from '@/lib/safeJsonLd'
 
@@ -12,6 +13,8 @@ interface ProjectContentProps {
   nextProject?: { slug: string; title: string }
   previousProject?: { slug: string; title: string }
   initialDeviceType?: 'mobile' | 'desktop'
+  /** Design preview builds only: the next project with its photograph */
+  previewNext?: TextileDesign
 }
 
 export function ProjectContent({
@@ -20,6 +23,7 @@ export function ProjectContent({
   nextProject,
   previousProject,
   initialDeviceType,
+  previewNext,
 }: ProjectContentProps) {
   const structuredData = generateProjectStructuredData(project, slug)
 
@@ -48,6 +52,7 @@ export function ProjectContent({
             />
           </ErrorBoundary>
         </div>
+        {previewNext && <PreviewNext project={previewNext} />}
       </div>
     </>
   )

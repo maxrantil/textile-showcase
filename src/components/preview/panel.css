@@ -13,6 +13,11 @@
     sans-serif;
 }
 
+/* Room to scroll the end of a page clear of the bar */
+body:has(.preview-panel) {
+  padding-bottom: 72px;
+}
+
 .preview-bar {
   display: flex;
   flex-wrap: wrap;
@@ -76,6 +81,10 @@
 }
 
 @media (max-width: 600px) {
+  body:has(.preview-panel) {
+    padding-bottom: 110px;
+  }
+
   .preview-panel {
     left: 12px;
   }

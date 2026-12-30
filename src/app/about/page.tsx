@@ -2,6 +2,8 @@
 
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import KeyboardScrollHandler from '@/components/KeyboardScrollHandler'
+import { DESIGN_PREVIEW } from '@/components/preview/ideas'
+import { PreviewAboutPhoto } from '@/components/preview/PreviewAboutPhoto'
 
 export default function AboutPage() {
   return (
@@ -13,6 +15,8 @@ export default function AboutPage() {
         style={{ minHeight: '100vh', paddingTop: '100px' }}
       >
         <ErrorBoundary>
+          {DESIGN_PREVIEW && <PreviewAboutPhoto />}
+
           {/* Artist Statement */}
           <section className="nordic-section">
             <div className="nordic-content">

@@ -2,6 +2,8 @@
 'use client'
 
 import type { ReactNode } from 'react'
+import { DESIGN_PREVIEW } from '@/components/preview/ideas'
+import { PreviewFacts } from '@/components/preview/PreviewFacts'
 import { TextileDesign } from '@/types/textile'
 
 interface ProjectDetailsProps {
@@ -37,6 +39,8 @@ export function ProjectDetails({
       </header>
 
       {children}
+
+      {DESIGN_PREVIEW && <PreviewFacts project={project} />}
 
       {project.description && (
         <section className={`${p}-project-section`}>

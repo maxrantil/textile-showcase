@@ -7,6 +7,8 @@ import { generateProjectStructuredData } from './utils/project-helpers'
 import { getProjectWithNavigation } from './hooks/use-project-data'
 import { ProjectContent } from './components/project-content'
 import { safeJsonLd } from '@/lib/safeJsonLd'
+import { DESIGN_PREVIEW } from '@/components/preview/ideas'
+import { getPreviewNext } from '@/components/preview/previewNextData'
 
 interface ProjectPageProps {
   params: Promise<{
@@ -37,6 +39,8 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
   // Render the view matching the requesting device so phones get the mobile
   // layout and its LCP image in the initial HTML (the client still re-checks)
   const initialDeviceType = deviceTypeFromHeaders(await headers())
+
+  const previewNext = DESIGN_PREVIEW ? await getPreviewNext(slug) : undefined
 
   // Generate structured data schemas
   const breadcrumbSchema = generateProjectBreadcrumbs(project.title, slug)
@@ -73,6 +77,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
         initialDeviceType={initialDeviceType}
         nextProject={nextProject}
         previousProject={previousProject}
+        previewNext={previewNext}
       />
     </>
   )
