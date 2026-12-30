@@ -13,6 +13,7 @@ import Image from 'next/image'
 import { useKeyboardNavigation } from '@/hooks/desktop/useKeyboardNavigation'
 import { imageLoader } from '@/utils/image-loader'
 import { carouselImageSrc, thumbnailImageSrc } from '@/utils/image-sources'
+import { CloseUp } from '@/components/shared/Project/CloseUp'
 import { LockdownImage } from '@/components/ui/LockdownImage'
 import { getProjectImages, type GalleryImage } from '@/utils/project-images'
 import { UmamiEvents } from '@/utils/analytics'
@@ -27,6 +28,9 @@ interface DesktopImageCarouselProps {
   currentIndex?: number
   onIndexChange?: (index: number) => void
 }
+
+// Pixels, for close-ups on large and sharp screens
+const CLOSE_UP_WIDTH = 4000
 
 // Used when an asset reference carries no dimensions
 const FALLBACK_IMAGE_SIZE = { width: 800, height: 600 }
@@ -332,6 +336,8 @@ export function DesktopImageCarousel({
   )
 
   const currentImageSource = currentImage?.asset || (images && images[0]?.asset)
+  const currentImageAlt =
+    currentImage?.caption || `Gallery image ${currentIndex + 1}`
 
   // Nothing to show: no gallery images and no main image
   if (allImages.length === 0) {
@@ -399,29 +405,34 @@ export function DesktopImageCarousel({
               // Normal mode - use Next.js Image
               currentImageUrl && (
                 <>
-                  <Image
-                    loader={imageLoader}
-                    src={currentImageUrl}
-                    alt={
-                      currentImage?.caption ||
-                      `Gallery image ${currentIndex + 1}`
-                    }
-                    {...getCarouselImageLayout(currentImageSource)}
-                    className="desktop-project-img"
-                    loading="eager"
-                    priority={true}
-                    fetchPriority="high"
-                    onLoad={() => setHasMainImageLoaded(true)}
-                    onError={() => {
-                      // If image fails and we're on iOS, try lockdown mode
-                      if (/iPad|iPhone|iPod/.test(window.navigator.userAgent)) {
-                        console.log(
-                          '🔒 Image failed on iOS device, switching to lockdown mode'
-                        )
-                        setForcedLockdownMode(true)
-                      }
-                    }}
-                  />
+                  <CloseUp
+                    source={currentImageSource}
+                    alt={currentImageAlt}
+                    width={CLOSE_UP_WIDTH}
+                  >
+                    <Image
+                      loader={imageLoader}
+                      src={currentImageUrl}
+                      alt={currentImageAlt}
+                      {...getCarouselImageLayout(currentImageSource)}
+                      className="desktop-project-img"
+                      loading="eager"
+                      priority={true}
+                      fetchPriority="high"
+                      onLoad={() => setHasMainImageLoaded(true)}
+                      onError={() => {
+                        // If image fails and we're on iOS, try lockdown mode
+                        if (
+                          /iPad|iPhone|iPod/.test(window.navigator.userAgent)
+                        ) {
+                          console.log(
+                            '🔒 Image failed on iOS device, switching to lockdown mode'
+                          )
+                          setForcedLockdownMode(true)
+                        }
+                      }}
+                    />
+                  </CloseUp>
                   {/* Issue #41: Prefetch next/previous images with lower priority
                       Using lazy loading to avoid competing with main image LCP */}
                   <div

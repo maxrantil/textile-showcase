@@ -136,16 +136,24 @@ export function generateSrcSet(
 }
 
 /**
- * Width divided by height, read from the dimensions Sanity encodes in an
- * asset reference (image-<id>-<width>x<height>-<format>).
+ * The original's width and height in pixels, read from the dimensions Sanity
+ * encodes in an asset reference (image-<id>-<width>x<height>-<format>).
  * Returns null when the source has no reference or the reference has no dimensions.
  */
-export function getImageAspectRatio(source: ImageSource): number | null {
+export function getImageSize(
+  source: ImageSource
+): { width: number; height: number } | null {
   const ref = source.asset?._ref || source._ref
   const match = ref?.match(/-(\d+)x(\d+)-[a-z0-9]+$/i)
   if (!match) return null
 
   const width = Number(match[1])
   const height = Number(match[2])
-  return width > 0 && height > 0 ? width / height : null
+  return width > 0 && height > 0 ? { width, height } : null
+}
+
+/** Width divided by height; null when the source does not carry its dimensions */
+export function getImageAspectRatio(source: ImageSource): number | null {
+  const size = getImageSize(source)
+  return size && size.width / size.height
 }

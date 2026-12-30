@@ -791,4 +791,34 @@ describe('ImageBlock', () => {
       expect(ImageBlock).toHaveProperty('$$typeof')
     })
   })
+
+  describe('Close-ups', () => {
+    const block = () => (
+      <ImageBlock
+        image={mockImage}
+        index={1}
+        isFirst={false}
+        projectTitle={mockProjectTitle}
+      />
+    )
+
+    it('wraps the image in a button that opens it close up', () => {
+      render(block())
+
+      expect(
+        screen.getByRole('button', { name: 'Close-up: Test caption' })
+      ).toBeInTheDocument()
+    })
+
+    it('has no close-up when the image fails, nor after Retry shows a plain one', () => {
+      render(block())
+      fireEvent.error(screen.getByAltText('Test caption'))
+      expect(screen.getByRole('button', { name: /Close-up/ })).toBeDisabled()
+
+      fireEvent.click(screen.getByRole('button', { name: 'Retry' }))
+      expect(
+        screen.queryByRole('button', { name: /Close-up/ })
+      ).not.toBeInTheDocument()
+    })
+  })
 })

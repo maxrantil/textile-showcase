@@ -60,6 +60,10 @@ export function useKeyboardNavigation({
 
       // Don't interfere with form inputs or when user is typing
       const target = e.target as HTMLElement
+      // Left and right mean nothing to a button, so they still change images
+      const isArrowOnButton =
+        target?.tagName === 'BUTTON' &&
+        (e.key === 'ArrowLeft' || e.key === 'ArrowRight')
       const isTypingContext =
         target instanceof HTMLInputElement ||
         target instanceof HTMLTextAreaElement ||
@@ -69,7 +73,7 @@ export function useKeyboardNavigation({
         target?.tagName === 'A' ||
         (target instanceof HTMLElement && target.hasAttribute('tabindex'))
 
-      if (isTypingContext) {
+      if (isTypingContext && !isArrowOnButton) {
         if (process.env.NODE_ENV === 'development') {
           console.log('🎹 Ignoring key in typing context:', target.tagName)
         }

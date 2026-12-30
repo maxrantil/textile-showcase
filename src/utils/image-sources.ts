@@ -39,6 +39,16 @@ export const fullWidthImageSrc = (source: Source) =>
     fit: 'max',
   })
 
+// Larger than the screen, asked for only when a visitor opens a close-up, so
+// not warmed. WebP, because originals can be PNGs of over 30 MB
+export const closeUpImageSrc = (source: Source, width: number) =>
+  getOptimizedImageUrl(source, {
+    width,
+    quality: 80,
+    format: 'webp',
+    fit: 'max',
+  })
+
 export const thumbnailImageSrc = (source: Source) =>
   getOptimizedImageUrl(source, {
     width: 120,

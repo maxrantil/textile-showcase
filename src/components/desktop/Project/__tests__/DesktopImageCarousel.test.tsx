@@ -60,6 +60,26 @@ describe('DesktopImageCarousel images', () => {
   })
 })
 
+describe('DesktopImageCarousel close-ups', () => {
+  it('wraps the main image in a button that opens it close up', () => {
+    renderCarousel()
+
+    expect(
+      screen.getByRole('button', { name: 'Close-up: Composing Tones' })
+    ).toContainElement(mainImg())
+  })
+
+  it('still changes images with the arrow keys while the image has focus', () => {
+    renderCarousel()
+    const button = mainImg().closest('button')!
+    button.focus()
+
+    fireEvent.keyDown(button, { key: 'ArrowRight' })
+
+    expect(document.querySelector('.elegant-counter')).toHaveTextContent('2/3')
+  })
+})
+
 describe('DesktopImageCarousel image loading', () => {
   it('names the arrow buttons for screen readers', () => {
     renderCarousel()
