@@ -1,0 +1,105 @@
+/* ABOUTME: Idea 2: Familjen Grotesk; one large size for name, menu, titles and captions, italics for works */
+@font-face {
+  font-family: 'Familjen Grotesk';
+  src: url('/fonts/familjen-grotesk.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Familjen Grotesk';
+  src: url('/fonts/familjen-grotesk-italic.woff2') format('woff2');
+  font-weight: 400 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+html[data-ideas~='2'] {
+  --font-inter: 'Familjen Grotesk', 'Helvetica Neue', Arial, sans-serif;
+  --large: clamp(22px, 2.1vw, 30px);
+
+  & body {
+    font-family: var(--font-inter);
+    font-feature-settings: normal;
+  }
+
+  & main * {
+    hyphens: manual;
+  }
+
+  &
+    :is(
+      .header__logo,
+      .header__nav-link,
+      .mobile-menu__link,
+      .desktop-gallery-title,
+      .mobile-gallery-title,
+      .desktop-project-title,
+      .mobile-project-title,
+      .desktop-project-year,
+      .mobile-project-year
+    ) {
+    font-size: var(--large);
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+  }
+
+  /* The header keeps its 64px, which the gallery is placed under */
+  & .header__container {
+    padding-top: 0;
+    padding-bottom: 0;
+    height: 64px;
+  }
+
+  & :is(.desktop-gallery-title, .mobile-gallery-title) {
+    margin-top: 8px;
+    font-style: italic;
+  }
+
+  & :is(.desktop-gallery-title, .mobile-gallery-title) span {
+    font-style: normal;
+  }
+
+  /* "Composing Tones, 2025" reads as one line, as under the gallery images */
+  & :is(.desktop-project-header, .mobile-project-header) {
+    font-size: var(--large);
+  }
+
+  & :is(.desktop-project-title, .mobile-project-title) {
+    display: inline;
+    font-style: italic;
+  }
+
+  & :is(.desktop-project-year, .mobile-project-year) {
+    display: inline;
+  }
+
+  & :is(.desktop-project-year, .mobile-project-year)::before {
+    content: ', ';
+  }
+
+  & .nordic-content > h1 {
+    font-size: var(--large);
+    font-weight: 500;
+  }
+
+  &
+    :is(
+      .nordic-body-large,
+      .desktop-project-description,
+      .mobile-project-description
+    ) {
+    font-size: 20px;
+    line-height: 1.45;
+  }
+
+  & .desktop-project-description {
+    max-width: 640px;
+  }
+
+  & :is(.nordic-caption, .elegant-counter, .nordic-section-title) {
+    font-size: 18px;
+  }
+}
