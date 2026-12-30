@@ -1,0 +1,78 @@
+/* ABOUTME: Idea 5: full-width photograph and title of the next project; replaces the small links */
+.preview-next {
+  display: none;
+}
+
+html[data-ideas~='5'] {
+  & :is(.desktop-project-navigation, .mobile-project-navigation) {
+    display: none;
+  }
+
+  & .project-content-container {
+    padding-bottom: 0;
+  }
+
+  & .preview-next {
+    position: relative;
+    display: block;
+    margin-top: 40px;
+    background: #fff;
+    color: #111;
+    font-size: var(--large, 20px);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+
+  & .preview-next-link {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  & .preview-next img {
+    display: block;
+    width: 100%;
+    height: 88vh;
+    object-fit: cover;
+  }
+
+  & .preview-next span {
+    display: block;
+    padding: 20px 160px 24px 24px;
+  }
+
+  & .preview-next-link:hover span {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.2em;
+  }
+
+  & .preview-next-all {
+    position: absolute;
+    right: 24px;
+    bottom: 24px;
+    color: inherit;
+  }
+
+  @media (max-width: 767px) {
+    & .preview-next img {
+      height: 70vh;
+    }
+
+    & .preview-next span {
+      padding: 16px 16px 8px;
+    }
+
+    & .preview-next-all {
+      position: static;
+      display: inline-block;
+      padding: 10px 16px 24px;
+    }
+  }
+}
+
+/* With idea 1 the band already wears the next project's colours */
+html[data-ideas~='1'][data-ideas~='5'] .preview-next {
+  background: var(--next-page, #fff);
+  color: var(--next-text, #111);
+}
