@@ -85,6 +85,25 @@ describe('MobileImageStack', () => {
       expect(imageBlocks[0]).toHaveAttribute('data-index', '0')
     })
 
+    it('should_not_repeat_main_image_that_is_also_in_gallery', () => {
+      const { getAllByTestId } = render(
+        <MobileImageStack
+          mainImage={mockMainImage}
+          images={[
+            mockGalleryImages[0],
+            { _key: 'gallery-cover', asset: mockMainImage },
+            mockGalleryImages[1],
+          ]}
+          projectTitle={mockProjectTitle}
+        />
+      )
+
+      const keys = getAllByTestId('image-block').map((block) =>
+        block.getAttribute('data-key')
+      )
+      expect(keys).toEqual(['main-image', 'gallery-1', 'gallery-2'])
+    })
+
     it('should_render_all_gallery_images_as_image_blocks', () => {
       const { getAllByTestId } = render(
         <MobileImageStack
