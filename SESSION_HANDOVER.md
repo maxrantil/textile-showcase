@@ -1,4 +1,4 @@
-# Session Handoff: #624 design preview, eight ideas to look at and decide on
+# Session Handoff: #624 design preview, four ideas kept, PRD waiting for approval
 
 **Date**: 2026-12-30
 **Issues**: #624 open (design preview); #622, #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
@@ -7,21 +7,21 @@
 
 ---
 
-## 🔄 #624: design preview, eight ideas behind switches
+## 🔄 #624: design preview, ideas 4 to 7 kept
 
-- **What**: all eight ideas from the design comparison, built on the real pages. A bar at the bottom steps through them one at a time,
-  compares with today's site and mixes them. Doctor Hubert looks first and decides later which to keep.
-- **Start it**: `NEXT_PUBLIC_DESIGN_PREVIEW=true npm run build`, then
+- **Decided by Doctor Hubert, 2026-12-30**, after looking at eight ideas on the real pages: **keep** 4 facts first, 5 end on the next
+  project, 6 close-ups, 7 a photograph on About. **Drop** 1 colour pairs, 2 larger type, 3 photo walk, 8 bolder contact page. The site
+  stays white, with Inter, the carousel and today's contact page. The dropped ones are in this branch's history (`6346bb7`).
+- **PRD**: `docs/implementation/PRD-project-pages-2026-12-30.md` (gitignored, on the development machine), waiting for approval.
+- **Found**: the Studio saves Materials as text, but `ProjectDetails.tsx` and `project-helpers.ts` call `materials.join`. Filling in
+  Materials breaks that project's page. No project has it yet; fix this first.
+- **Preview**: `NEXT_PUBLIC_DESIGN_PREVIEW=true npm run build`, then
   `RESEND_API_KEY= NEXT_PUBLIC_DESIGN_PREVIEW=true npx next start -p 3111`. The empty key keeps the contact form from sending email.
-- **Where**: `src/components/preview/`, one CSS file per idea (`idea-1-colour.css` and so on); `tint.css` serves ideas 1 and 8.
-  The chosen ideas are in `<html data-ideas>` and a cookie.
-- **Do not merge this branch.** Without the flag no preview markup is rendered, but its CSS is still loaded. A kept idea gets a PRD
-  and its own PR; a dropped one is deleted.
-- **Placeholders for Ida**: the colour pairs (chosen by eye), the facts in `facts.ts` (drafted from the site's texts), and the About
-  photo (colour samples in place of a portrait). *Crimson Reed meets Pine Green* has no facts, because its text is only "Coming".
-- **Not done yet**: idea 8 styles today's two contact forms alike; making them one form follows once the look is decided. Idea 3 is for
-  computers only, phones already stack the photographs.
-- **Verified**: Jest 1465 passed; `tsc` clean; lint 0 errors; every idea checked in Chromium at computer and phone size.
+- **Do not merge this branch.** Each kept idea is rebuilt in its own PR, without switches; then delete the branch.
+- **Needed from Ida**: one line and facts per project (drafts in `src/components/preview/facts.ts`), a text for *Crimson Reed meets
+  Pine Green*, and a photograph for About.
+- **Pitfall**: do not commit while a build runs. The hooks set unstaged files aside, the build reads the wrong versions, and webpack
+  caches them; `rm -rf .next/cache/webpack` cures it.
 - **Also done**: the old keys and the audit signing key are redacted in the two gitignored launch documents.
 
 ## ✅ #622: audit sandbox passed on the caller's open files (PR #623, merged and deployed 2026-12-30)
@@ -1233,7 +1233,7 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Decide with Doctor Hubert which design ideas stay (see #624 above), then a PRD for those. Check that the next nightly audit reports
+1. Approval of the PRD for the four kept design ideas (see #624 above), then the Materials fix and one PR per idea. Check that the next nightly audit reports
    `open files besides fds 0-2: none`.
    Doctor Hubert can check the server's memory and restart count with `pm2 describe idaromme-website` (see #616 above).
    All old branches (local and GitHub) and the `textile-sec08` worktree were deleted on 2026-12-27. The restore list and a bundle
@@ -1252,14 +1252,14 @@ Its log can be read with the scheduled-task tools.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from Issue #624 (design preview, eight ideas built behind switches).
+Read CLAUDE.md to understand our workflow, then continue from Issue #624 (four design ideas kept, PRD written).
 
-**Immediate priority**: go through the ideas with me one by one and note which to keep, change or drop
-**Context**: everything is on `feat/design-preview`, which is for looking only and must not be merged
-**Reference docs**: SESSION_HANDOVER.md (section #624, with the commands to start the preview)
+**Immediate priority**: my approval of the PRD, then the Materials fix, then one PR per idea in the PRD's order
+**Context**: ideas 4 to 7 are kept, the rest dropped; `feat/design-preview` is for looking only and must not be merged
+**Reference docs**: docs/implementation/PRD-project-pages-2026-12-30.md, SESSION_HANDOVER.md (section #624)
 **Ready state**: production on `a599983`, #624 open; never POST to /api/contact on production
 
-**Expected scope**: a decision per idea, then a short PRD for the ones we keep
+**Expected scope**: the Materials fix and "End on the next project" merged and checked
 
 ## 🔍 Security review prompt
 
