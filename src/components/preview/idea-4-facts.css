@@ -1,0 +1,56 @@
+/* ABOUTME: Idea 4: a line and a list of facts take the place of the long project text */
+.preview-facts {
+  display: none;
+}
+
+html[data-ideas~='4'] {
+  & .preview-facts {
+    display: block;
+    margin-bottom: 48px;
+    scroll-margin-top: 120px;
+  }
+
+  & .preview-facts ~ :is(.desktop-project-section, .mobile-project-section) {
+    display: none;
+  }
+
+  & .preview-facts-line {
+    max-width: 26em;
+    margin: 0 0 28px;
+    font-size: var(--large, 20px);
+    line-height: 1.2;
+  }
+
+  & .preview-facts dl {
+    display: grid;
+    gap: 12px;
+    max-width: 640px;
+    margin: 0 0 28px;
+  }
+
+  & .preview-facts dl div {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 16px;
+  }
+
+  & .preview-facts :is(dt, dd, summary, details p) {
+    margin: 0;
+    font-size: 18px;
+    line-height: 1.45;
+  }
+
+  & .preview-facts summary {
+    display: list-item;
+    width: fit-content;
+    padding: 10px 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+
+  & .preview-facts details p {
+    max-width: 640px;
+    padding-top: 12px;
+  }
+}
