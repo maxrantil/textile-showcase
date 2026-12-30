@@ -7,6 +7,19 @@
 
 ---
 
+## 🔄 #625: project page cover missing on desktop, repeated on phones (branch `fix/project-cover-images`)
+
+- **Problem**: the desktop carousel left the cover out when a project had gallery images; phones showed it twice when the gallery also held it.
+- **Fix**: both layouts build their list with `getProjectImages` (`src/utils/project-images.ts`): the cover first, then the gallery, the cover once.
+- **Verified**: Jest 1454 passed; `tsc` clean; lint 0 errors; a production build shows the right images in the right order for all 5 projects
+  on desktop and phone; the browser specs that open project pages gave 110 passed, 32 skipped (Desktop Chrome and Mobile Chrome).
+- **Not done**: crops set in Sanity are still ignored. No agent validation.
+- **Photo edits, outside the repo**: 30 edited photographs for four projects are in `~/workspace/textile-images/<project>/edited/`, originals
+  beside them. Doctor Hubert and Ida review them, then upload them in Sanity and set the order. Order of projects: Composing Tones, SALT,
+  A Vivid World, Embracing Light, Crimson Reed. Crimson Reed and some Composing Tones images wait for larger originals.
+- **Next session**: "Read CLAUDE.md to understand our workflow, then continue from Issue #625: check CI on its draft PR, get Doctor Hubert's
+  review, merge and check the covers on idaromme.dk. Then follow up on the photo review."
+
 ## 🔄 #622: audit sandbox passed on the caller's open files (PR #623, not merged yet)
 
 - **Problem**: the nightly audit's unconfirmed lead was real. `run-sandboxed.sh` gave target code every open file of its caller.
