@@ -24,7 +24,7 @@ export const mockDesigns: TextileDesign[] = [
     },
     category: 'Sustainable',
     year: 2024,
-    materials: ['Cotton', 'Natural Dyes'],
+    materials: 'Cotton, Natural Dyes',
     techniques: ['Weaving', 'Hand-dyeing'],
   },
   {
@@ -41,7 +41,7 @@ export const mockDesigns: TextileDesign[] = [
     },
     category: 'Experimental',
     year: 2024,
-    materials: ['Linen'],
+    materials: 'Linen',
   },
   {
     _id: 'test-design-003',

@@ -93,7 +93,7 @@ describe('MobileProjectDetails', () => {
     it('should_render_materials_when_available', () => {
       const projectWithMaterials = {
         ...baseProject,
-        materials: ['Wool', 'Linen'],
+        materials: 'Wool, Linen',
       }
 
       render(<MobileProjectDetails project={projectWithMaterials} />)
@@ -124,17 +124,6 @@ describe('MobileProjectDetails', () => {
 
       expect(screen.getByText('Dimensions')).toBeInTheDocument()
       expect(screen.getByText('100cm × 150cm')).toBeInTheDocument()
-    })
-
-    it('should_join_array_materials_with_comma', () => {
-      const projectWithArrayMaterials = {
-        ...baseProject,
-        materials: ['Wool', 'Linen', 'Cotton'],
-      }
-
-      render(<MobileProjectDetails project={projectWithArrayMaterials} />)
-
-      expect(screen.getByText('Wool, Linen, Cotton')).toBeInTheDocument()
     })
 
     it('should_format_dimensions_object_correctly', () => {
@@ -247,7 +236,7 @@ describe('MobileProjectDetails', () => {
       const fullProject = {
         ...baseProject,
         description: 'Test description',
-        materials: ['Wool'],
+        materials: 'Wool',
         detailedDescription: 'Detailed info',
         exhibitions: 'Test exhibition',
         careInstructions: 'Care info',
@@ -264,7 +253,7 @@ describe('MobileProjectDetails', () => {
     it('should_use_h2_for_section_titles', () => {
       const projectWithDetails = {
         ...baseProject,
-        materials: ['Wool'],
+        materials: 'Wool',
       }
 
       render(<MobileProjectDetails project={projectWithDetails} />)
@@ -276,7 +265,7 @@ describe('MobileProjectDetails', () => {
     it('should_use_h3_for_detail_item_headings', () => {
       const projectWithMaterials = {
         ...baseProject,
-        materials: ['Wool'],
+        materials: 'Wool',
       }
 
       render(<MobileProjectDetails project={projectWithMaterials} />)
@@ -288,7 +277,7 @@ describe('MobileProjectDetails', () => {
     it('should_use_proper_heading_hierarchy', () => {
       const fullProject = {
         ...baseProject,
-        materials: ['Wool'],
+        materials: 'Wool',
         technique: 'Weaving',
       }
 
