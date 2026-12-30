@@ -1,0 +1,59 @@
+/* ABOUTME: Idea 6: a photograph larger than the screen, moved by dragging or scrolling */
+html[data-ideas~='6'] :is(.desktop-project-img, .mobile-image, .preview-photo) {
+  cursor: zoom-in;
+}
+
+.preview-close-up {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #222;
+}
+
+.preview-close-up-view {
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  cursor: grab;
+  scrollbar-width: none;
+}
+
+.preview-close-up-view:active {
+  cursor: grabbing;
+}
+
+.preview-close-up-photo {
+  width: max(260vw, 1600px);
+  background-size: 100% 100%;
+}
+
+.preview-close-up-photo img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+}
+
+.preview-close-up button {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 56px;
+  padding: 0 24px;
+  border: 0;
+  background: #fff;
+  color: #111;
+  font: inherit;
+  font-size: 20px;
+  cursor: pointer;
+}
+
+html[data-ideas~='1'][data-pair] .preview-close-up button {
+  background: var(--pair-page);
+  color: var(--pair-text);
+}
