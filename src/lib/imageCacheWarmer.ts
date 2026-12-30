@@ -8,6 +8,7 @@ import { DEVICE_SIZES, imageLoader } from '@/utils/image-loader'
 import {
   carouselImageSrc,
   desktopGalleryImageSrc,
+  fullWidthImageSrc,
   phoneImageSrc,
   thumbnailImageSrc,
 } from '@/utils/image-sources'
@@ -39,11 +40,11 @@ export function listImageUrls(projects: ProjectImages[]): string[] {
     const galleryImages = (gallery ?? []).map(({ asset }) => asset)
 
     add(desktopGalleryImageSrc(image), DEVICE_SIZES)
+    // At the end of the previous project's page
+    add(fullWidthImageSrc(image), DEVICE_SIZES)
+    // Both project pages show the cover first, then the gallery
     for (const source of [image, ...galleryImages]) {
       add(phoneImageSrc(source), DEVICE_SIZES)
-    }
-    // The desktop project page shows the cover only when there is no gallery
-    for (const source of galleryImages.length ? galleryImages : [image]) {
       add(carouselImageSrc(source), CAROUSEL_SIZES)
       add(thumbnailImageSrc(source), THUMBNAIL_SIZES)
     }

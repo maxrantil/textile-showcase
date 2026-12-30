@@ -37,6 +37,17 @@ export interface TextileDesign {
   careInstructions?: string
 }
 
+// What a project page knows of its neighbours
+export interface AdjacentProject {
+  slug: string
+  title: string
+}
+
+export interface NextProject extends AdjacentProject {
+  year?: number
+  image?: ImageSource | null
+}
+
 // Lightweight image interface
 export interface TextileImage {
   _key: string

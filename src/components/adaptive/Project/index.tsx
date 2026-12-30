@@ -4,12 +4,16 @@
 import { useDeviceType } from '@/hooks/shared/useDeviceType'
 import { MobileProjectView } from '@/components/mobile/Project'
 import { DesktopProjectView } from '@/components/desktop/Project'
-import { TextileDesign } from '@/types/textile'
+import type {
+  AdjacentProject,
+  NextProject,
+  TextileDesign,
+} from '@/types/textile'
 
 interface ProjectProps {
   project: TextileDesign
-  nextProject?: { slug: string; title: string }
-  previousProject?: { slug: string; title: string }
+  nextProject?: NextProject
+  previousProject?: AdjacentProject
   /** Server's request-based guess, so SSR renders the matching view (no swap) */
   initialDeviceType?: 'mobile' | 'desktop'
 }

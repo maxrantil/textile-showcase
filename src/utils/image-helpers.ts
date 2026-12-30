@@ -24,7 +24,7 @@ export function getOptimizedImageUrl(
     height?: number
     quality?: number
     format?: 'webp' | 'avif' | 'jpg' | 'png' | 'auto'
-    fit?: 'crop' | 'fillmax' | 'fill' | 'clip' | 'scale'
+    fit?: 'crop' | 'fillmax' | 'fill' | 'clip' | 'scale' | 'max'
   } = {}
 ): string {
   // Missing source (e.g. a project without gallery images)

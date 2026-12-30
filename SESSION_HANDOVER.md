@@ -1,13 +1,26 @@
-# Session Handoff: #628 Materials as text, first step of the approved design plan (#624)
+# Session Handoff: #630 end on the next project, second step of the approved design plan (#624)
 
 **Date**: 2026-12-30
-**Issues**: #624 open (design plan); #628 open until PR #629 is merged; #625, #622, #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed; #621 (handover) merged (`7866684`), deployed; #623 merged (`a599983`), deployed; #626 merged (`9b07ca0`)
-**Branch**: fix/issue-628-materials-text
+**Issues**: #624 open (design plan); #630 open until its PR is merged; #628, #625, #622, #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed; #621 (handover) merged (`7866684`), deployed; #623 merged (`a599983`), deployed; #626 merged (`9b07ca0`), deployed; #629 merged (`c3529b3`), deployed
+**Branch**: feat/issue-630-next-project
 
 ---
 
-## 🔄 #628: Materials is text, not a list
+## 🔄 #630: end a project page on the next project
+
+- **What**: `src/components/shared/Project/ProjectEnd.tsx` (styles in `styles/shared/project-end.css`) replaces the desktop and phone
+  navigations. Full-width photograph, full title and year, all one link; the last project leads back to the first
+  (`first` in `getProjectNavigation`). "Previous" and "All work" are plain links below. Umami event names are unchanged.
+- **Crop**: wide windows show a slice of a portrait, 20 % from the top, chosen by looking at all five covers.
+- **Also**: `data-scroll-behavior="smooth"` on `<html>`, so a new page opens at its top instead of rushing up to it (the live site did this
+  too); the image warmer prepares the full-width photographs and, since #626 shows it, the cover for the desktop carousel.
+- **Loading**: the photograph is lazy, but most project pages are short enough that Chromium fetches it soon after opening.
+- **Verified**: Jest 1442 passed; `tsc` clean; lint 0 errors; browser specs (project, analytics, accessibility, design) 94 passed,
+  32 skipped, Desktop and Mobile Chrome; all five page endings looked at on desktop and phone. No agent validation.
+- **Known**: the Crimson Reed cover is small and looks soft at full width; it waits for a larger original (see #625).
+
+## ✅ #628: Materials is text, not a list (PR #629, merged and deployed 2026-12-30)
 
 - **Problem**: the Studio saves Materials as text; `ProjectDetails.tsx` and `project-helpers.ts` called `join` on it, which would have broken
   the page of any project with Materials filled in. None has it yet. The keywords would have split the text into single letters.
@@ -22,7 +35,7 @@
 - **Decided by Doctor Hubert, 2026-12-30**, after looking at eight ideas on the real pages: **keep** facts first, end on the next project,
   close-ups, a photograph on About. **Drop** colour pairs, larger type, photo walk, bolder contact page, and the single contact form.
 - **PRD, approved 2026-12-30**: `docs/implementation/PRD-project-pages-2026-12-30.md` (gitignored, on the development machine).
-- **Order, one PR each**: Materials fix (#628), end on the next project, close-ups, facts first, photograph on About.
+- **Order, one PR each**: Materials fix (#628, done), end on the next project (#630), close-ups, facts first, photograph on About.
 - **Reference code**: branch `feat/design-preview`, never to be merged. It predates #626, so image lists there do not use `getProjectImages`.
 - **Needed from Ida**: one line and facts per project, a text for *Crimson Reed meets Pine Green*, a photograph for About (1600 px or more).
 - **Pitfall**: do not commit while a build runs; the hooks set unstaged files aside and webpack caches the wrong versions
@@ -1247,9 +1260,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1457 passed / 16 skipped with #629
-**Branch**: `fix/issue-628-materials-text`, #628 and #624 open
-**CI/CD**: master on `9b07ca0`; PR #629 waits for Doctor Hubert's merge
+**Tests**: ✅ Jest 1442 passed / 16 skipped with #630
+**Branch**: `feat/issue-630-next-project`, #630 and #624 open
+**CI/CD**: ✅ production on `c3529b3`, pages and `/api/health` 200; the PR for #630 waits for Doctor Hubert's merge
 
 ### Agent Validation Status
 
@@ -1277,14 +1290,14 @@ Its log can be read with the scheduled-task tools.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from Issue #628 (Materials fix) and the approved design plan in #624.
+Read CLAUDE.md to understand our workflow, then continue from Issue #630 (end on the next project) and the approved design plan in #624.
 
-**Immediate priority**: "End on the next project", in its own issue, branch and PR
+**Immediate priority**: close-ups, in its own issue, branch and PR
 **Context**: PRD approved; one PR per idea; `feat/design-preview` is reference only and must not be merged
-**Reference docs**: docs/implementation/PRD-project-pages-2026-12-30.md, SESSION_HANDOVER.md (sections #628 and #624)
-**Ready state**: check that PR #629 is merged and deployed; never POST to /api/contact on production
+**Reference docs**: docs/implementation/PRD-project-pages-2026-12-30.md, SESSION_HANDOVER.md (sections #630 and #624)
+**Ready state**: check that the PR for #630 is merged and deployed; never POST to /api/contact on production
 
-**Expected scope**: the full-width next project at the end of each project page, tested on desktop and phone
+**Expected scope**: full-screen close-ups by click, tap and keyboard, tested on desktop and phone
 
 ## 🔍 Security review prompt
 

@@ -44,8 +44,13 @@ describe('image cache warmer', () => {
     // Desktop gallery, desktop project page and its thumbnails (1x and 2x)
     expect(widths('cover', 'h=700')).toEqual([640])
     // 384 is what a portrait takes in a 768px high window
-    expect(widths('first', 'h=1200')).toEqual([384, 640, 750, 828])
-    expect(widths('first', 'w=120')).toEqual([64, 128])
+    for (const id of ['cover', 'first']) {
+      expect(widths(id, 'h=1200')).toEqual([384, 640, 750, 828])
+      expect(widths(id, 'w=120&')).toEqual([64, 128])
+    }
+    // Across the window at the end of the previous project's page
+    expect(widths('cover', 'w=1920')).toEqual([640, 750, 828, 1080, 1200, 1920])
+    expect(widths('first', 'w=1920')).toEqual([])
   })
 
   it('includes the cover in the desktop sizes of a project without gallery', () => {

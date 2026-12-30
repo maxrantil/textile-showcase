@@ -44,7 +44,8 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   const headersList = await headers()
   const nonce = headersList.get('x-nonce')
   return (
-    <html lang="en">
+    // A new page starts at its top at once; smooth scrolling is for links within a page
+    <html lang="en" data-scroll-behavior="smooth">
       <head>
         {/* DNS prefetch control for performance optimization */}
         <meta name="dns-prefetch-control" content="on" />

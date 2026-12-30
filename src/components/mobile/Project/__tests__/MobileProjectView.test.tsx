@@ -1,13 +1,12 @@
 // ABOUTME: Comprehensive test suite for MobileProjectView - project composition, navigation, scroll management
 
 import React from 'react'
-import { render, screen, waitFor, within } from '@testing-library/react'
+import { render, screen, within } from '@testing-library/react'
 import { MobileProjectView } from '../MobileProjectView'
 import { mockSingleDesign } from '../../../../../tests/fixtures/designs'
 import { mockNavigationProjects } from '../../../../../tests/fixtures/navigation'
 import { UmamiEvents } from '@/utils/analytics'
 import { useRouter } from 'next/navigation'
-import { scrollManager } from '@/lib/scrollManager'
 
 // Mock dependencies
 jest.mock('next/navigation', () => ({
@@ -17,13 +16,6 @@ jest.mock('next/navigation', () => ({
 jest.mock('@/utils/analytics', () => ({
   UmamiEvents: {
     viewProject: jest.fn(),
-  },
-}))
-
-jest.mock('@/lib/scrollManager', () => ({
-  scrollManager: {
-    triggerNavigationStart: jest.fn(),
-    triggerNavigationComplete: jest.fn(),
   },
 }))
 
@@ -68,15 +60,15 @@ jest.mock('../MobileProjectDetails', () => ({
   ),
 }))
 
-jest.mock('../MobileProjectNavigation', () => ({
-  MobileProjectNavigation: ({
+jest.mock('@/components/shared/Project/ProjectEnd', () => ({
+  ProjectEnd: ({
     nextProject,
     previousProject,
   }: {
     nextProject?: { title: string }
     previousProject?: { title: string }
   }) => (
-    <div data-testid="mobile-project-navigation">
+    <div data-testid="project-end">
       {previousProject && <button>Previous: {previousProject.title}</button>}
       {nextProject && <button>Next: {nextProject.title}</button>}
     </div>
@@ -139,12 +131,10 @@ describe('MobileProjectView', () => {
       expect(screen.queryByTestId('mobile-lead-image')).not.toBeInTheDocument()
     })
 
-    it('should_render_project_navigation_component', () => {
+    it('should_render_the_end_of_the_page', () => {
       render(<MobileProjectView project={mockSingleDesign} />)
 
-      expect(
-        screen.getByTestId('mobile-project-navigation')
-      ).toBeInTheDocument()
+      expect(screen.getByTestId('project-end')).toBeInTheDocument()
     })
 
     it('should_render_with_proper_container_classes', () => {
@@ -260,104 +250,6 @@ describe('MobileProjectView', () => {
       )
 
       expect(screen.queryByText(/Previous:/)).not.toBeInTheDocument()
-    })
-
-    it('should_navigate_to_gallery_on_back_to_gallery_event', () => {
-      render(<MobileProjectView project={mockSingleDesign} />)
-
-      const event = new Event('navigate-back-to-gallery')
-      window.dispatchEvent(event)
-
-      expect(mockRouter.push).toHaveBeenCalledWith('/')
-    })
-
-    it('should_trigger_navigation_start_before_routing', () => {
-      render(<MobileProjectView project={mockSingleDesign} />)
-
-      const event = new Event('navigate-back-to-gallery')
-      window.dispatchEvent(event)
-
-      expect(scrollManager.triggerNavigationStart).toHaveBeenCalled()
-    })
-  })
-
-  describe('Scroll Management', () => {
-    it('should_call_scrollManager_triggerNavigationStart_on_back', () => {
-      render(<MobileProjectView project={mockSingleDesign} />)
-
-      const event = new Event('navigate-back-to-gallery')
-      window.dispatchEvent(event)
-
-      expect(scrollManager.triggerNavigationStart).toHaveBeenCalled()
-    })
-
-    it('should_call_scrollManager_triggerNavigationComplete_after_delay', async () => {
-      jest.useFakeTimers()
-
-      render(<MobileProjectView project={mockSingleDesign} />)
-
-      const event = new Event('navigate-back-to-gallery')
-      window.dispatchEvent(event)
-
-      expect(scrollManager.triggerNavigationComplete).not.toHaveBeenCalled()
-
-      jest.advanceTimersByTime(100)
-
-      await waitFor(() => {
-        expect(scrollManager.triggerNavigationComplete).toHaveBeenCalled()
-      })
-
-      jest.useRealTimers()
-    })
-
-    it('should_listen_for_navigate_back_to_gallery_event', () => {
-      const addEventListenerSpy = jest.spyOn(window, 'addEventListener')
-
-      render(<MobileProjectView project={mockSingleDesign} />)
-
-      expect(addEventListenerSpy).toHaveBeenCalledWith(
-        'navigate-back-to-gallery',
-        expect.any(Function)
-      )
-
-      addEventListenerSpy.mockRestore()
-    })
-
-    it('should_cleanup_event_listener_on_unmount', () => {
-      const removeEventListenerSpy = jest.spyOn(window, 'removeEventListener')
-
-      const { unmount } = render(
-        <MobileProjectView project={mockSingleDesign} />
-      )
-
-      unmount()
-
-      expect(removeEventListenerSpy).toHaveBeenCalledWith(
-        'navigate-back-to-gallery',
-        expect.any(Function)
-      )
-
-      removeEventListenerSpy.mockRestore()
-    })
-
-    it('should_restore_scroll_position_after_100ms_delay', async () => {
-      jest.useFakeTimers()
-
-      render(<MobileProjectView project={mockSingleDesign} />)
-
-      const event = new Event('navigate-back-to-gallery')
-      window.dispatchEvent(event)
-
-      jest.advanceTimersByTime(99)
-      expect(scrollManager.triggerNavigationComplete).not.toHaveBeenCalled()
-
-      jest.advanceTimersByTime(1)
-
-      await waitFor(() => {
-        expect(scrollManager.triggerNavigationComplete).toHaveBeenCalled()
-      })
-
-      jest.useRealTimers()
     })
   })
 

@@ -1,15 +1,4 @@
 /* Navigation Button Specific Styles */
-.desktop-nav-back {
-  font-weight: 400;
-  letter-spacing: normal;
-}
-
-.desktop-nav-back {
-  background: transparent;
-  color: #333;
-  border: 1px solid #333;
-}
-
 @keyframes spin {
   to {
     transform: translate(-50%, -50%) rotate(360deg);

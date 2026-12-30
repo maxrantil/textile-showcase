@@ -4,13 +4,17 @@
 import { useState } from 'react'
 import { DesktopImageCarousel } from './DesktopImageCarousel'
 import { DesktopProjectDetails } from './DesktopProjectDetails'
-import { DesktopProjectNavigation } from './DesktopProjectNavigation'
-import { TextileDesign } from '@/types/textile'
+import { ProjectEnd } from '@/components/shared/Project/ProjectEnd'
+import type {
+  AdjacentProject,
+  NextProject,
+  TextileDesign,
+} from '@/types/textile'
 
 interface DesktopProjectViewProps {
   project: TextileDesign
-  nextProject?: { slug: string; title: string }
-  previousProject?: { slug: string; title: string }
+  nextProject?: NextProject
+  previousProject?: AdjacentProject
 }
 
 export function DesktopProjectView({
@@ -29,25 +33,26 @@ export function DesktopProjectView({
     })) || []
 
   return (
-    <div className="desktop-project">
-      <div className="desktop-project-content">
-        {project.image && (
-          <DesktopImageCarousel
-            images={galleryImages}
-            mainImage={project.image}
-            projectTitle={project.title}
-            currentIndex={currentIndex}
-            onIndexChange={setCurrentIndex}
-          />
-        )}
-        <DesktopProjectDetails project={project} />
-
-        {/* Add navigation */}
-        <DesktopProjectNavigation
-          nextProject={nextProject}
-          previousProject={previousProject}
-        />
+    <>
+      <div className="desktop-project">
+        <div className="desktop-project-content">
+          {project.image && (
+            <DesktopImageCarousel
+              images={galleryImages}
+              mainImage={project.image}
+              projectTitle={project.title}
+              currentIndex={currentIndex}
+              onIndexChange={setCurrentIndex}
+            />
+          )}
+          <DesktopProjectDetails project={project} />
+        </div>
       </div>
-    </div>
+      <ProjectEnd
+        layout="desktop"
+        nextProject={nextProject}
+        previousProject={previousProject}
+      />
+    </>
   )
 }
