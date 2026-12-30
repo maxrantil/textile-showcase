@@ -1,11 +1,24 @@
-# Session Handoff: #619 Retry button size merged and deployed
+# Session Handoff: #622 audit sandbox open files, waiting for merge
 
-**Date**: 2026-12-29
-**Issues**: none open; #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed
-**Branch**: docs/handoff-619
+**Date**: 2026-12-30
+**Issues**: #622 open until PR #623 is merged; #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed; #621 (handover) merged (`7866684`), deployed
+**Branch**: fix/sandbox-open-files
 
 ---
+
+## 🔄 #622: audit sandbox passed on the caller's open files (PR #623, not merged yet)
+
+- **Problem**: the nightly audit's unconfirmed lead was real. `run-sandboxed.sh` gave target code every open file of its caller.
+- **Fix**: everything above descriptor 2 is closed just before target code starts. `escape-probe.sh` reports any that are left.
+- **Verified**: a new test runs the script's own launch steps with a file open as 3 and 12; it fails without the fix. Jest 1445 passed;
+  `tsc` clean; lint 0 errors.
+- **Still to check**: the whole sandbox cannot run on the development machine (cgroup v2, the script needs v1). The first nightly run
+  after the merge should report `open files besides fds 0-2: none`.
+- **Agreed plan, in this order**: (1) this; (2) black out the old keys in the two gitignored launch documents
+  (`PUBLIC-LAUNCH-PREPARATION-2025-11-02.md` and `SESSION-HANDOFF-PUBLIC-LAUNCH-2025-11-02.md`); (3) compare the design with the two
+  reference sites, at most 8 suggestions, then a PRD for the ones Doctor Hubert picks; (4) one contact form for phone and desktop,
+  placeholders on phone only.
 
 ## ✅ #619: Retry button size and spacing (PR #620, merged and deployed 2026-12-29)
 
@@ -1193,9 +1206,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1443 passed / 16 skipped with #620
-**Branch**: no open issues
-**CI/CD**: ✅ production on `796a2de` (last code change), pages and `/api/health` 200
+**Tests**: ✅ Jest 1443 passed / 16 skipped with #623
+**Branch**: `fix/sandbox-open-files`, #622 open until #623 is merged
+**CI/CD**: ✅ production on `7866684` (last code change `796a2de`), pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -1203,14 +1216,12 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. No task is planned; ask Doctor Hubert for the next idea.
+1. Merge #623 when Doctor Hubert says so, check the next nightly run, then go on with the agreed plan (see #622 above).
    Doctor Hubert can check the server's memory and restart count with `pm2 describe idaromme-website` (see #616 above).
    All old branches (local and GitHub) and the `textile-sec08` worktree were deleted on 2026-12-27. The restore list and a bundle
    of the eight without a matching PR are in `.git/deleted-branches-2026-12-27.*` on the development machine.
    TypeScript 7 and ESLint 10 are still blocked, see #588.
 2. Possible later tasks, none urgent:
-   - The nightly audit's unconfirmed lead: `run-sandboxed.sh` passes the caller's open file descriptors above 2 to target code. Close
-     them before the target starts and check it in `escape-probe.sh`.
    - Black out the three old keys in the gitignored launch document, once Doctor Hubert agrees.
 
 **Old keys (DS-02), 2026-12-28**: Doctor Hubert deleted the exposed Resend key, found no Sanity token as old as the exposed one, and
@@ -1224,14 +1235,14 @@ Its log can be read with the scheduled-task tools.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from Issue #619 completion (Retry button size, live and checked).
+Read CLAUDE.md to understand our workflow, then continue from Issue #622 (audit sandbox open files, PR #623).
 
-**Immediate priority**: ask me what my next idea is
-**Context**: the Retry button on a failed phone project image is now 44 px high and sits below the text
-**Reference docs**: SESSION_HANDOVER.md (section #619)
-**Ready state**: production on `796a2de`, no open issues, all checks passing; never POST to /api/contact on production
+**Immediate priority**: if PR #623 is not merged, merge it when I say so; then part 2 of the agreed plan, blacking out the old keys
+**Context**: the nightly audit's sandbox no longer passes its caller's open files to the code it tests
+**Reference docs**: SESSION_HANDOVER.md (section #622, with the agreed plan)
+**Ready state**: production on `7866684`, #622 open until the merge; never POST to /api/contact on production
 
-**Expected scope**: an agreed scope for the next task before writing any code
+**Expected scope**: parts 2 and 3 of the plan, up to the list of design suggestions for me to choose from
 
 ## 🔍 Security review prompt
 
