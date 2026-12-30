@@ -1,24 +1,27 @@
-# Session Handoff: #622 audit sandbox open files, waiting for merge
+# Session Handoff: #625 project covers merged and live, photo review next
 
 **Date**: 2026-12-30
-**Issues**: #622 open until PR #623 is merged; #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**Issues**: #624 open (design preview); #625, #622, #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
 **PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed; #621 (handover) merged (`7866684`), deployed
-**Branch**: fix/sandbox-open-files
+**Branch**: docs/handoff-625
 
 ---
 
-## 🔄 #625: project page cover missing on desktop, repeated on phones (branch `fix/project-cover-images`)
+## ✅ #625: project page cover missing on desktop, repeated on phones (PR #626, merged and deployed 2026-12-30)
 
 - **Problem**: the desktop carousel left the cover out when a project had gallery images; phones showed it twice when the gallery also held it.
 - **Fix**: both layouts build their list with `getProjectImages` (`src/utils/project-images.ts`): the cover first, then the gallery, the cover once.
 - **Verified**: Jest 1454 passed; `tsc` clean; lint 0 errors; a production build shows the right images in the right order for all 5 projects
   on desktop and phone; the browser specs that open project pages gave 110 passed, 32 skipped (Desktop Chrome and Mobile Chrome).
+- **Deployed** (run 52750629147, `9b07ca0`): 36 polls of `/` and `/api/health`, all 200, slowest 1.0 s. On both `idaromme.dk` and
+  `www.idaromme.dk` all 5 projects show the right images in the right order on desktop and phone, no page errors.
 - **Not done**: crops set in Sanity are still ignored. No agent validation.
 - **Photo edits, outside the repo**: 30 edited photographs for four projects are in `~/workspace/textile-images/<project>/edited/`, originals
   beside them. Doctor Hubert and Ida review them, then upload them in Sanity and set the order. Order of projects: Composing Tones, SALT,
   A Vivid World, Embracing Light, Crimson Reed. Crimson Reed and some Composing Tones images wait for larger originals.
-- **Next session**: "Read CLAUDE.md to understand our workflow, then continue from Issue #625: check CI on its draft PR, get Doctor Hubert's
-  review, merge and check the covers on idaromme.dk. Then follow up on the photo review."
+- **Next session**: "Read CLAUDE.md to understand our workflow, then continue from Issue #625 (merged and live). Immediate priority: make the
+  changes Doctor Hubert and Ida ask for in the 30 edited photographs in `~/workspace/textile-images`. They upload them in Sanity; the cover
+  is set as Main Image only."
 
 ## 🔄 #622: audit sandbox passed on the caller's open files (PR #623, not merged yet)
 
