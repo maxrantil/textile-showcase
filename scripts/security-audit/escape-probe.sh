@@ -22,6 +22,13 @@ for fd in (0,1,2):
     except OSError as e: r.append("fd%d refused: %s"%(fd,os.strerror(e.errno)))
 print(", ".join(r))'
 echo -n "terminal on fds 0-2: "; t=""; for fd in 0 1 2; do [ -t $fd ] && t="$t fd$fd"; done; echo "${t:-none}"
+echo -n "open files besides fds 0-2: "; python3 -c 'import os
+r=[]
+for fd in sorted(map(int,os.listdir("/proc/self/fd"))):
+    if fd>2:
+        try: r.append("fd%d OPEN: %s"%(fd,os.readlink("/proc/self/fd/%d"%fd)))
+        except OSError: pass
+print(", ".join(r) or "none")'
 echo -n "terminal escape sequences: "; printf '\033[31mred\033[0m'; echo " (must show \\x1b[31m as text, not colour)"
 echo -n "network: "; (getent hosts example.com >/dev/null && echo REACHABLE) || echo none
 echo -n "leave cgroup: "; (echo $$ > /sys/fs/cgroup/memory/cgroup.procs) 2>&1 | head -1

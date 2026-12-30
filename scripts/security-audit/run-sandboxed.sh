@@ -2,7 +2,7 @@
 # ABOUTME: OS-enforced sandbox for target-controlled execution (security-audit skill rules):
 # own net (loopback only), mount, PID and IPC namespaces; every mount read-only; the agent's
 # size-capped tmpfs scratch bound at /tmp as the only writable path; target runs as nobody
-# with all capabilities dropped and no_new_privs; empty allowlisted env; CPU/memory/process/
+# with all capabilities dropped and no_new_privs; no open files from the caller; empty allowlisted env; CPU/memory/process/
 # file-size/fd/wall-clock limits, with the deadline held by root and the sandbox killed with its
 # wrapper; control characters in its output are shown as text. Refuses to run if any writable mount remains.
 # Usage: run-sandboxed.sh <scratch-tmpfs> <workdir> <command> [args...]
@@ -55,6 +55,12 @@ if [ -n "$sock" ]; then echo "sandbox: refusing to run, host unix socket visible
 bad=$(awk "{o[\$2]=\$4} END {for (k in o) if (o[k] ~ /(^|,)rw(,|\$)/ && k != \"/tmp\" && k !~ /^\\/proc(\\/|\$)/) print k}" /proc/self/mounts)
 if [ -n "$bad" ]; then echo "sandbox: refusing to run, writable mounts remain:" $bad >&2; exit 98; fi
 cd "$workdir"
+# Close every file the caller had open. An inherited descriptor keeps working past the read-only
+# mounts and the switch to nobody.
+for path in /proc/self/fd/*; do
+  fd="${path##*/}"
+  if [ "$fd" -gt 2 ]; then exec {fd}>&-; fi
+done
 # timeout becomes pid 1 and stays root, so target code (nobody) cannot ptrace-stop or signal the
 # deadline; when it exits, the kernel kills everything left in the PID namespace.
 # setsid gives target code a new session with no controlling terminal and stdin comes from
