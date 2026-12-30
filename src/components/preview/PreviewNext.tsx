@@ -6,25 +6,13 @@ import Link from 'next/link'
 import type { TextileDesign } from '@/types/textile'
 import { imageLoader } from '@/utils/image-loader'
 import { carouselImageSrc } from '@/utils/image-sources'
-import { COLOUR_PAIRS } from './colourPairs'
 import './idea-5-next.css'
 
 export function PreviewNext({ project }: { project: TextileDesign }) {
   const slug = project.slug?.current ?? project._id
-  const pair = COLOUR_PAIRS[slug]
 
   return (
-    <nav
-      id="next-project"
-      className="preview-next"
-      aria-label="Next project"
-      style={
-        pair && {
-          ['--next-page' as string]: pair.page,
-          ['--next-text' as string]: pair.text,
-        }
-      }
-    >
+    <nav id="next-project" className="preview-next" aria-label="Next project">
       <Link href={`/project/${slug}`} className="preview-next-link">
         <Image
           loader={imageLoader}

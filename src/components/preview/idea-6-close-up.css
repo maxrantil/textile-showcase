@@ -1,5 +1,5 @@
 /* ABOUTME: Idea 6: a photograph larger than the screen, moved by dragging or scrolling */
-html[data-ideas~='6'] :is(.desktop-project-img, .mobile-image, .preview-photo) {
+html[data-ideas~='6'] :is(.desktop-project-img, .mobile-image) {
   cursor: zoom-in;
 }
 
@@ -51,9 +51,4 @@ html[data-ideas~='6'] :is(.desktop-project-img, .mobile-image, .preview-photo) {
   font: inherit;
   font-size: 20px;
   cursor: pointer;
-}
-
-html[data-ideas~='1'][data-pair] .preview-close-up button {
-  background: var(--pair-page);
-  color: var(--pair-text);
 }

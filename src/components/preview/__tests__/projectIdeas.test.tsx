@@ -1,10 +1,9 @@
-// ABOUTME: Tests for the project page ideas: rows of photographs, facts and close-up addresses
+// ABOUTME: Tests for the project page ideas: facts and close-up addresses
 import { render, screen } from '@testing-library/react'
 import type { TextileDesign } from '@/types/textile'
 import { closeUpSrc } from '../closeUp'
 import { projectFacts } from '../facts'
 import { PreviewFacts } from '../PreviewFacts'
-import { imageRatio, walkRows } from '../walkRows'
 
 const project: TextileDesign = {
   _id: 'a',
@@ -12,24 +11,6 @@ const project: TextileDesign = {
   slug: { current: 'composing-tones' },
   detailedDescription: 'The long text.',
 }
-
-describe('walk through the photographs', () => {
-  it('reads proportions from the asset reference', () => {
-    expect(imageRatio('image-abc-4000x2000-png')).toBe(2)
-    expect(imageRatio(undefined)).toBeCloseTo(4 / 3)
-  })
-
-  it('shows every photograph once, in order, and pairs upright neighbours', () => {
-    expect(walkRows([0.7, 0.7, 0.7, 1.5, 0.7, 1.5])).toEqual([
-      [0],
-      [1, 2],
-      [3],
-      [4],
-      [5],
-    ])
-    expect(walkRows([0.7, 0.7])).toEqual([[0], [1]])
-  })
-})
 
 describe('facts first', () => {
   it('prefers what is filled in in the Studio over the draft', () => {

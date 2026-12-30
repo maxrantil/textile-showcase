@@ -5,8 +5,6 @@ import { useState } from 'react'
 import { DesktopImageCarousel } from './DesktopImageCarousel'
 import { DesktopProjectDetails } from './DesktopProjectDetails'
 import { DesktopProjectNavigation } from './DesktopProjectNavigation'
-import { DESIGN_PREVIEW } from '@/components/preview/ideas'
-import { PreviewWalk } from '@/components/preview/PreviewWalk'
 import { TextileDesign } from '@/types/textile'
 
 interface DesktopProjectViewProps {
@@ -42,7 +40,6 @@ export function DesktopProjectView({
             onIndexChange={setCurrentIndex}
           />
         )}
-        {DESIGN_PREVIEW && <PreviewWalk project={project} />}
         <DesktopProjectDetails project={project} />
 
         {/* Add navigation */}

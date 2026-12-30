@@ -8,7 +8,7 @@ import { closeUpSrc } from './closeUp'
 import './idea-6-close-up.css'
 
 const PHOTOGRAPHS =
-  '.desktop-project-img, .mobile-image-container .mobile-image, .preview-photo'
+  '.desktop-project-img, .mobile-image-container .mobile-image'
 
 const isOn = () =>
   document.documentElement.dataset.ideas?.split(' ').includes('6')

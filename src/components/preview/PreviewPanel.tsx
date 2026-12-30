@@ -54,7 +54,7 @@ export function PreviewPanel({ initialIdeas }: { initialIdeas: number[] }) {
         ? 'All ideas together'
         : ideas
             .map((id) => {
-              const { name } = IDEAS[id - 1]
+              const name = IDEAS.find((idea) => idea.id === id)?.name
               return ideas.length === 1 ? `${id}. ${name}` : id
             })
             .join(' + ')

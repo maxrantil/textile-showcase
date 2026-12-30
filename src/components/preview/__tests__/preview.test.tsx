@@ -27,7 +27,7 @@ describe('design preview', () => {
   })
 
   it('reads chosen ideas and ignores anything else', () => {
-    expect(parseIdeas('5-1-99-x')).toEqual([1, 5])
+    expect(parseIdeas('5-4-1-99-x')).toEqual([4, 5])
     expect(parseIdeas(undefined)).toEqual([])
   })
 
@@ -51,18 +51,18 @@ describe('design preview', () => {
   })
 
   it('compares with today and comes back to the chosen ideas', () => {
-    render(<PreviewPanel initialIdeas={[1, 5]} />)
+    render(<PreviewPanel initialIdeas={[4, 5]} />)
     click('Compare')
     expect(shown()).toBe('')
     click('Compare')
-    expect(shown()).toBe('1 5')
+    expect(shown()).toBe('4 5')
   })
 
   it('mixes ideas and remembers them in a cookie', () => {
     render(<PreviewPanel initialIdeas={[5]} />)
     click('Mix')
-    fireEvent.click(screen.getByRole('checkbox', { name: /^1\./ }))
-    expect(shown()).toBe('1 5')
-    expect(document.cookie).toContain('design-ideas=1-5')
+    fireEvent.click(screen.getByRole('checkbox', { name: /^4\./ }))
+    expect(shown()).toBe('4 5')
+    expect(document.cookie).toContain('design-ideas=4-5')
   })
 })

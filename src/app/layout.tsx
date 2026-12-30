@@ -27,11 +27,7 @@ import {
   parseIdeas,
 } from '@/components/preview/ideas'
 import { PreviewPanel } from '@/components/preview/PreviewPanel'
-import { PreviewColour } from '@/components/preview/PreviewColour'
 import { PreviewCloseUp } from '@/components/preview/PreviewCloseUp'
-import '@/components/preview/tint.css'
-import '@/components/preview/idea-2-type.css'
-import '@/components/preview/idea-8-contact.css'
 
 // Combine metadata
 export const metadata: Metadata = {
@@ -136,7 +132,6 @@ export default async function RootLayout({ children }: RootLayoutProps) {
             </ErrorBoundary>
             {DESIGN_PREVIEW && (
               <>
-                <PreviewColour />
                 <PreviewCloseUp />
                 <PreviewPanel initialIdeas={ideas} />
               </>

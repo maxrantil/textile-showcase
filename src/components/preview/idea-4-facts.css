@@ -17,7 +17,7 @@ html[data-ideas~='4'] {
   & .preview-facts-line {
     max-width: 26em;
     margin: 0 0 28px;
-    font-size: var(--large, 20px);
+    font-size: 20px;
     line-height: 1.2;
   }
 
