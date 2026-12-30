@@ -13,6 +13,9 @@
   the page of any project with Materials filled in. None has it yet. The keywords would have split the text into single letters.
 - **Fix**: `materials` is a string in `TextileDesign`, and is shown as written.
 - **Verified**: 8 tests failed first; Jest 1457 passed; `tsc` clean; lint 0 errors. No agent validation.
+- **Browser test corrected in the same PR**: `home-first-image.spec.ts` failed on every branch after the photographs were changed in the
+  Studio. The second home image is now narrow, so at 1920 px it cannot reach the centre. The gallery itself works as designed; the test
+  now allows an image left of the centre on an unscrolled track, and still fails when scrolling is broken.
 
 ## 🔄 #624: approved design plan
 
