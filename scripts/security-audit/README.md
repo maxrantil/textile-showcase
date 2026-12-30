@@ -26,6 +26,7 @@ Everything here runs on the audit host as root. Target code never runs outside `
 - the user `nobody`, with all capabilities dropped and `no_new_privs`;
 - an empty environment;
 - a new session with no terminal: stdin is `/dev/null`, and stdout and stderr are pipes that the wrapper relays;
+- none of the caller's other open files: every descriptor above 2 is closed before target code starts;
 - output with control characters (except newline and tab), bidirectional overrides and invalid UTF-8 shown as text such as `\x1b`, so it cannot send escape sequences to your terminal. Colours show up as text too;
 - a per-run cgroup capping memory at 3 GiB and processes at 512;
 - CPU, file-size, file-descriptor and wall-clock limits.
