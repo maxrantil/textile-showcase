@@ -26,7 +26,7 @@ export function generateProjectStructuredData(
     url: `https://idaromme.dk/project/${slug}`,
     image: imageUrl,
     dateCreated: project.year ? `${project.year}-01-01` : undefined,
-    artMedium: project.materials?.join(', ') || 'Textile',
+    artMedium: project.materials || 'Textile',
     artform: project.technique || 'Hand Weaving',
     artworkSurface: 'Textile',
     genre: ['Contemporary Art', 'Textile Art', 'Nordic Design', 'Fiber Art'],
@@ -73,7 +73,7 @@ export function createProjectImageUrl(
 }
 
 export function createProjectDescription(project: TextileDesign): string {
-  const materials = project.materials?.join(', ') || 'sustainable materials'
+  const materials = project.materials || 'sustainable materials'
   return (
     project.description ||
     project.detailedDescription ||
@@ -85,7 +85,7 @@ export function createProjectKeywords(project: TextileDesign): string[] {
   return [
     project.title,
     'textile design',
-    ...(project.materials || []),
+    project.materials,
     ...(project.techniques || []),
     project.technique,
     'contemporary textiles',

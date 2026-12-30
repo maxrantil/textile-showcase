@@ -18,7 +18,7 @@ export interface TextileDesign {
     caption?: string
   }>
   category?: string
-  materials?: string[]
+  materials?: string
   techniques?: string[]
   technique?: string // Singular for backwards compatibility
   year?: number

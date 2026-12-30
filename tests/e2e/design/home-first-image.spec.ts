@@ -14,11 +14,18 @@ async function openHome(page: Page) {
   await page.waitForTimeout(500)
 }
 
-/** Distance between the centre of a gallery image and the centre of the window. */
+/**
+ * How far a gallery image still is from the centre of the window. The track
+ * cannot scroll to before its start, so an image that is left of the centre on
+ * an unscrolled track (narrow photographs, wide window) is as close as it gets.
+ */
 async function offCentre(page: Page, index: number): Promise<number> {
   const box = await item(page, index).locator('img').boundingBox()
+  if (!box) return Infinity
   const width = page.viewportSize()?.width ?? 0
-  return Math.abs((box?.x ?? 0) + (box?.width ?? 0) / 2 - width / 2)
+  const offset = box.x + box.width / 2 - width / 2
+  const scrolled = await track(page).evaluate((el) => el.scrollLeft)
+  return scrolled === 0 && offset < 0 ? 0 : Math.abs(offset)
 }
 
 test.describe('Home gallery start', () => {
@@ -61,7 +68,7 @@ test.describe('Home gallery start', () => {
     expect(entries).toBeGreaterThan(0)
   })
 
-  test('next image is centred, and going back returns to the left margin', async ({
+  test('next image is centred as far as the track allows, and going back returns to the left margin', async ({
     page,
   }) => {
     await openHome(page)

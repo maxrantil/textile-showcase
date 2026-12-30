@@ -1,13 +1,34 @@
-# Session Handoff: #622 audit sandbox open files, waiting for merge
+# Session Handoff: #628 Materials as text, first step of the approved design plan (#624)
 
 **Date**: 2026-12-30
-**Issues**: #622 open until PR #623 is merged; #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed; #621 (handover) merged (`7866684`), deployed
-**Branch**: fix/sandbox-open-files
+**Issues**: #624 open (design plan); #628 open until PR #629 is merged; #625, #622, #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed; #621 (handover) merged (`7866684`), deployed; #623 merged (`a599983`), deployed; #626 merged (`9b07ca0`)
+**Branch**: fix/issue-628-materials-text
 
 ---
 
-## 🔄 #625: project page cover missing on desktop, repeated on phones (branch `fix/project-cover-images`)
+## 🔄 #628: Materials is text, not a list
+
+- **Problem**: the Studio saves Materials as text; `ProjectDetails.tsx` and `project-helpers.ts` called `join` on it, which would have broken
+  the page of any project with Materials filled in. None has it yet. The keywords would have split the text into single letters.
+- **Fix**: `materials` is a string in `TextileDesign`, and is shown as written.
+- **Verified**: 8 tests failed first; Jest 1457 passed; `tsc` clean; lint 0 errors. No agent validation.
+- **Browser test corrected in the same PR**: `home-first-image.spec.ts` failed on every branch after the photographs were changed in the
+  Studio. The second home image is now narrow, so at 1920 px it cannot reach the centre. The gallery itself works as designed; the test
+  now allows an image left of the centre on an unscrolled track, and still fails when scrolling is broken.
+
+## 🔄 #624: approved design plan
+
+- **Decided by Doctor Hubert, 2026-12-30**, after looking at eight ideas on the real pages: **keep** facts first, end on the next project,
+  close-ups, a photograph on About. **Drop** colour pairs, larger type, photo walk, bolder contact page, and the single contact form.
+- **PRD, approved 2026-12-30**: `docs/implementation/PRD-project-pages-2026-12-30.md` (gitignored, on the development machine).
+- **Order, one PR each**: Materials fix (#628), end on the next project, close-ups, facts first, photograph on About.
+- **Reference code**: branch `feat/design-preview`, never to be merged. It predates #626, so image lists there do not use `getProjectImages`.
+- **Needed from Ida**: one line and facts per project, a text for *Crimson Reed meets Pine Green*, a photograph for About (1600 px or more).
+- **Pitfall**: do not commit while a build runs; the hooks set unstaged files aside and webpack caches the wrong versions
+  (`rm -rf .next/cache/webpack` cures it).
+
+## ✅ #625: project page cover missing on desktop, repeated on phones (PR #626, merged 2026-12-30)
 
 - **Problem**: the desktop carousel left the cover out when a project had gallery images; phones showed it twice when the gallery also held it.
 - **Fix**: both layouts build their list with `getProjectImages` (`src/utils/project-images.ts`): the cover first, then the gallery, the cover once.
@@ -17,10 +38,8 @@
 - **Photo edits, outside the repo**: 30 edited photographs for four projects are in `~/workspace/textile-images/<project>/edited/`, originals
   beside them. Doctor Hubert and Ida review them, then upload them in Sanity and set the order. Order of projects: Composing Tones, SALT,
   A Vivid World, Embracing Light, Crimson Reed. Crimson Reed and some Composing Tones images wait for larger originals.
-- **Next session**: "Read CLAUDE.md to understand our workflow, then continue from Issue #625: check CI on its draft PR, get Doctor Hubert's
-  review, merge and check the covers on idaromme.dk. Then follow up on the photo review."
 
-## 🔄 #622: audit sandbox passed on the caller's open files (PR #623, not merged yet)
+## ✅ #622: audit sandbox passed on the caller's open files (PR #623, merged and deployed 2026-12-30)
 
 - **Problem**: the nightly audit's unconfirmed lead was real. `run-sandboxed.sh` gave target code every open file of its caller.
 - **Fix**: everything above descriptor 2 is closed just before target code starts. `escape-probe.sh` reports any that are left.
@@ -1219,9 +1238,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1443 passed / 16 skipped with #623
-**Branch**: `fix/sandbox-open-files`, #622 open until #623 is merged
-**CI/CD**: ✅ production on `7866684` (last code change `796a2de`), pages and `/api/health` 200
+**Tests**: ✅ Jest 1457 passed / 16 skipped with #629
+**Branch**: `fix/issue-628-materials-text`, #628 and #624 open
+**CI/CD**: master on `9b07ca0`; PR #629 waits for Doctor Hubert's merge
 
 ### Agent Validation Status
 
@@ -1229,18 +1248,19 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #623 when Doctor Hubert says so, check the next nightly run, then go on with the agreed plan (see #622 above).
+1. Go on with the approved design plan (#624 above). Check that the next nightly audit reports `open files besides fds 0-2: none`.
+   Then follow up on the photo review (#625 above).
    Doctor Hubert can check the server's memory and restart count with `pm2 describe idaromme-website` (see #616 above).
    All old branches (local and GitHub) and the `textile-sec08` worktree were deleted on 2026-12-27. The restore list and a bundle
    of the eight without a matching PR are in `.git/deleted-branches-2026-12-27.*` on the development machine.
    TypeScript 7 and ESLint 10 are still blocked, see #588.
 2. Possible later tasks, none urgent:
-   - Black out the three old keys in the gitignored launch document, once Doctor Hubert agrees.
+   - Done 2026-12-30: the old keys are redacted in the gitignored launch documents.
 
 **Old keys (DS-02), 2026-12-28**: Doctor Hubert deleted the exposed Resend key, found no Sanity token as old as the exposed one, and
 disabled the Cloudinary key from 2025-11-02. The site does not use Cloudinary, and the deploy sets no Sanity token. Afterwards a test
 message Doctor Hubert sent through the live contact form showed up in Resend, which is also the end-to-end check of resend 6 (#541).
-The three old values are still in the gitignored launch document until it is redacted.
+The three old values were redacted in the gitignored launch documents on 2026-12-30.
 
 **The "audit host" needs no manual updates**: the nightly audit is a cloud scheduled task that takes `scripts/security-audit/` from
 `origin/master` on every run. The 2026-12-28 run had the #539, #577, #587 and #602 scripts and reported that every escape was refused.
@@ -1248,14 +1268,14 @@ Its log can be read with the scheduled-task tools.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from Issue #622 (audit sandbox open files, PR #623).
+Read CLAUDE.md to understand our workflow, then continue from Issue #628 (Materials fix) and the approved design plan in #624.
 
-**Immediate priority**: if PR #623 is not merged, merge it when I say so; then part 2 of the agreed plan, blacking out the old keys
-**Context**: the nightly audit's sandbox no longer passes its caller's open files to the code it tests
-**Reference docs**: SESSION_HANDOVER.md (section #622, with the agreed plan)
-**Ready state**: production on `7866684`, #622 open until the merge; never POST to /api/contact on production
+**Immediate priority**: "End on the next project", in its own issue, branch and PR
+**Context**: PRD approved; one PR per idea; `feat/design-preview` is reference only and must not be merged
+**Reference docs**: docs/implementation/PRD-project-pages-2026-12-30.md, SESSION_HANDOVER.md (sections #628 and #624)
+**Ready state**: check that PR #629 is merged and deployed; never POST to /api/contact on production
 
-**Expected scope**: parts 2 and 3 of the plan, up to the list of design suggestions for me to choose from
+**Expected scope**: the full-width next project at the end of each project page, tested on desktop and phone
 
 ## 🔍 Security review prompt
 

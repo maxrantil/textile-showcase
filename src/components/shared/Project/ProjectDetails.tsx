@@ -52,7 +52,7 @@ export function ProjectDetails({
             {project.materials && (
               <div className={detailItemClass}>
                 <h3>Materials</h3>
-                <p>{project.materials.join(', ')}</p>
+                <p>{project.materials}</p>
               </div>
             )}
             {project.technique && (

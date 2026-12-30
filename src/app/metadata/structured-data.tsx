@@ -124,7 +124,7 @@ export const websiteStructuredData = {
 export const createTextileWorkSchema = (project: {
   title: string
   year?: string
-  materials?: string[]
+  materials?: string
   technique?: string
   description?: string
   images?: string[]
