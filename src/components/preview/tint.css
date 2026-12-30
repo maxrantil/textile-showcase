@@ -1,0 +1,78 @@
+/* ABOUTME: Colours a whole page with --page and --text; ideas 1 and 8 say when and with which pair */
+html:is([data-ideas~='1'][data-pair], [data-ideas~='8'][data-page='contact']) {
+  & body,
+  & .header,
+  & .mobile-menu {
+    background: var(--page);
+    color: var(--text);
+    transition:
+      background-color 0.5s,
+      color 0.5s,
+      transform 0.3s;
+  }
+
+  & .header--scrolled {
+    box-shadow: none;
+  }
+
+  & .project-content-wrapper,
+  & .desktop-carousel-thumbnails,
+  & .mobile-care-instructions,
+  & .desktop-care-instructions {
+    background: transparent;
+  }
+
+  &
+    :is(.header, .mobile-menu, main)
+    :is(h1, h2, h3, p, a, span, label, dt, dd, li, summary, button, input):not(
+      .mobile-image-error *
+    ),
+  & .elegant-counter {
+    color: inherit;
+  }
+
+  & .header__nav-link--active,
+  & .mobile-menu__link--active {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+
+  & .header__menu-icon span,
+  & .paginate i {
+    background: var(--text);
+  }
+
+  & [class*='triangleLeft'] {
+    border-right-color: var(--text);
+  }
+
+  & [class*='triangleRight'] {
+    border-left-color: var(--text);
+  }
+
+  &
+    :is(
+      .desktop-project-navigation,
+      .mobile-project-navigation,
+      .mobile-project-section,
+      .desktop-info-item,
+      .nordic-btn
+    ) {
+    border-color: currentColor;
+  }
+
+  & :is(.desktop-project-navigation, .mobile-project-navigation) .nordic-btn {
+    border-color: transparent;
+  }
+
+  & :focus-visible {
+    outline-color: var(--text);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-ideas] :is(body, .header, .mobile-menu) {
+    transition: none;
+  }
+}

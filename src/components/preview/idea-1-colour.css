@@ -1,0 +1,5 @@
+/* ABOUTME: Idea 1: the page and its text take the colour pair of the project in view */
+html[data-ideas~='1'][data-pair] {
+  --page: var(--pair-page);
+  --text: var(--pair-text);
+}
