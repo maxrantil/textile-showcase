@@ -49,7 +49,7 @@ export default async function ProjectPage({ params }: ProjectPageProps) {
       <link rel="dns-prefetch" href="https://cdn.sanity.io" />
 
       {/* No image preload here: the desktop carousel preloads its own first
-          image, and the cover image is not the first thing either layout shows */}
+          image, the cover, and on phones the cover is not the first thing shown */}
 
       {/* Breadcrumb structured data for rich snippets */}
       <script

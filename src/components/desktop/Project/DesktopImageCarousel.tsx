@@ -14,20 +14,11 @@ import { useKeyboardNavigation } from '@/hooks/desktop/useKeyboardNavigation'
 import { imageLoader } from '@/utils/image-loader'
 import { carouselImageSrc, thumbnailImageSrc } from '@/utils/image-sources'
 import { LockdownImage } from '@/components/ui/LockdownImage'
+import { getProjectImages, type GalleryImage } from '@/utils/project-images'
 import { UmamiEvents } from '@/utils/analytics'
 import { perf } from '@/utils/performance'
 import { scrollManager } from '@/lib/scrollManager'
 import type { ImageSource } from '@/types/textile'
-
-interface GalleryImage {
-  _key: string
-  asset: ImageSource
-  caption?: string
-}
-
-interface ExtendedGalleryImage extends GalleryImage {
-  isMainImage: boolean
-}
 
 interface DesktopImageCarouselProps {
   images?: GalleryImage[]
@@ -126,29 +117,11 @@ export function DesktopImageCarousel({
   const currentIndex = externalCurrentIndex ?? internalCurrentIndex
   const setCurrentIndex = onIndexChange ?? setInternalCurrentIndex
 
-  // Gallery images only (main image excluded). A project without gallery
-  // images shows its main image instead, matching the mobile view (#399).
-  const allImages = useMemo((): ExtendedGalleryImage[] => {
-    const imageArray: ExtendedGalleryImage[] = []
-
-    if (images && images.length > 0) {
-      imageArray.push(
-        ...images.map((img) => ({
-          ...img,
-          isMainImage: false,
-        }))
-      )
-    } else if (mainImage) {
-      imageArray.push({
-        _key: 'main-image',
-        asset: mainImage,
-        caption: projectTitle,
-        isMainImage: true,
-      })
-    }
-
-    return imageArray
-  }, [images, mainImage, projectTitle])
+  // The cover first, then the gallery, matching the mobile view
+  const allImages = useMemo(
+    () => getProjectImages(mainImage, images, projectTitle),
+    [images, mainImage, projectTitle]
+  )
 
   const currentImage = allImages[currentIndex] || (images && images[0])
 

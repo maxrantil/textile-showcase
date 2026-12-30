@@ -27,15 +27,15 @@ const image = (id: string, dimensions: string) => ({
 const portrait = image('portrait1', '4000x6000')
 const landscape = image('landscape2', '4032x3024')
 const third = image('third3', '3000x3000')
-const mainImage = {
-  asset: { _ref: 'image-cover-873x1188-jpg', _type: 'reference' as const },
-}
 
-function renderCarousel(images = [portrait, landscape, third]) {
+// The cover is the first image; the rest is the gallery
+function renderCarousel(allImages = [portrait, landscape, third]) {
+  const [cover, ...images] = allImages
+
   return render(
     <DesktopImageCarousel
       images={images}
-      mainImage={mainImage}
+      mainImage={cover.asset}
       projectTitle="Composing Tones"
     />
   )
@@ -44,6 +44,21 @@ function renderCarousel(images = [portrait, landscape, third]) {
 // The thumbnail of the same image carries the same alt text
 const mainImg = () =>
   document.querySelector('img.desktop-project-img') as HTMLImageElement
+
+describe('DesktopImageCarousel images', () => {
+  it('shows the cover first, followed by the gallery', () => {
+    renderCarousel()
+
+    expect(mainImg().getAttribute('src')).toContain('portrait1')
+    expect(document.querySelector('.elegant-counter')).toHaveTextContent('1/3')
+  })
+
+  it('shows a cover that is also in the gallery once', () => {
+    renderCarousel([portrait, landscape, portrait, third])
+
+    expect(document.querySelector('.elegant-counter')).toHaveTextContent('1/3')
+  })
+})
 
 describe('DesktopImageCarousel image loading', () => {
   it('names the arrow buttons for screen readers', () => {
