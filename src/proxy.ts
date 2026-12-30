@@ -286,7 +286,10 @@ function buildContentSecurityPolicy(
     `form-action 'self'`,
     `base-uri 'self'`,
     `manifest-src 'self'`,
-    `upgrade-insecure-requests`,
+    // The design preview is opened over plain http from other devices
+    ...(process.env.NEXT_PUBLIC_DESIGN_PREVIEW === 'true'
+      ? []
+      : [`upgrade-insecure-requests`]),
   ]
 
   // Add report-uri if configured

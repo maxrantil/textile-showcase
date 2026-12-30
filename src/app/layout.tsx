@@ -1,5 +1,5 @@
 import type { Metadata } from 'next'
-import { headers } from 'next/headers'
+import { cookies, headers } from 'next/headers'
 import { connection } from 'next/server'
 import './globals.css'
 
@@ -21,6 +21,12 @@ import { AnalyticsProvider } from './components/analytics-provider'
 import { CriticalCSS } from './components/critical-css'
 import { Header } from '@/components/Header'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
+import {
+  DESIGN_PREVIEW,
+  IDEAS_COOKIE,
+  parseIdeas,
+} from '@/components/preview/ideas'
+import { PreviewPanel } from '@/components/preview/PreviewPanel'
 
 // Combine metadata
 export const metadata: Metadata = {
@@ -43,8 +49,17 @@ export default async function RootLayout({ children }: RootLayoutProps) {
   // Retrieve nonce from middleware for CSP compliance
   const headersList = await headers()
   const nonce = headersList.get('x-nonce')
+  // Design preview builds only: the ideas chosen on an earlier page
+  const ideas = DESIGN_PREVIEW
+    ? parseIdeas((await cookies()).get(IDEAS_COOKIE)?.value)
+    : []
+
   return (
-    <html lang="en">
+    <html
+      lang="en"
+      data-ideas={DESIGN_PREVIEW ? ideas.join(' ') : undefined}
+      suppressHydrationWarning={DESIGN_PREVIEW}
+    >
       <head>
         {/* DNS prefetch control for performance optimization */}
         <meta name="dns-prefetch-control" content="on" />
@@ -114,6 +129,7 @@ export default async function RootLayout({ children }: RootLayoutProps) {
                 {children}
               </main>
             </ErrorBoundary>
+            {DESIGN_PREVIEW && <PreviewPanel initialIdeas={ideas} />}
           </AnalyticsProvider>
         </CriticalCSS>
       </body>
