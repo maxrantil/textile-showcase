@@ -1,0 +1,67 @@
+/* ABOUTME: Idea 3: rows of large photographs at changing sides; replaces the carousel on desktop */
+.preview-walk {
+  display: none;
+}
+
+html[data-ideas~='3'] {
+  & .desktop-carousel-container {
+    display: none;
+  }
+
+  & .preview-walk {
+    display: grid;
+    gap: 72px;
+    width: 100%;
+    padding-top: 24px;
+  }
+
+  & .preview-walk-row {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    justify-content: flex-end;
+  }
+
+  & .preview-walk-row[data-side='left'] {
+    justify-content: flex-start;
+  }
+
+  & .preview-walk-title {
+    flex: 1 1 0;
+    margin: 0;
+    font-size: var(--large, 20px);
+    font-weight: 500;
+    line-height: 1.15;
+  }
+
+  /* On its own: wide ones take most of the page, upright ones about half */
+  & .preview-photo {
+    display: block;
+    flex-shrink: 0;
+    width: 72%;
+    height: auto;
+  }
+
+  & .preview-photo-upright {
+    width: 48%;
+  }
+
+  & .preview-walk-title + .preview-photo-upright {
+    width: 56%;
+  }
+
+  /* Two in a row share the width by their proportions, so they end level */
+  & .preview-photo:not(:only-of-type) {
+    flex: var(--ratio) 1 0;
+    width: 0;
+  }
+
+  /* The title is shown beside the first photograph */
+  & .desktop-project-header {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
