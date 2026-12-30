@@ -1,13 +1,30 @@
-# Session Handoff: #622 audit sandbox open files, waiting for merge
+# Session Handoff: #624 design preview, eight ideas to look at and decide on
 
 **Date**: 2026-12-30
-**Issues**: #622 open until PR #623 is merged; #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed; #621 (handover) merged (`7866684`), deployed
-**Branch**: fix/sandbox-open-files
+**Issues**: #624 open (design preview); #622, #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed; #621 (handover) merged (`7866684`), deployed; #623 merged (`a599983`), deployed
+**Branch**: feat/design-preview (not for merging)
 
 ---
 
-## 🔄 #622: audit sandbox passed on the caller's open files (PR #623, not merged yet)
+## 🔄 #624: design preview, eight ideas behind switches
+
+- **What**: all eight ideas from the design comparison, built on the real pages. A bar at the bottom steps through them one at a time,
+  compares with today's site and mixes them. Doctor Hubert looks first and decides later which to keep.
+- **Start it**: `NEXT_PUBLIC_DESIGN_PREVIEW=true npm run build`, then
+  `RESEND_API_KEY= NEXT_PUBLIC_DESIGN_PREVIEW=true npx next start -p 3111`. The empty key keeps the contact form from sending email.
+- **Where**: `src/components/preview/`, one CSS file per idea (`idea-1-colour.css` and so on); `tint.css` serves ideas 1 and 8.
+  The chosen ideas are in `<html data-ideas>` and a cookie.
+- **Do not merge this branch.** Without the flag no preview markup is rendered, but its CSS is still loaded. A kept idea gets a PRD
+  and its own PR; a dropped one is deleted.
+- **Placeholders for Ida**: the colour pairs (chosen by eye), the facts in `facts.ts` (drafted from the site's texts), and the About
+  photo (colour samples in place of a portrait). *Crimson Reed meets Pine Green* has no facts, because its text is only "Coming".
+- **Not done yet**: idea 8 styles today's two contact forms alike; making them one form follows once the look is decided. Idea 3 is for
+  computers only, phones already stack the photographs.
+- **Verified**: Jest 1465 passed; `tsc` clean; lint 0 errors; every idea checked in Chromium at computer and phone size.
+- **Also done**: the old keys and the audit signing key are redacted in the two gitignored launch documents.
+
+## ✅ #622: audit sandbox passed on the caller's open files (PR #623, merged and deployed 2026-12-30)
 
 - **Problem**: the nightly audit's unconfirmed lead was real. `run-sandboxed.sh` gave target code every open file of its caller.
 - **Fix**: everything above descriptor 2 is closed just before target code starts. `escape-probe.sh` reports any that are left.
@@ -1207,8 +1224,8 @@ Doctor Hubert approved merging both without review comments (none were posted on
 ## 🎯 Current Project State
 
 **Tests**: ✅ Jest 1443 passed / 16 skipped with #623
-**Branch**: `fix/sandbox-open-files`, #622 open until #623 is merged
-**CI/CD**: ✅ production on `7866684` (last code change `796a2de`), pages and `/api/health` 200
+**Branch**: `feat/design-preview`, #624 open
+**CI/CD**: ✅ production on `a599983` (last code change), pages and `/api/health` 200
 
 ### Agent Validation Status
 
@@ -1216,18 +1233,18 @@ The named validation agents are not available in this environment and were not r
 
 ## 🚀 Next Session Priorities
 
-1. Merge #623 when Doctor Hubert says so, check the next nightly run, then go on with the agreed plan (see #622 above).
+1. Decide with Doctor Hubert which design ideas stay (see #624 above), then a PRD for those. Check that the next nightly audit reports
+   `open files besides fds 0-2: none`.
    Doctor Hubert can check the server's memory and restart count with `pm2 describe idaromme-website` (see #616 above).
    All old branches (local and GitHub) and the `textile-sec08` worktree were deleted on 2026-12-27. The restore list and a bundle
    of the eight without a matching PR are in `.git/deleted-branches-2026-12-27.*` on the development machine.
    TypeScript 7 and ESLint 10 are still blocked, see #588.
 2. Possible later tasks, none urgent:
-   - Black out the three old keys in the gitignored launch document, once Doctor Hubert agrees.
 
 **Old keys (DS-02), 2026-12-28**: Doctor Hubert deleted the exposed Resend key, found no Sanity token as old as the exposed one, and
 disabled the Cloudinary key from 2025-11-02. The site does not use Cloudinary, and the deploy sets no Sanity token. Afterwards a test
 message Doctor Hubert sent through the live contact form showed up in Resend, which is also the end-to-end check of resend 6 (#541).
-The three old values are still in the gitignored launch document until it is redacted.
+The three old values were redacted in the gitignored launch documents on 2026-12-30.
 
 **The "audit host" needs no manual updates**: the nightly audit is a cloud scheduled task that takes `scripts/security-audit/` from
 `origin/master` on every run. The 2026-12-28 run had the #539, #577, #587 and #602 scripts and reported that every escape was refused.
@@ -1235,14 +1252,14 @@ Its log can be read with the scheduled-task tools.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from Issue #622 (audit sandbox open files, PR #623).
+Read CLAUDE.md to understand our workflow, then continue from Issue #624 (design preview, eight ideas built behind switches).
 
-**Immediate priority**: if PR #623 is not merged, merge it when I say so; then part 2 of the agreed plan, blacking out the old keys
-**Context**: the nightly audit's sandbox no longer passes its caller's open files to the code it tests
-**Reference docs**: SESSION_HANDOVER.md (section #622, with the agreed plan)
-**Ready state**: production on `7866684`, #622 open until the merge; never POST to /api/contact on production
+**Immediate priority**: go through the ideas with me one by one and note which to keep, change or drop
+**Context**: everything is on `feat/design-preview`, which is for looking only and must not be merged
+**Reference docs**: SESSION_HANDOVER.md (section #624, with the commands to start the preview)
+**Ready state**: production on `a599983`, #624 open; never POST to /api/contact on production
 
-**Expected scope**: parts 2 and 3 of the plan, up to the list of design suggestions for me to choose from
+**Expected scope**: a decision per idea, then a short PRD for the ones we keep
 
 ## 🔍 Security review prompt
 
