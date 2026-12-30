@@ -5,9 +5,13 @@ import Image from 'next/image'
 import { getImageAspectRatio } from '@/utils/image-helpers'
 import { imageLoader } from '@/utils/image-loader'
 import { phoneImageSrc } from '@/utils/image-sources'
+import { CloseUp } from '@/components/shared/Project/CloseUp'
 import { LockdownImage } from '@/components/ui/LockdownImage'
 import { UmamiEvents } from '@/utils/analytics'
 import type { ImageSource } from '@/types/textile'
+
+// Pixels; about 1 MB at most, for visitors on mobile data
+const CLOSE_UP_WIDTH = 2400
 
 interface ImageBlockProps {
   image: {
@@ -85,6 +89,8 @@ export const ImageBlock = React.memo(function ImageBlock({
     }
   }
 
+  const alt = image.caption || `${projectTitle} - Image ${index + 1}`
+
   return (
     <div className="mobile-image-block">
       <div
@@ -96,7 +102,7 @@ export const ImageBlock = React.memo(function ImageBlock({
           // Lockdown mode - use simple image
           <LockdownImage
             src={image.asset}
-            alt={image.caption || `${projectTitle} - Image ${index + 1}`}
+            alt={alt}
             className="mobile-image loaded"
             style={{
               width: '100%',
@@ -107,17 +113,26 @@ export const ImageBlock = React.memo(function ImageBlock({
         ) : (
           // Normal mode - use Next.js Image
           <>
-            <Image
-              loader={imageLoader}
-              src={phoneImageSrc(image.asset)}
-              alt={image.caption || `${projectTitle} - Image ${index + 1}`}
-              fill
-              sizes="(max-width: 768px) 100vw, 800px"
-              className={`mobile-image ${imageLoaded ? 'loaded' : ''}`}
-              loading={isFirst ? 'eager' : 'lazy'}
-              onLoad={handleImageLoad}
-              onError={handleImageError}
-            />
+            {/* Close-ups need WebP, which Lockdown Mode refuses, so the plain image above has none */}
+            <CloseUp
+              source={image.asset}
+              alt={alt}
+              width={CLOSE_UP_WIDTH}
+              disabled={imageError}
+              className="close-up-button-fill"
+            >
+              <Image
+                loader={imageLoader}
+                src={phoneImageSrc(image.asset)}
+                alt={alt}
+                fill
+                sizes="(max-width: 768px) 100vw, 800px"
+                className={`mobile-image ${imageLoaded ? 'loaded' : ''}`}
+                loading={isFirst ? 'eager' : 'lazy'}
+                onLoad={handleImageLoad}
+                onError={handleImageError}
+              />
+            </CloseUp>
 
             {imageError && (
               <div className="mobile-image-error">

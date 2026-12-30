@@ -1,0 +1,96 @@
+/* Project photographs as buttons, and the close-up they open */
+.close-up-button {
+  display: block;
+  line-height: 0;
+  cursor: zoom-in;
+}
+
+.close-up-button:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.close-up-button-fill {
+  position: absolute;
+  inset: 0;
+}
+
+/* The phone layout cuts off what sticks out of the photograph */
+.close-up-button-fill:focus-visible {
+  outline-offset: -4px;
+}
+
+.close-up {
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: #fff;
+}
+
+.close-up-view {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  overflow: auto;
+  overscroll-behavior: contain;
+  cursor: grab;
+  scrollbar-width: none;
+}
+
+.close-up-view::-webkit-scrollbar {
+  display: none;
+}
+
+.close-up-view:active {
+  cursor: grabbing;
+}
+
+.close-up-view:focus-visible {
+  outline-offset: -4px;
+}
+
+.close-up-view-pointed:focus-visible {
+  outline: none;
+}
+
+.close-up-photo {
+  flex: none;
+  /* Larger than the screen, but a small original only a little beyond its own size */
+  width: min(max(260vw, 1600px), var(--original-width, 1600px) * 1.25);
+  /* In the middle when smaller than the screen; the top and left stay reachable when larger */
+  margin: auto;
+  background-size: 100% 100%;
+}
+
+.close-up-photo img {
+  display: block;
+  width: 100%;
+  max-width: none;
+  height: auto;
+  user-select: none;
+}
+
+.close-up-close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  min-height: 56px;
+  padding: 0 24px;
+  background: #fff;
+  color: #333;
+  font-size: 20px;
+}
+
+.close-up-close:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.close-up-close:focus-visible {
+  outline-offset: -4px;
+}
