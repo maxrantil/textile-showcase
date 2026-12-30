@@ -95,33 +95,6 @@
   border: 1px solid #e5e5e5;
 }
 
-/* Mobile Project Navigation */
-.mobile-project-navigation {
-  width: 100%;
-  padding: 20px;
-  background: white;
-  border: none;
-}
-
-.mobile-nav-back {
-  flex: 1;
-  text-align: center;
-  min-width: 0;
-  /* Allows flex shrinking */
-}
-
-.mobile-nav-next {
-  text-align: right;
-  justify-content: flex-end;
-}
-
-/* Responsive adjustments */
-@media (max-width: 480px) {
-  .mobile-project-navigation {
-    padding: 16px;
-  }
-}
-
 /* Responsive adjustments for very small screens */
 @media (max-width: 380px) {
   .mobile-project-content {
@@ -139,9 +112,4 @@
     margin-bottom: 20px;
     padding-bottom: 20px;
   }
-}
-
-/* Remove any unwanted lines/borders */
-.mobile-project-navigation * {
-  border: none !important;
 }

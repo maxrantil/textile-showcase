@@ -69,6 +69,34 @@ test.describe('Project Browsing', () => {
     await expect(projectPage.projectTitle).toHaveText(firstProjectTitle)
   })
 
+  test('the last project leads back to the first', async ({ page }) => {
+    await homePage.goto()
+    await homePage.waitForGallery()
+    const paths = await page
+      .locator('[data-testid^="gallery-item-"]:visible')
+      .evaluateAll((items) => items.map((item) => item.getAttribute('href')))
+    expect(paths.length).toBeGreaterThan(1)
+
+    await page.goto(paths[paths.length - 1]!)
+    await projectPage.waitForProject()
+
+    await expect(projectPage.nextButton).toHaveAttribute('href', paths[0]!)
+    // Scrolled to, the photograph is there and as wide as the window
+    const photo = projectPage.nextButton.locator('img')
+    await photo.scrollIntoViewIfNeeded()
+    await expect
+      .poll(() => photo.evaluate((img: HTMLImageElement) => img.naturalWidth))
+      .toBeGreaterThan(0)
+    const box = await photo.boundingBox()
+    expect(Math.round(box?.width ?? 0)).toBe(
+      await page.evaluate(() => document.documentElement.clientWidth)
+    )
+
+    await projectPage.clickNext()
+    await page.waitForURL(`**${paths[0]}`)
+    expect(await page.evaluate(() => window.scrollY)).toBeLessThan(10)
+  })
+
   test('user returns to gallery from project', async ({ page }) => {
     // Arrange: Navigate to project detail
     await homePage.goto()

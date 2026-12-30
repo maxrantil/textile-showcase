@@ -30,6 +30,15 @@ export const carouselImageSrc = (source: Source) =>
     format: 'auto',
   })
 
+// Across the whole window; fit=max never enlarges
+export const fullWidthImageSrc = (source: Source) =>
+  getOptimizedImageUrl(source, {
+    width: 1920,
+    quality: 80,
+    format: 'auto',
+    fit: 'max',
+  })
+
 export const thumbnailImageSrc = (source: Source) =>
   getOptimizedImageUrl(source, {
     width: 120,

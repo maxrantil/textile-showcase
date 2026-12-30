@@ -1,6 +1,10 @@
 // Update src/app/project/[slug]/components/project-content.tsx
 
-import { TextileDesign } from '@/types/textile'
+import type {
+  AdjacentProject,
+  NextProject,
+  TextileDesign,
+} from '@/types/textile'
 import ProjectView from '@/components/adaptive/Project'
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import { generateProjectStructuredData } from '../utils/project-helpers'
@@ -9,8 +13,8 @@ import { safeJsonLd } from '@/lib/safeJsonLd'
 interface ProjectContentProps {
   project: TextileDesign
   slug: string
-  nextProject?: { slug: string; title: string }
-  previousProject?: { slug: string; title: string }
+  nextProject?: NextProject
+  previousProject?: AdjacentProject
   initialDeviceType?: 'mobile' | 'desktop'
 }
 

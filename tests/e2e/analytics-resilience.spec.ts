@@ -154,11 +154,8 @@ test.describe('Umami failure isolation - Issue #263', () => {
         await scriptRequested
         await markDocument(page)
 
-        // The navigation buttons have no href: they only work once hydrated
-        const nextButton = page
-          .locator('.desktop-nav-next:visible, .mobile-nav-next:visible')
-          .first()
-        await nextButton.click()
+        // Without hydration the link would load a whole new document
+        await page.locator('.project-end-next').click()
         await page.waitForURL(
           (url) =>
             url.pathname.startsWith('/project/') && url.pathname !== projectPath

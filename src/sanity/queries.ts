@@ -90,7 +90,7 @@ export const projectQueries = {
       }
     `,
 
-  // Get project navigation (previous/next)
+  // Get project navigation (previous/next); the last project leads back to the first
   getProjectNavigation: `
       {
         "current": *[_type == "textileDesign" && slug.current == $slug][0] {
@@ -107,7 +107,20 @@ export const projectQueries = {
         "next": *[_type == "textileDesign" && order > *[_type == "textileDesign" && slug.current == $slug][0].order] | order(order asc)[0] {
           _id,
           title,
-          slug
+          slug,
+          year,
+          image {
+            ${fragments.imageWithAssetRef}
+          }
+        },
+        "first": *[_type == "textileDesign" && defined(slug.current)] | order(order asc)[0] {
+          _id,
+          title,
+          slug,
+          year,
+          image {
+            ${fragments.imageWithAssetRef}
+          }
         }
       }
     `,

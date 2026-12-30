@@ -1,7 +1,20 @@
 // ABOUTME: Server-side data fetching for project pages — queries Sanity directly (no HTTP round-trip)
 // Replaces the previous self-referencing HTTP call that caused cold-start hangs after PM2 restart
 
-import { TextileDesign } from '@/types/textile'
+import type {
+  AdjacentProject,
+  ImageSource,
+  NextProject,
+  TextileDesign,
+} from '@/types/textile'
+
+interface NextInNavigation {
+  _id: string
+  title: string
+  slug: { current: string }
+  year?: number
+  image?: ImageSource | null
+}
 
 export async function getProject(slug: string): Promise<TextileDesign | null> {
   try {
@@ -89,8 +102,8 @@ export async function getAllProjectSlugs() {
 
 export async function getProjectWithNavigation(slug: string): Promise<{
   project: TextileDesign | null
-  nextProject?: { slug: string; title: string }
-  previousProject?: { slug: string; title: string }
+  nextProject?: NextProject
+  previousProject?: AdjacentProject
 }> {
   try {
     if (process.env.NODE_ENV === 'development') {
@@ -125,7 +138,8 @@ export async function getProjectWithNavigation(slug: string): Promise<{
           title: string
           slug: { current: string }
         } | null
-        next: { _id: string; title: string; slug: { current: string } } | null
+        next: NextInNavigation | null
+        first?: NextInNavigation | null
       }>(
         queries.getProjectNavigation,
         { slug },
@@ -145,9 +159,17 @@ export async function getProjectWithNavigation(slug: string): Promise<{
       return { project: null }
     }
 
-    const nextProject = navigation?.next
-      ? { slug: navigation.next.slug.current, title: navigation.next.title }
-      : undefined
+    // The last project leads back to the first
+    const next = navigation?.next ?? navigation?.first
+    const nextProject =
+      next && next.slug.current !== slug
+        ? {
+            slug: next.slug.current,
+            title: next.title,
+            year: next.year,
+            image: next.image,
+          }
+        : undefined
 
     const previousProject = navigation?.previous
       ? {

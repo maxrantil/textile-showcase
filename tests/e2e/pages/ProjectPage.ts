@@ -20,12 +20,10 @@ export class ProjectPage {
     // Project images - match all images in project view main area
     // Using main img to catch both desktop and mobile views reliably
     this.projectImages = page.locator('main img')
-    // Navigation buttons use specific classes
-    this.nextButton = page.locator('.desktop-nav-next, .mobile-nav-next')
-    this.previousButton = page.locator(
-      '.desktop-nav-previous, .mobile-nav-previous'
-    )
-    this.backButton = page.locator('.desktop-nav-back, .mobile-nav-back')
+    // Navigation links use specific classes
+    this.nextButton = page.locator('.project-end-next')
+    this.previousButton = page.locator('.project-end-previous')
+    this.backButton = page.locator('.project-end-all')
   }
 
   /**

@@ -141,6 +141,54 @@ describe('getProjectWithNavigation', () => {
     })
   })
 
+  it('passes on what the end of the page shows of the next project', async () => {
+    const image = { asset: { _ref: 'image-abc-3000x2000-jpg' } }
+    mockResilientFetch
+      .mockResolvedValueOnce(mockProject)
+      .mockResolvedValueOnce({
+        ...mockNavigation,
+        next: { ...mockNavigation.next, year: 2022, image },
+      })
+
+    const result = await getProjectWithNavigation('test-textile')
+
+    expect(result.nextProject).toEqual({
+      slug: 'next-work',
+      title: 'Next Work',
+      year: 2022,
+      image,
+    })
+  })
+
+  it('leads from the last project back to the first', async () => {
+    mockResilientFetch
+      .mockResolvedValueOnce(mockProject)
+      .mockResolvedValueOnce({
+        ...mockNavigation,
+        next: null,
+        first: { _id: 'f', title: 'First', slug: { current: 'first' } },
+      })
+
+    const result = await getProjectWithNavigation('test-textile')
+
+    expect(result.nextProject).toEqual({ slug: 'first', title: 'First' })
+  })
+
+  it('has no next project when there is only one', async () => {
+    mockResilientFetch
+      .mockResolvedValueOnce(mockProject)
+      .mockResolvedValueOnce({
+        current: mockNavigation.current,
+        previous: null,
+        next: null,
+        first: mockNavigation.current,
+      })
+
+    const result = await getProjectWithNavigation('test-textile')
+
+    expect(result.nextProject).toBeUndefined()
+  })
+
   it('returns project without navigation when navigation is null', async () => {
     mockResilientFetch
       .mockResolvedValueOnce(mockProject)
