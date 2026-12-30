@@ -1,0 +1,43 @@
+/* ABOUTME: Idea 7: the photograph beside the statement on wide screens, above it on phones */
+.preview-about-photo {
+  display: none;
+}
+
+html[data-ideas~='7'] {
+  & .preview-about-photo {
+    display: block;
+    width: 100%;
+    height: auto;
+    margin-bottom: 32px;
+  }
+
+  @media (min-width: 900px) {
+    & .nordic-container:has(.preview-about-photo) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-rows: auto 1fr;
+      column-gap: 48px;
+      max-width: none;
+      padding-inline: 24px;
+    }
+
+    & .nordic-container .preview-about-photo {
+      position: sticky;
+      top: 88px;
+      grid-column: 2;
+      grid-row: 1 / span 2;
+      height: calc(100vh - 112px);
+      object-fit: cover;
+      object-position: 60% 50%;
+    }
+
+    & .nordic-container:has(.preview-about-photo) .nordic-section {
+      grid-column: 1;
+    }
+
+    & .nordic-container:has(.preview-about-photo) .nordic-content {
+      margin: 0;
+      max-width: 640px;
+    }
+  }
+}
