@@ -28,16 +28,25 @@
 - **Pitfall**: do not commit while a build runs; the hooks set unstaged files aside and webpack caches the wrong versions
   (`rm -rf .next/cache/webpack` cures it).
 
-## ✅ #625: project page cover missing on desktop, repeated on phones (PR #626, merged 2026-12-30)
+## ✅ #625: project page cover missing on desktop, repeated on phones (PR #626, merged and deployed 2026-12-30)
 
 - **Problem**: the desktop carousel left the cover out when a project had gallery images; phones showed it twice when the gallery also held it.
 - **Fix**: both layouts build their list with `getProjectImages` (`src/utils/project-images.ts`): the cover first, then the gallery, the cover once.
 - **Verified**: Jest 1454 passed; `tsc` clean; lint 0 errors; a production build shows the right images in the right order for all 5 projects
   on desktop and phone; the browser specs that open project pages gave 110 passed, 32 skipped (Desktop Chrome and Mobile Chrome).
+- **Deployed** (run 52750629147, `9b07ca0`): 36 polls of `/` and `/api/health`, all 200, slowest 1.0 s. On both `idaromme.dk` and
+  `www.idaromme.dk` all 5 projects show the right images in the right order on desktop and phone, no page errors.
 - **Not done**: crops set in Sanity are still ignored. No agent validation.
-- **Photo edits, outside the repo**: 30 edited photographs for four projects are in `~/workspace/textile-images/<project>/edited/`, originals
-  beside them. Doctor Hubert and Ida review them, then upload them in Sanity and set the order. Order of projects: Composing Tones, SALT,
-  A Vivid World, Embracing Light, Crimson Reed. Crimson Reed and some Composing Tones images wait for larger originals.
+- **Photo edits, published in Sanity 2026-12-30**: 30 edited photographs for four projects, with new covers for Composing Tones (coral
+  screen) and A Vivid World (swirling skirt), and a new project order: Composing Tones, SALT, A Vivid World, Embracing Light, Crimson Reed.
+  Checked on `idaromme.dk` and `www.idaromme.dk`: all 5 projects right on desktop and phone.
+- **Files**: `~/workspace/textile-images/<project>/`, `edited/` and `originals/`; the Sanity entries from before are in
+  `sanity-backup-2026-12-30.json` there. The old pictures are still stored in Sanity.
+- **Waiting for larger originals**: Crimson Reed, and in Composing Tones the thread close-up (842 px) and the red and orange close-up (546 px,
+  taken out of the gallery).
+- **Pitfall**: browser tests use the live Sanity content, so changing it during a run can fail them.
+- **Next step for the photographs**: "Read CLAUDE.md to understand our workflow, then continue from Issue #625 (merged, live, photographs published).
+  Immediate priority: ask Doctor Hubert for larger originals for Crimson Reed and Composing Tones, then edit and upload them."
 
 ## ✅ #622: audit sandbox passed on the caller's open files (PR #623, merged and deployed 2026-12-30)
 
