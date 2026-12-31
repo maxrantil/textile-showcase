@@ -5,6 +5,7 @@
 export interface TextileDesign {
   _id: string
   title: string
+  oneLine?: string // Turns on facts first on the project page
   description?: string
   detailedDescription?: string
   slug?: {

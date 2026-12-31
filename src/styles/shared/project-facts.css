@@ -1,0 +1,52 @@
+/* A project in one line, its facts, and the full text behind one click */
+.project-facts {
+  color: #333;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.project-facts-line {
+  max-width: 26em;
+  margin: 0 0 28px;
+  font-size: 20px;
+  line-height: 1.3;
+}
+
+.project-facts dl {
+  display: grid;
+  gap: 12px;
+  max-width: 640px;
+  margin: 0 0 20px;
+}
+
+.project-facts dl div {
+  display: grid;
+  grid-template-columns: 104px 1fr;
+  gap: 16px;
+}
+
+.project-facts dt {
+  color: #5a5a5a;
+}
+
+.project-facts dd {
+  margin: 0;
+  /* Exhibitions are written one per line in the Studio */
+  white-space: pre-line;
+}
+
+.project-facts summary {
+  /* 44px tall to tap */
+  width: fit-content;
+  padding: 10px 0;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.project-facts details p {
+  max-width: 500px;
+  margin: 0;
+  padding-top: 12px;
+  line-height: 1.6;
+}

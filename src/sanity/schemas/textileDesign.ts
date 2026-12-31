@@ -123,6 +123,15 @@ export default defineType({
       ],
     }),
     defineField({
+      name: 'oneLine',
+      type: 'string',
+      title: 'In one line',
+      description:
+        'What this is, in one short sentence. When filled in, the project page starts with this line and the facts below (materials, technique and so on), and the texts move behind "Read the full text". Leave empty to keep the texts on top.',
+      validation: (Rule) =>
+        Rule.max(120).warning('Best kept under 120 characters'),
+    }),
+    defineField({
       name: 'description',
       type: 'text',
       title: 'Description',

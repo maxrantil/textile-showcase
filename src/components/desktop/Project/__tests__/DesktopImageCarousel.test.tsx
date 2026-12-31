@@ -80,6 +80,22 @@ describe('DesktopImageCarousel close-ups', () => {
   })
 })
 
+describe('DesktopImageCarousel shortcuts', () => {
+  it.each(['Enter', ' '])(
+    'leaves %j to "Read the full text", which opens with it',
+    (key) => {
+      renderCarousel()
+      const summary = document.body.appendChild(
+        document.createElement('summary')
+      )
+
+      // fireEvent returns false when the key's own action was prevented
+      expect(fireEvent.keyDown(summary, { key })).toBe(true)
+      summary.remove()
+    }
+  )
+})
+
 describe('DesktopImageCarousel image loading', () => {
   it('names the arrow buttons for screen readers', () => {
     renderCarousel()
