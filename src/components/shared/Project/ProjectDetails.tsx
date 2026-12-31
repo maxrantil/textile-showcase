@@ -3,6 +3,8 @@
 
 import type { ReactNode } from 'react'
 import { TextileDesign } from '@/types/textile'
+import { formatDimensions } from './formatDimensions'
+import { ProjectFacts } from './ProjectFacts'
 
 interface ProjectDetailsProps {
   project: TextileDesign
@@ -22,13 +24,6 @@ export function ProjectDetails({
   const detailItemClass =
     p === 'mobile' ? 'mobile-detail-item' : 'desktop-info-item'
 
-  const formatDimensions = (
-    d: string | { width?: number; height?: number; unit?: string }
-  ) =>
-    typeof d === 'string'
-      ? d
-      : `${d.width}${d.unit || ''} × ${d.height}${d.unit || ''}`
-
   return (
     <div className={`${p}-project-details`}>
       <header className={`${p}-project-header`}>
@@ -38,75 +33,83 @@ export function ProjectDetails({
 
       {children}
 
-      {project.description && (
-        <section className={`${p}-project-section`}>
-          <p className={`${p}-project-description`}>{project.description}</p>
-        </section>
-      )}
+      {project.oneLine ? (
+        <ProjectFacts project={project} classPrefix={p} />
+      ) : (
+        <>
+          {project.description && (
+            <section className={`${p}-project-section`}>
+              <p className={`${p}-project-description`}>
+                {project.description}
+              </p>
+            </section>
+          )}
 
-      {/* Technical Details */}
-      {(project.materials || project.technique || project.dimensions) && (
-        <section className={`${p}-project-section`}>
-          <h2 className={`${p}-section-title`}>Details</h2>
-          <div className={detailGridClass}>
-            {project.materials && (
-              <div className={detailItemClass}>
-                <h3>Materials</h3>
-                <p>{project.materials}</p>
+          {/* Technical Details */}
+          {(project.materials || project.technique || project.dimensions) && (
+            <section className={`${p}-project-section`}>
+              <h2 className={`${p}-section-title`}>Details</h2>
+              <div className={detailGridClass}>
+                {project.materials && (
+                  <div className={detailItemClass}>
+                    <h3>Materials</h3>
+                    <p>{project.materials}</p>
+                  </div>
+                )}
+                {project.technique && (
+                  <div className={detailItemClass}>
+                    <h3>Technique</h3>
+                    <p>{project.technique}</p>
+                  </div>
+                )}
+                {project.dimensions && (
+                  <div className={detailItemClass}>
+                    <h3>Dimensions</h3>
+                    <p>{formatDimensions(project.dimensions)}</p>
+                  </div>
+                )}
               </div>
-            )}
-            {project.technique && (
-              <div className={detailItemClass}>
-                <h3>Technique</h3>
-                <p>{project.technique}</p>
-              </div>
-            )}
-            {project.dimensions && (
-              <div className={detailItemClass}>
-                <h3>Dimensions</h3>
-                <p>{formatDimensions(project.dimensions)}</p>
-              </div>
-            )}
-          </div>
-        </section>
-      )}
+            </section>
+          )}
 
-      {/* Extended Description */}
-      {project.detailedDescription && (
-        <section className={`${p}-project-section`}>
-          {/* The text follows the lead image directly; the heading stays for screen readers */}
-          <h2 className={`${p}-section-title sr-only`}>About This Piece</h2>
-          <p className={`${p}-project-description`}>
-            {project.detailedDescription}
-          </p>
-        </section>
-      )}
+          {/* Extended Description */}
+          {project.detailedDescription && (
+            <section className={`${p}-project-section`}>
+              {/* The text follows the lead image directly; the heading stays for screen readers */}
+              <h2 className={`${p}-section-title sr-only`}>About This Piece</h2>
+              <p className={`${p}-project-description`}>
+                {project.detailedDescription}
+              </p>
+            </section>
+          )}
 
-      {/* Additional Information */}
-      {(project.exhibitions || project.credits || project.availability) && (
-        <section className={`${p}-project-section`}>
-          <h2 className={`${p}-section-title`}>Additional Information</h2>
-          <div className={`${p}-info-list`}>
-            {project.exhibitions && (
-              <div className={`${p}-info-item`}>
-                <h3>Exhibition History</h3>
-                <p>{project.exhibitions}</p>
+          {/* Additional Information */}
+          {(project.exhibitions || project.credits || project.availability) && (
+            <section className={`${p}-project-section`}>
+              <h2 className={`${p}-section-title`}>Additional Information</h2>
+              <div className={`${p}-info-list`}>
+                {project.exhibitions && (
+                  <div className={`${p}-info-item`}>
+                    <h3>Exhibition History</h3>
+                    <p>{project.exhibitions}</p>
+                  </div>
+                )}
+                {project.credits && (
+                  <div className={`${p}-info-item`}>
+                    <h3>Credits</h3>
+                    <p>{project.credits}</p>
+                  </div>
+                )}
+                {project.availability && (
+                  <div className={`${p}-info-item`}>
+                    <h3>Availability</h3>
+                    <p>{project.availability}</p>
+                  </div>
+                )}
               </div>
-            )}
-            {project.credits && (
-              <div className={`${p}-info-item`}>
-                <h3>Credits</h3>
-                <p>{project.credits}</p>
-              </div>
-            )}
-            {project.availability && (
-              <div className={`${p}-info-item`}>
-                <h3>Availability</h3>
-                <p>{project.availability}</p>
-              </div>
-            )}
-          </div>
-        </section>
+            </section>
+          )}
+        </>
       )}
 
       {/* Care Instructions */}

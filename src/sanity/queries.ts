@@ -77,6 +77,7 @@ export const projectQueries = {
         gallery[] {
           ${fragments.galleryImage}
         },
+        oneLine,
         description,
         detailedDescription,
         materials,
@@ -177,6 +178,7 @@ export const adminQueries = {
         image {
           ${fragments.imageWithAssetRef}
         },
+        oneLine,
         description,
         detailedDescription,
         materials,

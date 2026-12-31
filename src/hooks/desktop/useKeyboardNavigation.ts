@@ -70,6 +70,7 @@ export function useKeyboardNavigation({
         target instanceof HTMLSelectElement ||
         target?.contentEditable === 'true' ||
         target?.tagName === 'BUTTON' ||
+        target?.tagName === 'SUMMARY' ||
         target?.tagName === 'A' ||
         (target instanceof HTMLElement && target.hasAttribute('tabindex'))
 
