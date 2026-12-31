@@ -1,18 +1,22 @@
-'use client'
-
 import { ErrorBoundary } from '@/components/ui/ErrorBoundary'
 import KeyboardScrollHandler from '@/components/KeyboardScrollHandler'
+import { AboutPhoto } from '@/components/about/AboutPhoto'
+import { getAboutPhoto } from './about-photo-data'
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const photo = await getAboutPhoto()
+
   return (
     <>
       <KeyboardScrollHandler />
 
       <div
-        className="nordic-container"
+        className={`nordic-container${photo ? ' about-with-photo' : ''}`}
         style={{ minHeight: '100vh', paddingTop: '100px' }}
       >
         <ErrorBoundary>
+          {photo && <AboutPhoto photo={photo} />}
+
           {/* Artist Statement */}
           <section className="nordic-section">
             <div className="nordic-content">

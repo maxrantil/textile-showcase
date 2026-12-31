@@ -2,6 +2,7 @@
 
 import { listImageUrls, warmImageCache } from '../imageCacheWarmer'
 import { resilientFetch } from '@/sanity/dataFetcher'
+import { queries } from '@/sanity/queries'
 
 jest.mock('@/sanity/dataFetcher', () => ({ resilientFetch: jest.fn() }))
 
@@ -57,6 +58,19 @@ describe('image cache warmer', () => {
     const urls = listImageUrls([{ image: source('cover'), gallery: null }])
 
     expect(urls.some((url) => url.includes('h%3D1200'))).toBe(true)
+  })
+
+  it('includes the photograph on the About page', async () => {
+    jest
+      .mocked(resilientFetch)
+      .mockImplementation(async (query) =>
+        query === queries.getAboutPage ? { photo: source('ida') } : projects
+      )
+    await warmImageCache(ORIGIN)
+
+    const asked = fetchMock.mock.calls.map(([url]) => url as string)
+    expect(asked.filter((url) => url.includes('ida-'))).toHaveLength(6)
+    expect(asked).toHaveLength(listImageUrls(projects).length + 6)
   })
 
   it('asks this server for every size as a browser does, one at a time', async () => {

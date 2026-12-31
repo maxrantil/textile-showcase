@@ -29,7 +29,10 @@ interface ProjectImages {
   gallery?: Array<{ asset?: ImageSource | null }> | null
 }
 
-export function listImageUrls(projects: ProjectImages[]): string[] {
+export function listImageUrls(
+  projects: ProjectImages[],
+  aboutPhoto?: ImageSource | null
+): string[] {
   const urls = new Set<string>()
   const add = (src: string, widths: number[]) => {
     if (!src) return
@@ -50,6 +53,8 @@ export function listImageUrls(projects: ProjectImages[]): string[] {
     }
   }
 
+  add(fullWidthImageSrc(aboutPhoto), DEVICE_SIZES)
+
   return [...urls]
 }
 
@@ -68,9 +73,14 @@ export async function warmImageCache(
     { cache: false }
   )
   if (!projects) return warmed
+  const about = await resilientFetch<{ photo?: ImageSource | null }>(
+    queries.getAboutPage,
+    {},
+    { cache: false }
+  )
 
   const ready = new Set<string>()
-  for (const url of listImageUrls(projects)) {
+  for (const url of listImageUrls(projects, about?.photo)) {
     if (warmed.has(url)) {
       ready.add(url)
       continue
