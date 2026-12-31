@@ -1,13 +1,20 @@
 # Session Handoff: #635 facts first, fourth step of the approved design plan (#624)
 
 **Date**: 2026-12-31
-**Issues**: #624 open (design plan); #635 open until its PR is merged; #632, #630, #628, #625, #622, #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed; #621 (handover) merged (`7866684`), deployed; #623 merged (`a599983`), deployed; #626 merged (`9b07ca0`), deployed; #629 merged (`c3529b3`), deployed; #631 merged (`dd4b9df`), deployed; #633 merged (`85bec18`), deployed
+**Issues**: #624 open (design plan); #635 open until PR #636 is merged; #637, #632, #630, #628, #625, #622, #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed; #621 (handover) merged (`7866684`), deployed; #623 merged (`a599983`), deployed; #626 merged (`9b07ca0`), deployed; #629 merged (`c3529b3`), deployed; #631 merged (`dd4b9df`), deployed; #633 merged (`85bec18`), deployed; #638 merged (`35d2358`), deployed
 **Branch**: feat/issue-635-facts-first
 
 ---
 
-## 🔄 #635: the facts of a project before its text
+## ✅ #637: security advisories for ws (PR #638, merged and deployed 2026-12-31)
+
+- **Problem**: four advisories for ws below 8.23.4, two published on 2026-12-31, make `scripts/audit-gate.js` fail on every pull request.
+- **Fix**: ws 8.23.1 to 8.23.4 (override in `package.json`) and 7.5.14 to 7.5.16; nothing else in the lockfile changes.
+- **Reach**: ws comes in through `@sanity/cli` and the bundle analyzer; the site itself does not load it.
+- **Verified**: audit gate passes; Jest 1456 passed; `tsc` clean; `sanity schema validate` 0 errors. No agent validation.
+
+## 🔄 #635: the facts of a project before its text (PR #636)
 
 - **What**: `src/components/shared/Project/ProjectFacts.tsx` (styles in `styles/shared/project-facts.css`): one line, then materials,
   technique, dimensions, exhibitions, credits and availability, then "Read the full text" (`<details>`, so the text stays in the HTML).
@@ -19,7 +26,7 @@
 - **Verified**: Jest 1480 passed; `tsc` clean; lint 0 errors; `sanity schema validate` 0 errors; looked at on desktop and phone, with axe
   and by keyboard, on a local build with sample content put into the Sanity answers. The field was not tried in the Studio itself, which
   needs a login. No agent validation.
-- **This file**: the handoff edit in #633 deleted the history below by mistake; it is restored here from `dd4b9df`. Update the startup
+- **This file**: the handoff edit in #633 deleted the history below by mistake; #638 restores it from `dd4b9df`. Update the startup
   prompt under its own heading, because "Read CLAUDE.md" also occurs in the sections above it.
 
 ## ✅ #632: project photographs close up (PR #633, merged and deployed 2026-12-30)
@@ -1293,7 +1300,7 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 **Tests**: ✅ Jest 1480 passed / 16 skipped with #635
 **Branch**: `feat/issue-635-facts-first`, #635 and #624 open
-**CI/CD**: ✅ production on `85bec18`, pages and `/api/health` 200; the PR for #635 waits for Doctor Hubert's merge
+**CI/CD**: ✅ production on `35d2358`, pages and `/api/health` 200; the PR for #635 waits for Doctor Hubert's merge
 
 ### Agent Validation Status
 
