@@ -20,6 +20,8 @@ test.describe('Shared left edge', () => {
     await page.goto('/about')
     const aboutTitle = await leftEdge(page, 'h1')
     const aboutText = await leftEdge(page, '.nordic-body-large')
+    // With a photograph beside it, the statement starts at the header's edge
+    const hasPhoto = (await page.locator('.about-photo').count()) > 0
 
     await page.goto('/contact')
     const contactTitle = await leftEdge(page, 'h1')
@@ -34,10 +36,12 @@ test.describe('Shared left edge', () => {
     await page.goto(href as string)
     const projectTitle = await leftEdge(page, '.desktop-project-title')
 
+    expect(aboutText, 'left edge of about text').toBe(aboutTitle)
     expect(
-      [aboutText, contactTitle, contactText, contactForm, projectTitle],
-      'left edges of about text, contact title, contact text, contact form, project title'
-    ).toEqual(Array(5).fill(aboutTitle))
+      [contactText, contactForm, projectTitle],
+      'left edges of contact text, contact form, project title'
+    ).toEqual(Array(3).fill(contactTitle))
+    if (!hasPhoto) expect(aboutTitle, 'about title').toBe(contactTitle)
   })
 })
 

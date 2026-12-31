@@ -128,6 +128,22 @@ export const projectQueries = {
 }
 
 /**
+ * About page queries
+ */
+export const aboutQueries = {
+  // The one entry with this fixed id; drafts have another id, so they stay private
+  getAboutPage: `
+      *[_id == "aboutPage"][0] {
+        photo {
+          ${fragments.imageWithAssetRef},
+          alt,
+          hotspot
+        }
+      }
+    `,
+}
+
+/**
  * Sitemap and SEO queries
  */
 export const seoQueries = {
@@ -215,6 +231,9 @@ export const queries = {
   // Project pages
   getProjectBySlug: projectQueries.getProjectBySlug,
   getProjectNavigation: projectQueries.getProjectNavigation,
+
+  // About page
+  getAboutPage: aboutQueries.getAboutPage,
 
   // SEO and sitemap
   getAllSlugs: seoQueries.getAllSlugs,
