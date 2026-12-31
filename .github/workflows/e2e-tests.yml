@@ -72,7 +72,7 @@ jobs:
         run: npm ci
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps ${{ matrix.project == 'Desktop Chrome' && 'chromium' || matrix.project == 'Mobile Chrome' && 'chromium' || matrix.project == 'Safari Smoke' && 'webkit' || 'webkit' }}
+        run: bash scripts/install-playwright-browser.sh ${{ matrix.project == 'Desktop Chrome' && 'chromium' || matrix.project == 'Mobile Chrome' && 'chromium' || matrix.project == 'Safari Smoke' && 'webkit' || 'webkit' }}
 
       - name: Setup Environment Variables
         run: |
@@ -146,7 +146,7 @@ jobs:
         run: npm ci
 
       - name: Install Playwright browsers
-        run: npx playwright install --with-deps chromium
+        run: bash scripts/install-playwright-browser.sh chromium
 
       - name: Build for production with analytics configured
         run: npm run build
