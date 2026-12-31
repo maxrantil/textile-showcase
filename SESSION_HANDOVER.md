@@ -1,13 +1,21 @@
-# Session Handoff: #641 dependency advisories, after facts first (#635) of the approved design plan (#624)
+# Session Handoff: #643 browser install limit and #641 dependency advisories, after facts first (#635) of the approved design plan (#624)
 
 **Date**: 2026-12-31
-**Issues**: #624 open (design plan); #641 open until its PR is merged; #635, #637, #632, #630, #628, #625, #622, #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
-**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed; #621 (handover) merged (`7866684`), deployed; #623 merged (`a599983`), deployed; #626 merged (`9b07ca0`), deployed; #629 merged (`c3529b3`), deployed; #631 merged (`dd4b9df`), deployed; #633 merged (`85bec18`), deployed; #638 merged (`35d2358`), deployed; #636 merged (`05deaa7`), deployed
-**Branch**: chore/issue-641-dependency-advisories
+**Issues**: #624 open (design plan); #643 open until its PR is merged; #641, #635, #637, #632, #630, #628, #625, #622, #619, #616, #610, #609, #608, #605, #603, #601, #594, #596, #592, #589, #588, #586, #584, #576, #581, #578, #573, #570, #567, #565, #558, #560 and #562 closed
+**PR**: #559 merged (`4ad9a42`), #561 merged (`89d9284`), both deployed; #563 merged (`fc97d89`), deployed; #564 (handover) merged (`be0756a`); #566 merged (`6cc285b`); #568 merged (`c3694eb`) and #569 (handover, `d9738b6`), deployed; #571 merged (`0dee049`), deployed; #572 (handover) merged (`f0a8916`); #574 merged (`a2f9757`), deployed; #575 (handover) merged (`8ac4546`); #579 merged (`bf31cef`), deployed; #580 (handover) merged (`b7d7528`); #582 merged (`923d53d`), deployed; #583 (handover) merged (`9afef63`); #577 merged (`5700be2`), deployed; #585 merged (`8770835`), deployed; #587 merged (`ca98602`), deployed; #590 merged (`2c70bea`), deployed; #591 merged (`d5beb42`), deployed; #593 (handover) merged (`c2c5c30`), deployed; #595 merged (`e8c32a8`), deployed; #597 merged (`45eec8e`), #598 (Dependabot, `codecov-action` 7.2.0) merged (`cd143ac`) and #599 merged (`22c0249`), all deployed; #600 (handover) merged (`bac1581`), deployed; #602 merged (`de98d43`), deployed; #604 merged (`873b008`), deployed; #606 merged (`deb60a3`), deployed; #611 merged (`748865b`), deployed; #612 merged (`cac3fb1`), deployed; #613 (handover) merged (`c3c57c0`), deployed; #614 merged (`1af3b54`), deployed; #617 merged (`120fd4b`), deployed; #615 (handover) merged (`a1b7bb6`), deployed; #620 merged (`796a2de`), deployed; #621 (handover) merged (`7866684`), deployed; #623 merged (`a599983`), deployed; #626 merged (`9b07ca0`), deployed; #629 merged (`c3529b3`), deployed; #631 merged (`dd4b9df`), deployed; #633 merged (`85bec18`), deployed; #638 merged (`35d2358`), deployed; #636 merged (`05deaa7`), deployed; #642 merged (`e70e53b`), deployed
+**Branch**: ci/issue-643-browser-install-limit
 
 ---
 
-## 🔄 #641: advisories for glob, minimatch, js-yaml and tar
+## 🔄 #643: a stuck browser install is stopped and tried again
+
+- **Problem**: "Install Playwright browsers" hung in the Safari Smoke job on two pull requests, 10 and 23 minutes before it was cancelled.
+- **Fix**: `scripts/install-playwright-browser.sh`, used by both jobs in `e2e-tests.yml`: 3 minutes per try, three tries. A normal install
+  took at most 55 s in the runs looked at.
+- **Verified**: tests run the script with a stand-in for npx; a real WebKit download stopped after 4 s succeeded on the next try.
+  No agent validation.
+
+## ✅ #641: advisories for glob, minimatch, js-yaml and tar (PR #642, merged and deployed 2026-12-31)
 
 - **Problem**: seven Dependabot alerts (307 to 313). Dependabot failed on glob, because our overrides held it at 14 for Jest.
 - **Fix**: the overrides ask for glob 15 and minimatch 11.0.25 or later; js-yaml 3.15.3 and 4.3.3, tar 8.2.3. Replaces #634, #639 and #640.
@@ -1307,9 +1315,9 @@ Doctor Hubert approved merging both without review comments (none were posted on
 
 ## 🎯 Current Project State
 
-**Tests**: ✅ Jest 1480 passed / 16 skipped with #641
-**Branch**: `chore/issue-641-dependency-advisories`, #641 and #624 open
-**CI/CD**: ✅ production on `05deaa7`, pages and `/api/health` 200; the PR for #641 waits for Doctor Hubert's merge
+**Tests**: ✅ Jest 1484 passed / 16 skipped with #643
+**Branch**: `ci/issue-643-browser-install-limit`, #643 and #624 open
+**CI/CD**: ✅ production on `e70e53b`, pages and `/api/health` 200; the PR for #643 waits for Doctor Hubert's merge
 
 ### Agent Validation Status
 
@@ -1337,12 +1345,12 @@ Its log can be read with the scheduled-task tools.
 
 ## 📝 Startup Prompt for Next Session
 
-Read CLAUDE.md to understand our workflow, then continue from Issue #641 (dependency advisories) and the approved design plan in #624.
+Read CLAUDE.md to understand our workflow, then continue from Issue #643 (browser install limit) and the approved design plan in #624.
 
 **Immediate priority**: the photograph on About, once Ida's picture is there; until then help fill in "In one line" and the facts
 **Context**: PRD approved; one PR per idea; `feat/design-preview` is reference only and must not be merged
 **Reference docs**: docs/implementation/PRD-project-pages-2026-12-30.md, SESSION_HANDOVER.md (sections #635 and #624)
-**Ready state**: check that the PR for #641 is merged and deployed; never POST to /api/contact on production
+**Ready state**: check that the PR for #643 is merged and deployed; never POST to /api/contact on production
 
 **Expected scope**: the About photograph live, then delete `feat/design-preview` and close #624
 
